@@ -18,26 +18,25 @@ jobs:
         PROP_ID: ${{ secrets.PROPENTA_CLIENT_ID || secrets.FREEMOPAY_APP_KEY }}
         PROP_SEC: ${{ secrets.PROPENTA_CLIENT_SECRET || secrets.FREEMOPAY_SECRET_KEY }}
       run: |
-        set -euo pipefail
         mkdir -p ~/.ssh
         chmod 700 ~/.ssh
-        printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+        printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
         chmod 600 ~/.ssh/deploy_key
-        ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
 
         ssh -i ~/.ssh/deploy_key \
             -p "$SSH_PORT" \
             -o StrictHostKeyChecking=no \
+            -o UserKnownHostsFile=/dev/null \
             -o ConnectTimeout=30 \
             -o ServerAliveInterval=30 \
             "${SSH_USERNAME}@${SSH_HOST}" \
-            "PROP_ID='${PROP_ID}' PROP_SEC='${PROP_SEC}' sudo -E bash -s" << 'DEPLOY_SCRIPT_EOF'
-        set -euo pipefail
-        cd /root/system-sh/comsas-uy1.com
-        git fetch origin main
-        git reset --hard origin/main
+            "sudo bash -s -- '${PROP_ID}' '${PROP_SEC}'" << 'DEPLOY_SCRIPT_EOF'
+        PROP_ID="${1:-}"
+        PROP_SEC="${2:-}"
+        cd /root/system-sh/comsas-uy1.com || exit 1
+        git fetch origin main || exit 1
+        git reset --hard origin/main || exit 1
 
-        # Recréer le .env avec toutes les variables nécessaires
         cat > .env << 'ENVEOF'
         DB_NAME=comsas_db
         DB_USER=comsas_user
@@ -51,11 +50,11 @@ jobs:
         PROPENTA_WEBHOOK_URL=https://www.comsas-uy1.com/webhook
         ENVEOF
 
-        if [ -n "${PROP_ID:-}" ]; then
+        if [ -n "$PROP_ID" ]; then
           echo "PROPENTA_CLIENT_ID=$PROP_ID" >> .env
           echo "FREEMOPAY_APP_KEY=$PROP_ID" >> .env
         fi
-        if [ -n "${PROP_SEC:-}" ]; then
+        if [ -n "$PROP_SEC" ]; then
           echo "PROPENTA_CLIENT_SECRET=$PROP_SEC" >> .env
           echo "FREEMOPAY_SECRET_KEY=$PROP_SEC" >> .env
         fi
