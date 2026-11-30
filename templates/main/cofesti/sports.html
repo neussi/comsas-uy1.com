@@ -588,6 +588,16 @@
                         <textarea name="players_list" rows="3" placeholder="Indiquez les noms et matricules des joueurs..." class="form-control rounded-3" style="border-color: rgba(233, 30, 99, 0.25);"></textarea>
                     </div>
 
+                    <div class="p-3 rounded-3 mb-3" style="background: #fffdf5; border: 1px solid #fed7aa;">
+                        <div class="form-check d-flex align-items-start gap-2 mb-0">
+                            <input class="form-check-input mt-1" type="checkbox" name="pay_later" id="teamPayLater" value="true" style="width: 20px; height: 20px; cursor: pointer;">
+                            <label class="form-check-label small" for="teamPayLater" style="cursor: pointer;">
+                                <strong class="text-dark"><i class="fas fa-clock text-warning me-1"></i>Payer plus tard (pour les compétitions payantes)</strong>
+                                <span class="d-block text-muted">S'inscrire dès maintenant et régler les frais auprès du comité d'organisation avant le début du tournoi.</span>
+                            </label>
+                        </div>
+                    </div>
+
                     <div id="teamStatusBox" class="d-none p-3 rounded-3 small mb-3"></div>
 
                     <button type="submit" id="teamSubmitBtn" class="btn w-100 py-3 rounded-pill fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #E91E63 0%, #f06292 100%); border: none;">

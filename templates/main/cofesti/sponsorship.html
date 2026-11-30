@@ -3,7 +3,7 @@
 
 {% block title %}Soirée de Parrainage & Grand Gala — COFESTI {{ edition.year }} | COMS.A.S{% endblock %}
 
-{% block meta_description %}Participez à la Soirée de Parrainage et Grand Gala du COFESTI {{ edition.year }} au Restaurant N°2 de l'Université de Yaoundé 1. Parrains : 5 000 F, Filleuls : 10 000 F.{% endblock %}
+{% block meta_description %}Participez à la Soirée de Parrainage et Grand Gala du COFESTI {{ edition.year }} au Restaurant N°2 de l'Université de Yaoundé 1. Parrains & Co-parrains : Gratuit (0 FCFA), Filleuls : 10 000 FCFA.{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -139,7 +139,7 @@
                             <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: var(--rose-pale); color: var(--rose); font-size: 0.78rem;">
                                 FORMULE PARRAIN PROFESSIONNEL
                             </span>
-                            <span class="h4 mb-0 fw-extrabold" style="color: var(--rose);">5 000 FCFA</span>
+                            <span class="h4 mb-0 fw-extrabold text-success">GRATUIT (0 FCFA)</span>
                         </div>
 
                         <h3 class="fw-extrabold mb-2" style="color: var(--text-dark);">Devenir Parrain / Mentor</h3>
@@ -157,7 +157,7 @@
 
                     <div class="pt-3 border-top border-rose-subtle">
                         <a href="{% url 'register_mentor' %}" class="btn-rose w-100 justify-content-center py-3">
-                            <i class="fas fa-user-tie"></i> Postuler comme Parrain (5 000 F)
+                            <i class="fas fa-user-tie"></i> Postuler comme Parrain / Co-parrain (Gratuit)
                         </a>
                     </div>
                 </div>

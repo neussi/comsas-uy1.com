@@ -2185,6 +2185,8 @@ class CofestiTeam(models.Model):
     captain_email = models.EmailField(blank=True, verbose_name="Email")
     players_list = models.TextField(blank=True, verbose_name="Liste des joueurs / effectif")
     is_confirmed = models.BooleanField(default=False, verbose_name="Inscription confirmée / Réglée")
+    pay_later = models.BooleanField(default=False, verbose_name="Payer plus tard (À contacter par le comité)")
+    transaction_id = models.CharField(max_length=100, blank=True, null=True, verbose_name="ID Transaction")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -2226,6 +2228,7 @@ class CofestiPicnicBooking(models.Model):
     level = models.CharField(max_length=50, blank=True, verbose_name="Niveau d'étude")
     ticket_code = models.CharField(max_length=30, unique=True, verbose_name="Code Pass d'accès")
     is_paid = models.BooleanField(default=False, verbose_name="Payé")
+    pay_later = models.BooleanField(default=False, verbose_name="Payer plus tard (À contacter par le comité)")
     transaction_id = models.CharField(max_length=100, blank=True, null=True, verbose_name="ID Transaction")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -2242,7 +2245,7 @@ class CofestiSponsorshipRegistration(models.Model):
     """Inscription à la Soirée de Parrainage & Gala Festi-Noël (Restaurant N°2)."""
     ROLE_CHOICES = [
         ('mentee', 'Filleul (Nouveau étudiant L1/ICT-L1 — 10 000 FCFA)'),
-        ('mentor', 'Parrain (Aîné L2, L3, Master, Doctorat — 5 000 FCFA)'),
+        ('mentor', 'Parrain / Co-parrain (L2, L3, Master, Doctorat — Gratuit)'),
     ]
 
     edition = models.ForeignKey(CofestiEdition, on_delete=models.CASCADE, related_name='sponsorship_registrations', verbose_name="Édition")
@@ -2287,3 +2290,39 @@ class CofestiOrganizingMember(models.Model):
 
     def __str__(self):
         return f"[{self.get_bloc_display()}] {self.role} — {self.name}"
+
+
+
+class CofestiPayout(models.Model):
+    """Retrait officiel des fonds Propenta Pay vers les comptes verrouillés de la trésorerie COM.S.AS."""
+    METHOD_CHOICES = [
+        ('ORANGE_MONEY', 'Orange Money — 658 56 03 93 (Mbakop Tchoupa Merveilles Gloria)'),
+        ('MTN_MOMO', 'MTN Mobile Money — 653 82 95 79 (Uriel Feuatsap)'),
+    ]
+    STATUS_CHOICES = [
+        ('initiated', 'Initié'),
+        ('pending', 'En cours'),
+        ('completed', 'Réussi (Versé)'),
+        ('failed', 'Échoué'),
+    ]
+
+    method = models.CharField(max_length=20, choices=METHOD_CHOICES, verbose_name="Opérateur Mobile Money")
+    recipient_name = models.CharField(max_length=150, verbose_name="Bénéficiaire officiel (Verrouillé)")
+    recipient_phone = models.CharField(max_length=30, verbose_name="Numéro officiel (Verrouillé)")
+    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name="Montant retiré (FCFA)")
+    transaction_ref = models.CharField(max_length=150, blank=True, verbose_name="Référence Propenta Pay")
+    external_tx_id = models.CharField(max_length=150, blank=True, verbose_name="ID Externe")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='initiated', verbose_name="Statut")
+    error_reason = models.TextField(blank=True, verbose_name="Détail / Erreur éventuelle")
+    initiated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Initié par (Admin)")
+    notes = models.CharField(max_length=255, blank=True, verbose_name="Motif / Note de trésorerie")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Retrait Trésorerie Propenta Pay"
+        verbose_name_plural = "Retraits Trésorerie Propenta Pay"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"[{self.method}] {self.amount:,.0f} FCFA -> {self.recipient_name} ({self.get_status_display()})"

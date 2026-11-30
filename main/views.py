@@ -915,30 +915,22 @@ def register_mentor(request):
                     messages.info(request, _("Votre inscription est en attente de paiement."))
                     return redirect('sponsorship_payment', uuid=existing.uuid)
 
-            pay_later = form.cleaned_data.get('pay_later', False)
             mentor = form.save(commit=False)
             mentor.session = active_session
-            mentor.amount = Decimal('5000.00')
-            mentor.pay_later = pay_later
-            mentor.transaction_id = f"SPONSORPAY-PARRAIN-{uuid.uuid4().hex[:10].upper()}"
-
-            if pay_later:
-                mentor.is_paid = False
-                mentor.payment_status = 'pay_later'
-                mentor.save()
-                from .utils import generate_sponsorship_pass
-                try:
-                    generate_sponsorship_pass(mentor)
-                except Exception as e:
-                    pass
-                messages.success(request, _("Félicitations %(name)s ! Votre inscription de Parrain a été enregistrée avec l'option « Payer plus tard ». Veuillez contacter le comité d'organisation afin de régler votre billet avant la date.") % {'name': mentor.first_name})
-                return redirect('sponsorship_success', uuid=mentor.uuid)
-            else:
-                mentor.payment_status = 'pending'
-                mentor.is_paid = False
-                mentor.save()
-                messages.success(request, _("Félicitations %(name)s ! Votre profil de Parrain a été enregistré. Finalisez votre paiement de 5 000 FCFA pour activer votre Pass Soirée et participer au matching.") % {'name': mentor.first_name})
-                return redirect('sponsorship_payment', uuid=mentor.uuid)
+            mentor.amount = Decimal('0.00')
+            mentor.pay_later = False
+            mentor.is_paid = True
+            mentor.payment_status = 'confirmed'
+            mentor.paid_at = timezone.now()
+            mentor.transaction_id = f"SPONSOR-PARRAIN-GRATUIT-{uuid.uuid4().hex[:10].upper()}"
+            mentor.save()
+            from .utils import generate_sponsorship_pass
+            try:
+                generate_sponsorship_pass(mentor)
+            except Exception:
+                pass
+            messages.success(request, _("Félicitations %(name)s ! Votre inscription de Parrain / Co-parrain est GRATUITE (0 FCFA) et immédiatement validée. Voici votre Pass Soirée officiel !") % {'name': mentor.first_name})
+            return redirect('sponsorship_success', uuid=mentor.uuid)
         else:
             messages.error(request, _("Veuillez corriger les erreurs indiquées dans le formulaire, notamment la photo portrait obligatoire."))
     else:
@@ -3364,6 +3356,260 @@ def cofesti_castings(request, year=None):
     }
     return render(request, 'main/cofesti/castings.html', context)
 
+
+from django.contrib.admin.views.decorators import staff_member_required
+
+
+@staff_member_required
+def cofesti_admin_dashboard(request):
+    """Tableau de bord financier global & par activité COFESTI, gestion des ouvertures et retraits verrouillés Propenta Pay."""
+    import json
+    from .models import CofestiPayout
+    from .propenta_service import PropentaPayAPIClient, LOCKED_TREASURY_ACCOUNTS
+
+    edition = _get_cofesti_edition()
+    api = PropentaPayAPIClient()
+    balance_info = api.get_balance()
+
+    # --- 1. Parrainage (Filleuls & Parrains) ---
+    mentors_qs = Mentor.objects.all()
+    mentees_qs = Mentee.objects.all()
+    mentees_paid = mentees_qs.filter(is_paid=True)
+    mentees_pay_later = mentees_qs.filter(is_paid=False, pay_later=True)
+    parrainage_encaisse = sum(float(m.amount or 0) for m in mentees_paid) + sum(float(m.amount or 0) for m in mentors_qs.filter(is_paid=True))
+    parrainage_attente = sum(float(m.amount or 0) for m in mentees_pay_later)
+
+    # --- 2. Miss & Master (Votes obligatoirement payés 100 F/voix) ---
+    votes_completed = CofestiVote.objects.filter(edition=edition, status='completed')
+    votes_encaisse = sum(float(v.amount or 0) for v in votes_completed)
+    total_votes_count = sum(int(v.vote_count or 0) for v in votes_completed)
+    cand_pending = CofestiCandidate.objects.filter(edition=edition, is_approved=False).count()
+    cand_approved = CofestiCandidate.objects.filter(edition=edition, is_approved=True).count()
+
+    # --- 3. Sports & Gaming (CofestiTeam) ---
+    teams_all = CofestiTeam.objects.filter(tournament__edition=edition).select_related('tournament')
+    teams_paid = [t for t in teams_all if t.is_confirmed and (t.tournament.registration_fee or 0) > 0]
+    teams_pay_later = [t for t in teams_all if not t.is_confirmed and (t.tournament.registration_fee or 0) > 0]
+    sports_encaisse = sum(float(t.tournament.registration_fee or 0) for t in teams_paid)
+    sports_attente = sum(float(t.tournament.registration_fee or 0) for t in teams_pay_later)
+
+    # --- 4. Pique-Niques & Cinéma ---
+    picnic_bookings = CofestiPicnicBooking.objects.filter(picnic__edition=edition).select_related('picnic')
+    picnics_paid = [b for b in picnic_bookings if b.is_paid]
+    picnics_pay_later = [b for b in picnic_bookings if not b.is_paid]
+    picnics_encaisse = sum(float(b.picnic.price or 0) for b in picnics_paid)
+    picnics_attente = sum(float(b.picnic.price or 0) for b in picnics_pay_later)
+
+    # --- 5. Activités (Appel à Projets, Castings, Meilleur Délégué & autres) ---
+    projets_count = EventActivityApplication.objects.filter(activity__slug='cofesti-appel-a-projets').count()
+    castings_count = EventActivityApplication.objects.filter(activity__slug='cofesti-castings-artistiques').count()
+    delegues_count = EventActivityApplication.objects.filter(activity__slug='cofesti-meilleur-delegue').count()
+    other_apps = EventActivityApplication.objects.exclude(
+        activity__slug__in=['cofesti-appel-a-projets', 'cofesti-castings-artistiques', 'cofesti-meilleur-delegue']
+    )
+    apps_encaisse = sum(float(a.amount or 0) for a in other_apps.filter(is_paid=True))
+    apps_attente = sum(float(a.amount or 0) for a in other_apps.filter(is_paid=False, pay_later=True))
+
+    # --- Synthèse par activité ---
+    activities_breakdown = [
+        {
+            'name': 'Soirée de Parrainage & Gala',
+            'inscrits': mentors_qs.count() + mentees_qs.count(),
+            'detail': f"{mentees_qs.count()} filleuls · {mentors_qs.count()} parrains (gratuits)",
+            'payes': mentees_paid.count(),
+            'pay_later': mentees_pay_later.count(),
+            'encaisse': parrainage_encaisse,
+            'attente': parrainage_attente,
+            'admin_url': '/admin/main/mentee/',
+        },
+        {
+            'name': 'Élection Miss & Master (Votes 100F)',
+            'inscrits': cand_approved + cand_pending,
+            'detail': f"{cand_approved} validés · {cand_pending} en attente · {total_votes_count} voix",
+            'payes': votes_completed.count(),
+            'pay_later': 0,
+            'encaisse': votes_encaisse,
+            'attente': 0,
+            'admin_url': '/admin/main/cofesticandidate/',
+        },
+        {
+            'name': 'Tournois Football, Sports & Gaming',
+            'inscrits': teams_all.count(),
+            'detail': f"{len(teams_paid)} réglés · {len(teams_pay_later)} en attente",
+            'payes': len(teams_paid),
+            'pay_later': len(teams_pay_later),
+            'encaisse': sports_encaisse,
+            'attente': sports_attente,
+            'admin_url': '/admin/main/cofestiteam/',
+        },
+        {
+            'name': 'Pique-Niques & Cinéma',
+            'inscrits': picnic_bookings.count(),
+            'detail': f"{len(picnics_paid)} payés · {len(picnics_pay_later)} à recouvrer",
+            'payes': len(picnics_paid),
+            'pay_later': len(picnics_pay_later),
+            'encaisse': picnics_encaisse,
+            'attente': picnics_attente,
+            'admin_url': '/admin/main/cofestipicnicbooking/',
+        },
+        {
+            'name': 'Appel à Projets, Castings & Délégués',
+            'inscrits': projets_count + castings_count + delegues_count,
+            'detail': f"{projets_count} projets · {castings_count} castings · {delegues_count} délégués",
+            'payes': projets_count + castings_count + delegues_count,
+            'pay_later': 0,
+            'encaisse': apps_encaisse,
+            'attente': apps_attente,
+            'admin_url': '/admin/main/eventactivityapplication/',
+        },
+    ]
+
+    total_inscrits = sum(x['inscrits'] for x in activities_breakdown)
+    total_encaisse = sum(x['encaisse'] for x in activities_breakdown)
+    total_attente = sum(x['attente'] for x in activities_breakdown)
+
+    payouts = CofestiPayout.objects.all()[:25]
+    total_retire = sum(float(p.amount or 0) for p in CofestiPayout.objects.filter(status__in=['completed', 'initiated', 'pending']))
+
+    tournaments = CofestiSportTournament.objects.filter(edition=edition).order_by('order')
+    picnics = CofestiPicnic.objects.filter(edition=edition).order_by('order')
+
+    chart_data = {
+        'labels': [x['name'] for x in activities_breakdown],
+        'encaisse': [x['encaisse'] for x in activities_breakdown],
+        'attente': [x['attente'] for x in activities_breakdown],
+    }
+
+    context = {
+        'edition': edition,
+        'balance_info': balance_info,
+        'locked_accounts': LOCKED_TREASURY_ACCOUNTS,
+        'activities_breakdown': activities_breakdown,
+        'total_inscrits': total_inscrits,
+        'total_encaisse': total_encaisse,
+        'total_attente': total_attente,
+        'total_retire': total_retire,
+        'payouts': payouts,
+        'tournaments': tournaments,
+        'picnics': picnics,
+        'chart_json': json.dumps(chart_data),
+    }
+    return render(request, 'main/cofesti/admin_dashboard.html', context)
+
+
+@staff_member_required
+def cofesti_admin_toggle(request):
+    """Ouvrir/Fermer en 1 clic les inscriptions ou votes d'un pôle, d'un tournoi ou d'un pique-nique."""
+    if request.method == 'POST':
+        target_type = request.POST.get('target_type')
+        target_id = request.POST.get('target_id')
+        edition = _get_cofesti_edition()
+
+        if target_type == 'edition_flag':
+            allowed = {
+                'miss_master_voting_open',
+                'sports_registrations_open',
+                'games_registrations_open',
+                'picnics_booking_open',
+                'sponsorship_registrations_open',
+            }
+            if target_id in allowed:
+                current_val = getattr(edition, target_id)
+                setattr(edition, target_id, not current_val)
+                edition.save(update_fields=[target_id])
+                messages.success(request, f"Statut « {target_id} » mis à jour : {'OUVERT' if not current_val else 'FERMÉ'}.")
+        elif target_type == 'tournament' and target_id:
+            t = get_object_or_404(CofestiSportTournament, id=target_id)
+            t.is_open = not t.is_open
+            t.save(update_fields=['is_open'])
+            messages.success(request, f"Tournoi « {t.title} » : inscriptions {'OUVERTES' if t.is_open else 'FERMÉES'}.")
+        elif target_type == 'picnic' and target_id:
+            p = get_object_or_404(CofestiPicnic, id=target_id)
+            p.is_active = not p.is_active
+            p.save(update_fields=['is_active'])
+            messages.success(request, f"Sortie « {p.theme} » : réservations {'OUVERTES' if p.is_active else 'FERMÉES'}.")
+
+    return redirect('cofesti_admin_dashboard')
+
+
+@staff_member_required
+def cofesti_admin_payout(request):
+    """Initie un retrait sécurisé Propenta Pay V2 STRICTEMENT vers le numéro verrouillé de la trésorière."""
+    from .models import CofestiPayout
+    from .propenta_service import PropentaPayAPIClient, LOCKED_TREASURY_ACCOUNTS
+
+    if request.method == 'POST':
+        method = (request.POST.get('method') or '').upper().strip()
+        raw_amount = (request.POST.get('amount') or '').strip()
+        notes = (request.POST.get('notes') or '').strip()
+
+        if method not in LOCKED_TREASURY_ACCOUNTS:
+            messages.error(request, "Opérateur non autorisé.")
+            return redirect('cofesti_admin_dashboard')
+
+        try:
+            amount_int = int(float(raw_amount))
+            if amount_int < 100:
+                raise ValueError()
+        except Exception:
+            messages.error(request, "Veuillez saisir un montant valide (minimum 100 FCFA).")
+            return redirect('cofesti_admin_dashboard')
+
+        account = LOCKED_TREASURY_ACCOUNTS[method]
+        api = PropentaPayAPIClient()
+        res = api.treasury_payout(method=method, amount=amount_int)
+
+        payout = CofestiPayout.objects.create(
+            method=method,
+            recipient_name=account['recipient_name'],
+            recipient_phone=account['phone'],
+            amount=Decimal(str(amount_int)),
+            transaction_ref=res.get('transaction_ref', ''),
+            external_tx_id=res.get('external_tx_id', ''),
+            status='initiated' if res.get('success') else 'failed',
+            error_reason='' if res.get('success') else str(res.get('error', '')),
+            initiated_by=request.user,
+            notes=notes or f"Retrait Trésorerie {account['label']}",
+        )
+
+        if res.get('success'):
+            messages.success(
+                request,
+                f"Retrait de {amount_int:,} FCFA initié avec succès vers {account['recipient_name']} ({account['display_phone']} — {account['label']}). Réf : {payout.transaction_ref}."
+            )
+        else:
+            messages.error(
+                request,
+                f"Échec du retrait vers {account['recipient_name']} ({account['display_phone']}) : {res.get('error', 'Erreur Propenta Pay')}."
+            )
+
+    return redirect('cofesti_admin_dashboard')
+
+
+@staff_member_required
+def cofesti_admin_payout_refresh(request, payout_id):
+    """Actualise le statut d'un retrait via GET /api/v2/transactions/{ref}/status."""
+    from .models import CofestiPayout
+    from .propenta_service import PropentaPayAPIClient
+
+    payout = get_object_or_404(CofestiPayout, id=payout_id)
+    if payout.transaction_ref:
+        api = PropentaPayAPIClient()
+        res = api.check_status(payout.transaction_ref)
+        if res.get('success'):
+            st = (res.get('status') or '').upper()
+            if st in ('SUCCESS', 'COMPLETED', 'SUCCESSFUL', 'PAID'):
+                payout.status = 'completed'
+            elif st in ('FAILED', 'REJECTED', 'CANCELLED'):
+                payout.status = 'failed'
+            else:
+                payout.status = 'pending'
+            payout.save(update_fields=['status', 'updated_at'])
+            messages.info(request, f"Statut du retrait {payout.transaction_ref} actualisé : {payout.get_status_display()}.")
+        else:
+            messages.warning(request, f"Impossible d'actualiser le statut : {res.get('error', '')}")
+    return redirect('cofesti_admin_dashboard')
+
 def cofesti_committee(request, year=None):
     """Page du Comité d'Organisation Officiel COFESTI"""
     edition = _get_cofesti_edition(year)
@@ -3472,7 +3718,7 @@ def cofesti_vote_complete(request, transaction_id):
     return render(request, 'main/cofesti/vote_complete.html', {'vote': vote})
 
 def cofesti_team_register(request):
-    """Inscription d'une équipe ou d'un participant à un tournoi COFESTI"""
+    """Inscription d'une équipe ou d'un participant à un tournoi COFESTI (avec option Payer plus tard)"""
     if request.method == 'POST':
         tournament_id = request.POST.get('tournament_id')
         name = request.POST.get('name', '').strip()
@@ -3481,10 +3727,16 @@ def cofesti_team_register(request):
         captain_phone = request.POST.get('captain_phone', '').strip()
         captain_email = request.POST.get('captain_email', '').strip()
         players_list = request.POST.get('players_list', '').strip()
+        pay_later = str(request.POST.get('pay_later', '')).lower() in ('1', 'true', 'on', 'yes')
         
         tournament = get_object_or_404(CofestiSportTournament, id=tournament_id)
-        
-        team = CofestiTeam.objects.create(
+        if not tournament.is_open:
+            messages.error(request, f"Les inscriptions pour « {tournament.title} » sont actuellement fermées.")
+            return redirect('cofesti_sports')
+
+        is_free = (tournament.registration_fee or 0) <= 0
+        tx_id = f"SPORT-{uuid.uuid4().hex[:8].upper()}"
+        CofestiTeam.objects.create(
             tournament=tournament,
             name=name,
             level_or_class=level_or_class,
@@ -3492,42 +3744,87 @@ def cofesti_team_register(request):
             captain_phone=captain_phone,
             captain_email=captain_email,
             players_list=players_list,
-            is_confirmed=False
+            is_confirmed=is_free,
+            pay_later=(pay_later and not is_free),
+            transaction_id=tx_id,
         )
-        messages.success(request, f"L'équipe/participant '{name}' a bien été préinscrit au tournoi {tournament.title}. Un organisateur prendra contact pour la validation finale.")
+        if is_free:
+            messages.success(request, f"Félicitations ! '{name}' est officiellement inscrit(e) gratuitement à {tournament.title} (Réf : {tx_id}).")
+        elif pay_later:
+            messages.success(request, f"'{name}' a été enregistré(e) à {tournament.title} avec l'option « Payer plus tard » (Réf : {tx_id}). Non payé : veuillez contacter le comité d'organisation afin de régler votre participation avant la date.")
+        else:
+            from .propenta_service import PropentaPaymentProcessor
+            processor = PropentaPaymentProcessor()
+            res = processor.initiate_payment(
+                amount=int(tournament.registration_fee),
+                phone_number=captain_phone,
+                description=f"COFESTI {tournament.title} - {name}",
+                external_id=tx_id,
+            )
+            if res.get('success'):
+                messages.info(request, f"Inscription '{name}' enregistrée (Réf : {tx_id}). Une demande de paiement Mobile Money de {int(tournament.registration_fee):,} FCFA a été envoyée au {captain_phone}.")
+            else:
+                messages.warning(request, f"Inscription '{name}' enregistrée (Réf : {tx_id}), mais le paiement automatique n'a pas abouti ({res.get('error', '')}). Vous pourrez régler auprès du comité d'organisation.")
         return redirect('cofesti_sports')
         
     return redirect('cofesti_sports')
 
 def cofesti_picnic_book(request):
-    """Réservation d'un pass pour un pique-nique & cinéma"""
+    """Réservation d'un pass pour un pique-nique & cinéma (avec option Payer plus tard ou Propenta Pay)"""
     if request.method == 'POST':
         picnic_id = request.POST.get('picnic_id')
-        full_name = request.POST.get('full_name', '').strip()
+        full_name = (request.POST.get('full_name') or request.POST.get('name') or '').strip()
         phone = request.POST.get('phone', '').strip()
         email = request.POST.get('email', '').strip()
         level = request.POST.get('level', '').strip()
+        pay_later = str(request.POST.get('pay_later', '')).lower() in ('1', 'true', 'on', 'yes')
         
         picnic = get_object_or_404(CofestiPicnic, id=picnic_id)
-        
+        if not picnic.is_active:
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+                return JsonResponse({'success': False, 'error': "Les réservations pour cette sortie sont actuellement fermées."})
+            messages.error(request, "Les réservations pour cette sortie sont actuellement fermées.")
+            return redirect('cofesti_picnics')
+
         code = f"PIQ-{uuid.uuid4().hex[:6].upper()}"
+        tx_id = f"PICNIC-{uuid.uuid4().hex[:8].upper()}"
         
-        booking = CofestiPicnicBooking.objects.create(
+        CofestiPicnicBooking.objects.create(
             picnic=picnic,
             full_name=full_name,
             phone=phone,
             email=email,
             level=level,
             ticket_code=code,
-            is_paid=False
+            is_paid=False,
+            pay_later=pay_later,
+            transaction_id=tx_id,
         )
-        messages.success(request, f"Votre passe pour '{picnic.theme}' a été généré avec succès ! Votre code est : {code}. Vous pouvez le régler au stand COMSAS ou auprès du comité.")
+        if pay_later:
+            msg = f"Pass {code} enregistré avec l'option « Payer plus tard ». Non payé, veuillez contacter le comité d'organisation afin de payer votre billet ({int(picnic.price):,} FCFA) avant la date."
+        else:
+            from .propenta_service import PropentaPaymentProcessor
+            processor = PropentaPaymentProcessor()
+            res = processor.initiate_payment(
+                amount=int(picnic.price),
+                phone_number=phone,
+                description=f"Pique-Nique COFESTI - {picnic.theme}",
+                external_id=tx_id,
+            )
+            if res.get('success'):
+                msg = f"Pass {code} réservé ! Une demande de paiement de {int(picnic.price):,} FCFA a été envoyée sur {phone}. Validez avec votre code secret Mobile Money."
+            else:
+                msg = f"Pass {code} réservé. Le paiement en ligne n'a pas pu être déclenché ({res.get('error', '')}). Vous pouvez régler auprès du comité d'organisation avant la date."
+
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
+            return JsonResponse({'success': True, 'ticket_code': code, 'message': msg, 'pay_later': pay_later})
+        messages.success(request, msg)
         return redirect('cofesti_picnics')
         
     return redirect('cofesti_picnics')
 
 def cofesti_sponsorship_register(request):
-    """Inscription pour la Soirée de Parrainage & Gala"""
+    """Inscription pour la Soirée de Parrainage & Gala (Parrain & Co-parrain GRATUITS)"""
     if request.method == 'POST':
         role_type = request.POST.get('role_type') # mentee or mentor
         full_name = request.POST.get('full_name', '').strip()
@@ -3537,7 +3834,7 @@ def cofesti_sponsorship_register(request):
         specialty_or_wish = request.POST.get('specialty_or_wish', '').strip()
         
         edition = CofestiEdition.get_current()
-        amount = edition.mentee_gala_fee if role_type == 'mentee' else edition.mentor_gala_fee
+        amount = edition.mentee_gala_fee if role_type == 'mentee' else Decimal('0.00')
         code = f"GALA-{uuid.uuid4().hex[:6].upper()}"
         
         reg = CofestiSponsorshipRegistration.objects.create(

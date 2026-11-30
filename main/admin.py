@@ -889,8 +889,19 @@ class VoteAdmin(admin.ModelAdmin):
 from .models import (
     CofestiEdition, CofestiCandidate, CofestiCandidatePhoto, CofestiVote, CofestiSportTournament,
     CofestiTeam, CofestiPicnic, CofestiPicnicBooking,
-    CofestiSponsorshipRegistration, CofestiOrganizingMember
+    CofestiSponsorshipRegistration, CofestiOrganizingMember, CofestiPayout
 )
+
+@admin.register(CofestiPayout)
+class CofestiPayoutAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'method', 'recipient_name', 'recipient_phone', 'amount', 'status', 'transaction_ref', 'initiated_by')
+    list_filter = ('method', 'status', 'created_at')
+    search_fields = ('transaction_ref', 'external_tx_id', 'recipient_name', 'recipient_phone', 'notes')
+    readonly_fields = ('method', 'recipient_name', 'recipient_phone', 'amount', 'transaction_ref', 'external_tx_id', 'status', 'error_reason', 'initiated_by', 'created_at', 'updated_at')
+
+    def has_add_permission(self, request):
+        # Les retraits doivent passer exclusivement par le Dashboard Financier COFESTI (numéros verrouillés)
+        return False
 
 @admin.register(CofestiEdition)
 class CofestiEditionAdmin(admin.ModelAdmin):

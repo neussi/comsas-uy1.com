@@ -705,7 +705,7 @@ COFESTI_TARIFS_GRID = [
     {'activite': 'Jeux de Stratégie (Ludo, Échecs, Dames, Monopoly)', 'montant': '2 000 FCFA', 'public': '5 plateaux de Ludo, 5 damiers, 5 échiquiers & Monopoly'},
     {'activite': 'Pique-nique Cité U / Campus UY1', 'montant': '3 500 FCFA / personne', 'public': '14h00–19h00 · Cinéma plein air facultatif dès 19h00'},
     {'activite': 'Pique-niques Hors Campus (Musée national & Monument)', 'montant': '5 000 FCFA / personne', 'public': '14h00–19h00 · Cinéma plein air facultatif dès 19h00'},
-    {'activite': 'Soirée de Parrainage & Gala (Filleuls / Parrains)', 'montant': 'Filleul : 10 000 FCFA · Parrain : 5 000 FCFA (Option Payer plus tard disponible)', 'public': 'Pass Soirée officiel avec QR code & affectation'},
+    {'activite': 'Soirée de Parrainage & Gala (Filleuls / Parrains)', 'montant': 'Filleul L1 : 10 000 FCFA (Option Payer plus tard) · Parrain & Co-parrain : Gratuit (0 FCFA)', 'public': 'Pass Soirée officiel avec QR code & affectation'},
     {'activite': 'Vote en ligne Miss & Master', 'montant': '100 FCFA / vote', 'public': 'Compte pour 45% de la note finale (Jury 45%, WhatsApp 5%, Discipline 5%)'},
     {'activite': 'Vote en ligne Meilleur Délégué', 'montant': '50 FCFA / vote', 'public': '1 lauréat par niveau (L1 à M2) puis titre général'},
     {'activite': 'Appel à Projets Technologiques', 'montant': 'Gratuit', 'public': 'Dépôt en ligne du 30 nov. au 19 déc. (9 domaines)'},

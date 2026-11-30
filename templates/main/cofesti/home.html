@@ -378,8 +378,8 @@
 
                 <h1 class="display-4 fw-extrabold mb-3" style="line-height: 1.15; color: var(--text-dark);">
                     COFESTI <span class="text-gradient">{{ edition.year }}</span>
-                    <span class="d-block h3 fw-normal mt-2" style="color: var(--text-muted);">
-                        Le festival étudiant du Département d'Informatique
+                    <span class="d-block h3 fw-normal mt-2 cofesti-typewriter" style="color: var(--text-muted);" data-text="Le festival étudiant du Département d'Informatique — En cours jusqu'au 19 décembre !">
+                        Le festival étudiant du Département d'Informatique — En cours jusqu'au 19 décembre !
                     </span>
                 </h1>
 
@@ -433,10 +433,10 @@
 
                     <div class="text-center mb-4">
                         <div class="small text-uppercase fw-bold mb-2" style="color: var(--rose); letter-spacing: 1.2px;">
-                            <i class="fas fa-hourglass-half me-1"></i> Compte à Rebours Festi-Noël
+                            <i class="fas fa-fire me-1"></i> Festival en cours · Clôture le 19 Déc. (Gala)
                         </div>
 
-                        <div class="row g-2" id="cofesti-main-countdown" data-date="{{ edition.start_date|date:'Y-m-d' }}">
+                        <div class="row g-2" id="cofesti-main-countdown" data-date="{{ edition.end_date|date:'Y-m-d' }}T22:00:00">
                             <div class="col-3">
                                 <div class="cd-box">
                                     <div class="num" id="cd-days">00</div>
@@ -862,7 +862,7 @@
         const cdContainer = document.getElementById('cofesti-main-countdown');
         if (cdContainer) {
             const dateStr = cdContainer.getAttribute('data-date');
-            const targetDate = new Date(dateStr + "T08:00:00").getTime();
+            const targetDate = new Date(dateStr.includes('T') ? dateStr : (dateStr + "T22:00:00")).getTime();
 
             function tick() {
                 const now = new Date().getTime();

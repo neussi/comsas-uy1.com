@@ -2,6 +2,7 @@
 Service Propenta Pay (API V2) pour Mobile Money Cameroun (Orange Money & MTN MoMo)
 Remplacement officiel de Freemopay — comsas-uy1.com
 """
+import os
 import requests
 import json
 import uuid
@@ -17,6 +18,24 @@ from django.urls import reverse
 from .models import Vote, JUINVote, CofestiVote, Candidate, JUINCandidate, CofestiCandidate, EventActivityApplication, Mentor, Mentee, Donation, JUINDonation
 
 logger = logging.getLogger(__name__)
+
+# Comptes de retrait officiels VERROUILLÉS de la trésorerie COM.S.AS (NON MODIFIABLES)
+LOCKED_TREASURY_ACCOUNTS = {
+    'ORANGE_MONEY': {
+        'method': 'ORANGE_MONEY',
+        'label': 'Orange Money Cameroun',
+        'phone': '237658560393',
+        'display_phone': '658 56 03 93',
+        'recipient_name': 'Mbakop Tchoupa Merveilles Gloria',
+    },
+    'MTN_MOMO': {
+        'method': 'MTN_MOMO',
+        'label': 'MTN Mobile Money Cameroun',
+        'phone': '237653829579',
+        'display_phone': '653 82 95 79',
+        'recipient_name': 'Uriel Feuatsap',
+    },
+}
 
 
 class PropentaPayAPIClient:
@@ -228,6 +247,103 @@ class PropentaPayAPIClient:
         except Exception as e:
             logger.error(f"[PROPENTA_PAY] Exception check_status: {e}")
             return {'success': False, 'error': str(e)}
+
+    def get_balance(self):
+        """
+        Consulte les soldes marchands en temps réel via GET /api/v2/balance
+        Retourne total_balance, orange_balance, mtn_balance et les données brutes.
+        """
+        token = self.get_access_token()
+        if not token:
+            return {'success': False, 'error': "Impossible d'obtenir un jeton d'accès Propenta Pay."}
+
+        url = f"{self.base_url}/balance"
+        headers = {'Authorization': f"Bearer {token}"}
+        try:
+            response = self.session.get(url, headers=headers, timeout=15)
+            if response.status_code in (200, 201):
+                raw = response.json()
+                data = raw.get('data') or raw
+                total_bal = float(data.get('totalBalance') or 0)
+                orange_bal = 0.0
+                mtn_bal = 0.0
+                for proj in (data.get('balancePerProjects') or []):
+                    for op in (proj.get('walletOperation') or []):
+                        m = (op.get('method') or '').upper()
+                        bal = float(op.get('balance') or 0)
+                        if m == 'ORANGE_MONEY':
+                            orange_bal += bal
+                        elif m == 'MTN_MOMO':
+                            mtn_bal += bal
+                return {
+                    'success': True,
+                    'total_balance': total_bal,
+                    'orange_balance': orange_bal,
+                    'mtn_balance': mtn_bal,
+                    'raw': data,
+                }
+            return {'success': False, 'error': f"HTTP {response.status_code}: {response.text[:250]}"}
+        except Exception as e:
+            logger.error(f"[PROPENTA_PAY] Exception get_balance: {e}")
+            return {'success': False, 'error': str(e)}
+
+    def treasury_payout(self, method, amount):
+        """
+        Initie un retrait officiel (POST /api/v2/payout) STRICTEMENT verrouillé
+        sur les numéros configurés de la trésorerie COM.S.AS :
+          - ORANGE_MONEY -> 237658560393 (Mbakop Tchoupa Merveilles Gloria)
+          - MTN_MOMO     -> 237653829579 (Uriel Feuatsap)
+        Aucun numéro libre n'est accepté.
+        """
+        method_key = str(method or '').upper().strip()
+        if method_key not in LOCKED_TREASURY_ACCOUNTS:
+            return {'success': False, 'error': "Opérateur invalide. Seuls ORANGE_MONEY et MTN_MOMO sont autorisés."}
+
+        account = LOCKED_TREASURY_ACCOUNTS[method_key]
+        int_amount = int(amount)
+        if int_amount < 100:
+            return {'success': False, 'error': "Le montant minimum de retrait est de 100 FCFA."}
+
+        payload = {
+            "country": "CM",
+            "payment_type": "CM_MOBILEMONEY",
+            "method": account['method'],
+            "amount": int_amount,
+            "phone": account['phone'],
+            "webhook_url": self.webhook_url,
+        }
+
+        body_bytes = json.dumps(payload, separators=(',', ':')).encode('utf-8')
+        x_signature = self.sign_request("POST", "/api/v2/payout", body_bytes)
+        token = self.get_access_token()
+        if not token:
+            return {'success': False, 'error': "Impossible d'obtenir un jeton d'accès Propenta Pay."}
+
+        headers = {
+            'Content-Type': 'application/json',
+            'Authorization': f"Bearer {token}",
+            'X-Signature': x_signature,
+        }
+
+        url = f"{self.base_url}/payout"
+        try:
+            logger.info(f"[PROPENTA_PAY] Retrait Trésorerie {method_key} | {int_amount} XAF -> {account['phone']} ({account['recipient_name']})")
+            response = self.session.post(url, data=body_bytes, headers=headers, timeout=25)
+            if response.status_code in (200, 201):
+                resp_json = response.json()
+                data = resp_json.get('data') or resp_json
+                return {
+                    'success': True,
+                    'data': data,
+                    'account': account,
+                    'transaction_ref': data.get('transactionRef') or '',
+                    'external_tx_id': data.get('externalTxId') or '',
+                    'status': (data.get('status') or 'INITIATED').lower(),
+                }
+            return {'success': False, 'error': f"HTTP {response.status_code}: {response.text[:300]}", 'account': account}
+        except Exception as e:
+            logger.error(f"[PROPENTA_PAY] Exception treasury_payout: {e}")
+            return {'success': False, 'error': str(e), 'account': account}
 
     def payout(self, amount, order_id, phone=None, method=None):
         """

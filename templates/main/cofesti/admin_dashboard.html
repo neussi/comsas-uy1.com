@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+{% load static custom_filters %}
+
+{% block title %}Admin Financier & Gestion COFESTI {{ edition.year }} | COM.S.AS{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+    :root {
+        --rose: #E91E63;
+        --rose-dark: #c2185b;
+        --rose-pale: rgba(233, 30, 99, .08);
+        --rose-border: rgba(233, 30, 99, .2);
+        --rose-shadow: rgba(233, 30, 99, .14);
+        --blanc-off: #fdf5f8;
+        --gradient: linear-gradient(135deg, #E91E63 0%, #f06292 100%);
+    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--blanc-off); color: #1a0a10; }
+    .dash-card {
+        background: #fff;
+        border: 1px solid var(--rose-border);
+        border-radius: 22px;
+        box-shadow: 0 8px 26px var(--rose-shadow);
+    }
+    .kpi-card {
+        background: #fff;
+        border: 1px solid var(--rose-border);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 6px 20px var(--rose-shadow);
+        height: 100%;
+    }
+    .btn-rose {
+        background: var(--gradient);
+        color: #fff !important;
+        font-weight: 700;
+        border: none;
+        border-radius: 50px;
+        padding: 10px 22px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+    .locked-box {
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 12px 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include 'main/cofesti/_cofesti_subnav.html' %}
+
+<section class="py-5">
+    <div class="container">
+        <!-- En-tête Admin -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+                <span class="badge rounded-pill px-3 py-2 mb-2" style="background: var(--rose-pale); color: var(--rose); font-weight: 800;">
+                    <i class="fas fa-shield-alt me-1"></i> ADMINISTRATION & TRÉSORERIE COM.S.AS
+                </span>
+                <h1 class="h2 fw-extrabold mb-1">Tableau de Bord Financier & Gestion COFESTI {{ edition.year }}</h1>
+                <p class="small text-muted mb-0">Suivi en temps réel des encaissements, inscriptions, ouvertures d'activités et retraits sécurisés Propenta Pay.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/admin/" class="btn btn-outline-dark rounded-pill fw-bold">
+                    <i class="fas fa-cogs me-1"></i> Django Admin Complet
+                </a>
+                <a href="{% url 'cofesti_admin_dashboard' %}" class="btn-rose">
+                    <i class="fas fa-sync-alt"></i> Actualiser les soldes
+                </a>
+            </div>
+        </div>
+
+        <!-- 1. KPIs GLOBAUX -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <small class="text-uppercase fw-bold text-muted d-block mb-1">Total Inscrits / Dossiers</small>
+                    <div class="h2 fw-extrabold mb-0" style="color: var(--rose);">{{ total_inscrits }}</div>
+                    <small class="text-muted">Toutes activités COFESTI</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <small class="text-uppercase fw-bold text-muted d-block mb-1">Total Encaissé (Confirmé)</small>
+                    <div class="h2 fw-extrabold mb-0 text-success">{{ total_encaisse|floatformat:0 }} <small class="fs-6">FCFA</small></div>
+                    <small class="text-muted">Paiements validés</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <small class="text-uppercase fw-bold text-muted d-block mb-1">En Attente (Payer plus tard)</small>
+                    <div class="h2 fw-extrabold mb-0 text-warning">{{ total_attente|floatformat:0 }} <small class="fs-6">FCFA</small></div>
+                    <small class="text-muted">À recouvrer auprès des inscrits</small>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="kpi-card">
+                    <small class="text-uppercase fw-bold text-muted d-block mb-1">Solde Propenta Pay Live</small>
+                    {% if balance_info.success %}
+                    <div class="h2 fw-extrabold mb-0 text-dark">{{ balance_info.total_balance|floatformat:0 }} <small class="fs-6">XAF</small></div>
+                    <small class="text-success"><i class="fas fa-circle fa-xs me-1"></i>Connecté API V2</small>
+                    {% else %}
+                    <div class="h5 fw-bold text-danger mb-0">Indisponible</div>
+                    <small class="text-muted">{{ balance_info.error|truncatechars:45 }}</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. MODULE DE RETRAIT SÉCURISÉ VERROUILLÉ (TRÉSORERIE COM.S.AS) -->
+        <div class="dash-card p-4 p-md-5 mb-5" style="border: 2px solid var(--rose);">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <span class="badge rounded-pill bg-danger mb-1"><i class="fas fa-lock me-1"></i> NUMÉROS DE RETRAIT VERROUILLÉS & NON MODIFIABLES</span>
+                    <h3 class="fw-extrabold mb-0">Retrait Instantané vers la Trésorerie (Propenta Pay V2)</h3>
+                </div>
+                <div class="small text-muted">
+                    Total déjà retiré : <strong class="text-dark">{{ total_retire|floatformat:0 }} FCFA</strong>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Carte Orange Money -->
+                <div class="col-lg-6">
+                    <div class="p-4 rounded-4 h-100" style="background: #fff7ed; border: 1.5px solid #fdba74;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #ea580c; color: #fff;">
+                                <i class="fas fa-mobile-alt me-1"></i> ORANGE MONEY (ORANGE_MONEY)
+                            </span>
+                            <span class="fw-extrabold h5 mb-0" style="color: #c2410c;">
+                                Solde : {% if balance_info.success %}{{ balance_info.orange_balance|floatformat:0 }} XAF{% else %}—{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="locked-box mb-3">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <small class="text-uppercase fw-bold text-muted d-block" style="font-size: 0.7rem;">Bénéficiaire officiel (Verrouillé)</small>
+                                    <strong class="text-dark d-block">{{ locked_accounts.ORANGE_MONEY.recipient_name }}</strong>
+                                    <span class="font-monospace fw-bold" style="color: #ea580c; font-size: 1.1rem;">{{ locked_accounts.ORANGE_MONEY.display_phone }}</span>
+                                    <small class="text-muted ms-1">({{ locked_accounts.ORANGE_MONEY.phone }})</small>
+                                </div>
+                                <span class="badge bg-dark rounded-pill px-3 py-2"><i class="fas fa-lock me-1"></i>Verrouillé</span>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{% url 'cofesti_admin_payout' %}" onsubmit="return confirm('Confirmer le retrait Orange Money vers {{ locked_accounts.ORANGE_MONEY.recipient_name }} ({{ locked_accounts.ORANGE_MONEY.display_phone }}) ?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="method" value="ORANGE_MONEY">
+                            <div class="row g-2 mb-3">
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-bold">Montant à retirer (FCFA) *</label>
+                                    <input type="number" name="amount" min="100" step="50" required class="form-control rounded-3" placeholder="Ex: 50000">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-bold">Note / Motif</label>
+                                    <input type="text" name="notes" class="form-control rounded-3" placeholder="Ex: Versement ventes COFESTI">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn w-100 rounded-pill fw-bold text-white py-2.5" style="background: #ea580c; border: none;">
+                                <i class="fas fa-paper-plane me-2"></i>Retirer vers Orange Money (658 56 03 93)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Carte MTN Mobile Money -->
+                <div class="col-lg-6">
+                    <div class="p-4 rounded-4 h-100" style="background: #fefce8; border: 1.5px solid #fde047;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #eab308; color: #1a0a10;">
+                                <i class="fas fa-mobile-alt me-1"></i> MTN MOBILE MONEY (MTN_MOMO)
+                            </span>
+                            <span class="fw-extrabold h5 mb-0" style="color: #a16207;">
+                                Solde : {% if balance_info.success %}{{ balance_info.mtn_balance|floatformat:0 }} XAF{% else %}—{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="locked-box mb-3">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <small class="text-uppercase fw-bold text-muted d-block" style="font-size: 0.7rem;">Bénéficiaire officiel (Verrouillé)</small>
+                                    <strong class="text-dark d-block">{{ locked_accounts.MTN_MOMO.recipient_name }}</strong>
+                                    <span class="font-monospace fw-bold" style="color: #a16207; font-size: 1.1rem;">{{ locked_accounts.MTN_MOMO.display_phone }}</span>
+                                    <small class="text-muted ms-1">({{ locked_accounts.MTN_MOMO.phone }})</small>
+                                </div>
+                                <span class="badge bg-dark rounded-pill px-3 py-2"><i class="fas fa-lock me-1"></i>Verrouillé</span>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{% url 'cofesti_admin_payout' %}" onsubmit="return confirm('Confirmer le retrait MTN Mobile Money vers {{ locked_accounts.MTN_MOMO.recipient_name }} ({{ locked_accounts.MTN_MOMO.display_phone }}) ?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="method" value="MTN_MOMO">
+                            <div class="row g-2 mb-3">
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-bold">Montant à retirer (FCFA) *</label>
+                                    <input type="number" name="amount" min="100" step="50" required class="form-control rounded-3" placeholder="Ex: 50000">
+                                </div>
+                                <div class="col-sm-6">
+                                    <label class="form-label small fw-bold">Note / Motif</label>
+                                    <input type="text" name="notes" class="form-control rounded-3" placeholder="Ex: Versement ventes COFESTI">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn w-100 rounded-pill fw-bold text-dark py-2.5" style="background: #facc15; border: none;">
+                                <i class="fas fa-paper-plane me-2"></i>Retirer vers MTN MoMo (653 82 95 79)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. DASHBOARD FINANCIER PAR ACTIVITÉ & GRAPHIQUE -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-7">
+                <div class="dash-card p-4 h-100">
+                    <h4 class="fw-extrabold mb-3"><i class="fas fa-chart-bar me-2" style="color: var(--rose);"></i>Finances & Inscrits par Activité COFESTI</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Activité / Pôle</th>
+                                    <th>Inscrits</th>
+                                    <th>Encaissé</th>
+                                    <th>Payer plus tard</th>
+                                    <th>Gérer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in activities_breakdown %}
+                                <tr>
+                                    <td>
+                                        <strong class="d-block text-dark">{{ row.name }}</strong>
+                                        <small class="text-muted">{{ row.detail }}</small>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border fw-bold">{{ row.inscrits }}</span></td>
+                                    <td class="fw-bold text-success">{{ row.encaisse|floatformat:0 }} F</td>
+                                    <td class="fw-bold text-warning">{{ row.attente|floatformat:0 }} F</td>
+                                    <td>
+                                        <a href="{{ row.admin_url }}" class="btn btn-sm btn-outline-dark rounded-pill">
+                                            <i class="fas fa-users-cog me-1"></i>Gérer
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="dash-card p-4 h-100">
+                    <h4 class="fw-extrabold mb-3"><i class="fas fa-chart-pie me-2" style="color: var(--rose);"></i>Répartition Financière (FCFA)</h4>
+                    <div style="height: 290px;">
+                        <canvas id="financeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. CONTRÔLE RAPIDE : OUVRIR / FERMER INSCRIPTIONS & COMPÉTITIONS -->
+        <div class="dash-card p-4 mb-5">
+            <h4 class="fw-extrabold mb-3"><i class="fas fa-sliders-h me-2" style="color: var(--rose);"></i>Contrôle des Activités (Ouvrir / Fermer Inscriptions & Votes)</h4>
+            <div class="row g-3 mb-4">
+                {% for flag_name, flag_label, is_on in edition_flags %}
+                {% endfor %}
+                <div class="col-md-4 col-lg">
+                    <form method="POST" action="{% url 'cofesti_admin_toggle' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="target_type" value="edition_flag">
+                        <input type="hidden" name="target_id" value="miss_master_voting_open">
+                        <button type="submit" class="btn w-100 rounded-4 py-3 fw-bold {% if edition.miss_master_voting_open %}btn-success{% else %}btn-outline-danger{% endif %}">
+                            <i class="fas fa-crown d-block mb-1"></i>Votes Miss/Master<br>
+                            <small>{% if edition.miss_master_voting_open %}OUVERT{% else %}FERMÉ{% endif %}</small>
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-4 col-lg">
+                    <form method="POST" action="{% url 'cofesti_admin_toggle' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="target_type" value="edition_flag">
+                        <input type="hidden" name="target_id" value="sports_registrations_open">
+                        <button type="submit" class="btn w-100 rounded-4 py-3 fw-bold {% if edition.sports_registrations_open %}btn-success{% else %}btn-outline-danger{% endif %}">
+                            <i class="fas fa-futbol d-block mb-1"></i>Tournois Sports<br>
+                            <small>{% if edition.sports_registrations_open %}OUVERT{% else %}FERMÉ{% endif %}</small>
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-4 col-lg">
+                    <form method="POST" action="{% url 'cofesti_admin_toggle' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="target_type" value="edition_flag">
+                        <input type="hidden" name="target_id" value="games_registrations_open">
+                        <button type="submit" class="btn w-100 rounded-4 py-3 fw-bold {% if edition.games_registrations_open %}btn-success{% else %}btn-outline-danger{% endif %}">
+                            <i class="fas fa-gamepad d-block mb-1"></i>Gaming Consoles<br>
+                            <small>{% if edition.games_registrations_open %}OUVERT{% else %}FERMÉ{% endif %}</small>
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-6 col-lg">
+                    <form method="POST" action="{% url 'cofesti_admin_toggle' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="target_type" value="edition_flag">
+                        <input type="hidden" name="target_id" value="picnics_booking_open">
+                        <button type="submit" class="btn w-100 rounded-4 py-3 fw-bold {% if edition.picnics_booking_open %}btn-success{% else %}btn-outline-danger{% endif %}">
+                            <i class="fas fa-umbrella-beach d-block mb-1"></i>Pique-niques<br>
+                            <small>{% if edition.picnics_booking_open %}OUVERT{% else %}FERMÉ{% endif %}</small>
+                        </button>
+                    </form>
+                </div>
+                <div class="col-md-6 col-lg">
+                    <form method="POST" action="{% url 'cofesti_admin_toggle' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="target_type" value="edition_flag">
+                        <input type="hidden" name="target_id" value="sponsorship_registrations_open">
+                        <button type="submit" class="btn w-100 rounded-4 py-3 fw-bold {% if edition.sponsorship_registrations_open %}btn-success{% else %}btn-outline-danger{% endif %}">
+                            <i class="fas fa-user-friends d-block mb-1"></i>Parrainage & Gala<br>
+                            <small>{% if edition.sponsorship_registrations_open %}OUVERT{% else %}FERMÉ{% endif %}</small>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Ouverture individuelle des Tournois & Pique-niques -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h6 class="fw-bold text-uppercase small mb-2" style="color: var(--rose);">Tournois & Jeux individuels</h6>
+                    <div class="list-group list-group-flush small">
+                        {% for t in tournaments %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span><strong>{{ t.title }}</strong> ({{ t.registration_fee|floatformat:0 }} F)</span>
+                            <form method="POST" action="{% url 'cofesti_admin_toggle' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="target_type" value="tournament">
+                                <input type="hidden" name="target_id" value="{{ t.id }}">
+                                <button type="submit" class="btn btn-sm rounded-pill {% if t.is_open %}btn-success{% else %}btn-outline-danger{% endif %}">
+                                    {% if t.is_open %}Ouvert{% else %}Fermé{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <h6 class="fw-bold text-uppercase small mb-2" style="color: var(--rose);">Sorties Pique-Niques individuelles</h6>
+                    <div class="list-group list-group-flush small">
+                        {% for p in picnics %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <span><strong>{{ p.theme }}</strong> ({{ p.picnic_date|date:"d/m" }} · {{ p.price|floatformat:0 }} F)</span>
+                            <form method="POST" action="{% url 'cofesti_admin_toggle' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="target_type" value="picnic">
+                                <input type="hidden" name="target_id" value="{{ p.id }}">
+                                <button type="submit" class="btn btn-sm rounded-pill {% if p.is_active %}btn-success{% else %}btn-outline-danger{% endif %}">
+                                    {% if p.is_active %}Ouvert{% else %}Fermé{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. HISTORIQUE DES RETRAITS TRÉSORERIE -->
+        <div class="dash-card p-4">
+            <h4 class="fw-extrabold mb-3"><i class="fas fa-history me-2" style="color: var(--rose);"></i>Historique des Retraits Trésorerie</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Opérateur</th>
+                            <th>Bénéficiaire (Verrouillé)</th>
+                            <th>Montant</th>
+                            <th>Réf Propenta</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payouts %}
+                        <tr>
+                            <td>{{ p.created_at|date:"d/m/Y H:i" }}</td>
+                            <td><span class="badge bg-dark rounded-pill">{{ p.method }}</span></td>
+                            <td><strong>{{ p.recipient_name }}</strong><br><small class="text-muted">{{ p.recipient_phone }}</small></td>
+                            <td class="fw-bold">{{ p.amount|floatformat:0 }} FCFA</td>
+                            <td class="font-monospace small">{{ p.transaction_ref|default:"—" }}</td>
+                            <td>
+                                {% if p.status == 'completed' %}<span class="badge bg-success rounded-pill">Réussi</span>
+                                {% elif p.status == 'failed' %}<span class="badge bg-danger rounded-pill" title="{{ p.error_reason }}">Échoué</span>
+                                {% else %}<span class="badge bg-warning text-dark rounded-pill">{{ p.get_status_display }}</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if p.transaction_ref %}
+                                <a href="{% url 'cofesti_admin_payout_refresh' p.id %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+                                    <i class="fas fa-sync-alt"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">Aucun retrait initié pour le moment.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const payload = {{ chart_json|safe }};
+    const ctx = document.getElementById('financeChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: payload.labels,
+                datasets: [
+                    { label: 'Encaissé (FCFA)', data: payload.encaisse, backgroundColor: '#E91E63', borderRadius: 6 },
+                    { label: 'Payer plus tard (FCFA)', data: payload.attente, backgroundColor: '#f59e0b', borderRadius: 6 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
