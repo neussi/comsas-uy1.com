@@ -312,6 +312,7 @@
         try {
             const resp = await fetch("{% url 'cofesti_picnic_book' %}", {
                 method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
                 body: formData
             });
             const data = await resp.json();

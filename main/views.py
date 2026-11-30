@@ -1002,7 +1002,7 @@ def sponsorship_payment(request, uuid):
         messages.info(request, _("Votre paiement est déjà validé et votre Pass Soirée est disponible."))
         return redirect('sponsorship_success', uuid=participant.uuid)
 
-    amount = int(participant.amount) if participant.amount else (5000 if role == 'mentor' else 10000)
+    amount = int(participant.amount) if participant.amount else (0 if role == 'mentor' else 10000)
 
     if request.method == 'POST':
         phone = request.POST.get('phone', '').strip()
@@ -1162,7 +1162,7 @@ def sponsorship_download_pass(request, uuid):
         messages.info(request, _("Votre paiement est déjà validé et votre Pass Soirée est disponible."))
         return redirect('sponsorship_success', uuid=participant.uuid)
 
-    amount = int(participant.amount) if participant.amount else (5000 if role == 'mentor' else 10000)
+    amount = int(participant.amount) if participant.amount else (0 if role == 'mentor' else 10000)
 
     if request.method == 'POST':
         phone = request.POST.get('phone', '').strip()
@@ -3017,6 +3017,10 @@ def cofesti_candidate_apply(request, year=None):
             candidate.edition = edition
             candidate.status = 'pending'
             candidate.is_approved = False  # En attente de validation admin
+            candidate.application_fee = Decimal('2000.00')
+            candidate.pay_later = bool(form.cleaned_data.get('pay_later', False))
+            candidate.is_paid = False
+            candidate.transaction_id = f"COFESTI-CAND-{uuid.uuid4().hex[:10].upper()}"
 
             # Numéro automatique dans son concours
             num = CofestiCandidate.objects.filter(edition=edition, contest_type=candidate.contest_type).count() + 1
@@ -3040,10 +3044,30 @@ def cofesti_candidate_apply(request, year=None):
                     pass
 
             contest_label = "Miss Département" if candidate.contest_type == 'miss' else "Master Département"
-            messages.success(
-                request,
-                _(f"Félicitations {candidate.name} ! Votre candidature pour l'élection {contest_label} a été enregistrée avec {saved_count} photo(s). Le comité d'organisation va examiner et valider votre dossier avant l'ouverture officielle des votes en ligne.")
-            )
+            if candidate.pay_later:
+                messages.success(
+                    request,
+                    _(f"Félicitations {candidate.name} ! Votre candidature pour {contest_label} a été enregistrée ({saved_count} photo(s)) avec l'option « Payer plus tard ». Non payé : veuillez contacter le comité d'organisation afin de régler vos frais de candidature (2 000 FCFA) avant le 5 décembre à 23 h 59.")
+                )
+            else:
+                from .propenta_service import PropentaPaymentProcessor
+                processor = PropentaPaymentProcessor()
+                res = processor.initiate_payment(
+                    amount=2000,
+                    phone_number=candidate.phone,
+                    description=f"Candidature {contest_label} - {candidate.name}",
+                    external_id=candidate.transaction_id,
+                )
+                if res.get('success'):
+                    messages.success(
+                        request,
+                        _(f"Félicitations {candidate.name} ! Votre candidature ({saved_count} photo(s)) est enregistrée. Une demande Mobile Money de 2 000 FCFA a été envoyée sur {candidate.phone}. Validez avec votre code secret.")
+                    )
+                else:
+                    messages.warning(
+                        request,
+                        _(f"Votre candidature pour {contest_label} ({saved_count} photo(s)) est enregistrée (Réf : {candidate.transaction_id}), mais le paiement automatique de 2 000 FCFA n'a pas abouti. Veuillez contacter le comité pour régler avant le 5 décembre à 23 h 59.")
+                    )
             return redirect('cofesti_miss_master')
         else:
             messages.error(request, _("Veuillez corriger les erreurs indiquées dans le formulaire (photo principale obligatoire, format valide)."))
@@ -3722,16 +3746,20 @@ def cofesti_team_register(request):
     if request.method == 'POST':
         tournament_id = request.POST.get('tournament_id')
         name = request.POST.get('name', '').strip()
-        level_or_class = request.POST.get('level_or_class', '').strip()
+        level_or_class = request.POST.get('level_or_class', '').strip() or 'Informatique UY1'
         captain_name = request.POST.get('captain_name', '').strip()
         captain_phone = request.POST.get('captain_phone', '').strip()
         captain_email = request.POST.get('captain_email', '').strip()
         players_list = request.POST.get('players_list', '').strip()
         pay_later = str(request.POST.get('pay_later', '')).lower() in ('1', 'true', 'on', 'yes')
+        is_ajax = request.headers.get('x-requested-with') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', '')
         
         tournament = get_object_or_404(CofestiSportTournament, id=tournament_id)
         if not tournament.is_open:
-            messages.error(request, f"Les inscriptions pour « {tournament.title} » sont actuellement fermées.")
+            err = f"Les inscriptions pour « {tournament.title} » sont actuellement fermées."
+            if is_ajax:
+                return JsonResponse({'success': False, 'error': err})
+            messages.error(request, err)
             return redirect('cofesti_sports')
 
         is_free = (tournament.registration_fee or 0) <= 0
@@ -3749,9 +3777,9 @@ def cofesti_team_register(request):
             transaction_id=tx_id,
         )
         if is_free:
-            messages.success(request, f"Félicitations ! '{name}' est officiellement inscrit(e) gratuitement à {tournament.title} (Réf : {tx_id}).")
+            msg = f"Félicitations ! '{name}' est officiellement inscrit(e) gratuitement à {tournament.title} (Réf : {tx_id})."
         elif pay_later:
-            messages.success(request, f"'{name}' a été enregistré(e) à {tournament.title} avec l'option « Payer plus tard » (Réf : {tx_id}). Non payé : veuillez contacter le comité d'organisation afin de régler votre participation avant la date.")
+            msg = f"'{name}' a été enregistré(e) à {tournament.title} avec l'option « Payer plus tard » (Réf : {tx_id}). Non payé : veuillez contacter le comité d'organisation afin de régler votre participation avant la date."
         else:
             from .propenta_service import PropentaPaymentProcessor
             processor = PropentaPaymentProcessor()
@@ -3762,9 +3790,13 @@ def cofesti_team_register(request):
                 external_id=tx_id,
             )
             if res.get('success'):
-                messages.info(request, f"Inscription '{name}' enregistrée (Réf : {tx_id}). Une demande de paiement Mobile Money de {int(tournament.registration_fee):,} FCFA a été envoyée au {captain_phone}.")
+                msg = f"Inscription '{name}' enregistrée (Réf : {tx_id}). Une demande de paiement Mobile Money de {int(tournament.registration_fee):,} FCFA a été envoyée au {captain_phone}."
             else:
-                messages.warning(request, f"Inscription '{name}' enregistrée (Réf : {tx_id}), mais le paiement automatique n'a pas abouti ({res.get('error', '')}). Vous pourrez régler auprès du comité d'organisation.")
+                msg = f"Inscription '{name}' enregistrée (Réf : {tx_id}), mais le paiement automatique n'a pas abouti ({res.get('error', '')}). Vous pourrez régler auprès du comité d'organisation."
+
+        if is_ajax:
+            return JsonResponse({'success': True, 'transaction_id': tx_id, 'message': msg})
+        messages.success(request, msg)
         return redirect('cofesti_sports')
         
     return redirect('cofesti_sports')

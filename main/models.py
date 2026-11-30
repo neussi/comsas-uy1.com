@@ -768,6 +768,8 @@ class SponsorshipSession(models.Model):
 class Mentor(models.Model):
     """Parrain (Senior Student ou Professionnel)"""
     LEVEL_CHOICES = [
+        ('L2', 'Licence 2 Informatique (Co-parrain)'),
+        ('ICT-L2', 'ICT4D - Licence 2 (Co-parrain)'),
         ('L3', 'Licence 3 Informatique'),
         ('ICT-L3', 'ICT4D - Licence 3'),
         ('MIS', 'Master Informatique Spécialisé (MIS)'),
@@ -802,16 +804,16 @@ class Mentor(models.Model):
     session = models.ForeignKey(SponsorshipSession, on_delete=models.CASCADE, verbose_name="Session")
     first_name = models.CharField(max_length=100, verbose_name="Prénom")
     last_name = models.CharField(max_length=100, verbose_name="Nom")
-    phone = models.CharField(max_length=20, verbose_name="Téléphone")
+    phone = models.CharField(max_length=30, verbose_name="Téléphone")
     email = models.EmailField(verbose_name="Email")
     cycle = models.CharField(max_length=50, choices=CYCLE_CHOICES, default='professionnel', verbose_name="Cycle d'études ou statut")
     level = models.CharField(max_length=20, choices=LEVEL_CHOICES, verbose_name="Niveau")
-    filiere_option = models.CharField(max_length=150, blank=True, default="", verbose_name="Filière ou Option")
+    filiere_option = models.CharField(max_length=500, blank=True, default="", verbose_name="Filière ou Option")
     
     # Données professionnelles & Portrait obligatoire
     photo = models.ImageField(upload_to='sponsorship/mentors/', verbose_name="Photo Portrait Officielle", blank=True, null=True)
-    profession = models.CharField(max_length=150, blank=True, default="", verbose_name="Profession / Intitulé du poste")
-    company = models.CharField(max_length=150, blank=True, default="", verbose_name="Entreprise / Organisation")
+    profession = models.CharField(max_length=500, blank=True, default="", verbose_name="Profession / Intitulé du poste")
+    company = models.CharField(max_length=500, blank=True, default="", verbose_name="Entreprise / Organisation")
     years_of_experience = models.PositiveIntegerField(default=1, verbose_name="Années d'expérience professionnelle")
     bio = models.TextField(blank=True, default="", verbose_name="Courte biographie / Présentation")
     
@@ -915,15 +917,15 @@ class Mentee(models.Model):
     session = models.ForeignKey(SponsorshipSession, on_delete=models.CASCADE, verbose_name="Session", null=True)
     first_name = models.CharField(max_length=100, verbose_name="Prénom")
     last_name = models.CharField(max_length=100, verbose_name="Nom")
-    phone = models.CharField(max_length=20, verbose_name="Téléphone")
+    phone = models.CharField(max_length=30, verbose_name="Téléphone")
     email = models.EmailField(verbose_name="Adresse e-mail")
     cycle = models.CharField(max_length=50, choices=CYCLE_CHOICES, default='licence', verbose_name="Cycle d'études")
     level = models.CharField(max_length=50, choices=LEVEL_CHOICES, verbose_name="Niveau d'étude")
-    filiere_option = models.CharField(max_length=150, blank=True, default="", verbose_name="Filière ou Option")
+    filiere_option = models.CharField(max_length=500, blank=True, default="", verbose_name="Filière ou Option")
     
     # Données professionnelles & Portrait obligatoire
     photo = models.ImageField(upload_to='sponsorship/mentees/', verbose_name="Photo Portrait Officielle", blank=True, null=True)
-    desired_specialty = models.CharField(max_length=100, verbose_name="Spécialité visée")
+    desired_specialty = models.CharField(max_length=500, verbose_name="Spécialité visée")
     competencies = models.TextField(verbose_name="Compétences actuelles (Liste)")
     skills_to_acquire = models.TextField(verbose_name="Compétences ciblées / à acquérir", blank=True, default="")
     desired_mentor_type = models.TextField(blank=True, default="", verbose_name="Description du type de parrain souhaité")
@@ -2029,15 +2031,20 @@ class CofestiCandidate(models.Model):
     contest_type = models.CharField(max_length=20, choices=CONTEST_TYPES, default='miss', verbose_name="Type de concours")
     number = models.PositiveIntegerField(default=1, verbose_name="Numéro de candidat")
     name = models.CharField(max_length=200, verbose_name="Nom complet")
-    phone = models.CharField(max_length=20, blank=True, verbose_name="Téléphone WhatsApp")
+    phone = models.CharField(max_length=30, blank=True, verbose_name="Téléphone WhatsApp")
     email = models.EmailField(blank=True, verbose_name="Adresse e-mail")
     age = models.PositiveIntegerField(null=True, blank=True, verbose_name="Âge")
     level = models.CharField(max_length=50, default="Licence 1", verbose_name="Niveau d'étude")
-    specialty = models.CharField(max_length=100, blank=True, verbose_name="Filière / Spécialité")
+    specialty = models.CharField(max_length=500, blank=True, verbose_name="Filière / Spécialité")
     photo = models.ImageField(upload_to='cofesti/candidates/', blank=True, null=True, verbose_name="Photo de présentation principale")
-    campaign_message = models.CharField(max_length=255, blank=True, verbose_name="Message de campagne / Slogan")
+    campaign_message = models.CharField(max_length=500, blank=True, verbose_name="Message de campagne / Slogan")
     bio = models.TextField(blank=True, verbose_name="Biographie, motivation ou présentation")
     video_url = models.URLField(blank=True, null=True, verbose_name="Lien vidéo (YouTube / TikTok / etc.)")
+
+    application_fee = models.DecimalField(max_digits=10, decimal_places=2, default=2000, verbose_name="Frais de candidature (FCFA)")
+    is_paid = models.BooleanField(default=False, verbose_name="Frais de candidature payés")
+    pay_later = models.BooleanField(default=False, verbose_name="Payer plus tard (Auprès du comité)")
+    transaction_id = models.CharField(max_length=100, blank=True, null=True, verbose_name="ID Transaction candidature")
     
     votes_count = models.PositiveIntegerField(default=0, verbose_name="Nombre total de votes")
     total_revenue = models.DecimalField(max_digits=12, decimal_places=2, default=0, verbose_name="Revenus générés (FCFA)")

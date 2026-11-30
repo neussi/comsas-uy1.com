@@ -653,6 +653,7 @@
         try {
             const resp = await fetch("{% url 'cofesti_team_register' %}", {
                 method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
                 body: formData
             });
             const data = await resp.json();

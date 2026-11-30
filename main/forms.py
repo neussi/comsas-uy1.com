@@ -329,19 +329,19 @@ class MentorRegistrationForm(forms.ModelForm):
         help_text=_("Sélectionnez votre profil (Professionnel, MIS, Master ou Licence 3)")
     )
     filiere_option = forms.CharField(
-        max_length=150,
+        max_length=500,
         required=True,
         label=_("Filière / Option / Spécialisation *"),
         widget=forms.TextInput(attrs={'placeholder': _('Ex: Génie Logiciel, MIS, Data Science & IA, Sécurité, Systèmes & Cloud...')})
     )
     profession = forms.CharField(
-        max_length=150,
+        max_length=500,
         required=True,
         label=_("Profession / Poste actuel *"),
         widget=forms.TextInput(attrs={'placeholder': _('Ex: Ingénieur Logiciel, Architecte Cloud, Étudiant Chercheur...')})
     )
     company = forms.CharField(
-        max_length=150,
+        max_length=500,
         required=False,
         label=_("Entreprise / Organisation / Université"),
         widget=forms.TextInput(attrs={'placeholder': _('Ex: Entreprise X, Startup Y, UY1, Indépendant...')})
@@ -366,8 +366,8 @@ class MentorRegistrationForm(forms.ModelForm):
     expertise_domains_list = forms.MultipleChoiceField(
         choices=DOMAINS_LIST,
         widget=forms.CheckboxSelectMultiple,
-        required=True,
-        label=_("Domaines d'expertise & Compétences clés * (Cochez tout ce qui s'applique)")
+        required=False,
+        label=_("Domaines d'expertise & Compétences clés (Cochez tout ce qui s'applique)")
     )
     
     pay_later = forms.BooleanField(
@@ -421,13 +421,13 @@ class MenteeRegistrationForm(forms.ModelForm):
         help_text=_("Licence, MIS (Master Spécialisé) ou Master Recherche")
     )
     filiere_option = forms.CharField(
-        max_length=150,
+        max_length=500,
         required=True,
         label=_("Filière / Option actuelle *"),
         widget=forms.TextInput(attrs={'placeholder': _('Ex: Informatique Fondamentale, MIS, ICT4D, Génie Logiciel...')})
     )
     desired_specialty = forms.CharField(
-        max_length=100,
+        max_length=500,
         required=True,
         label=_("Spécialité ou métier visé *"),
         widget=forms.TextInput(attrs={'placeholder': _('Ex: Développeur Full-Stack, Data Scientist, Ingénieur Cyber, DevOps...')})
@@ -445,14 +445,14 @@ class MenteeRegistrationForm(forms.ModelForm):
     competencies_list = forms.MultipleChoiceField(
         choices=COMPETENCIES_LIST,
         widget=forms.CheckboxSelectMultiple,
-        required=True,
-        label=_("Compétences techniques actuelles *")
+        required=False,
+        label=_("Compétences techniques actuelles (optionnel)")
     )
     professional_domains_list = forms.MultipleChoiceField(
         choices=DOMAINS_LIST,
         widget=forms.CheckboxSelectMultiple,
-        required=True,
-        label=_("Domaines professionnels visés * (Max 2)")
+        required=False,
+        label=_("Domaines professionnels visés (Max 2)")
     )
     bio = forms.CharField(
         required=False,
@@ -632,11 +632,17 @@ class CofestiCandidateApplicationForm(forms.ModelForm):
         help_text=_("Vous pouvez ajouter jusqu'à 4 photos additionnelles (tenue de soirée, tenue traditionnelle, tenue chic/décontractée) pour une galerie de 5 photos max.")
     )
 
+    pay_later = forms.BooleanField(
+        required=False,
+        label=_("Payer plus tard (Régler les 2 000 FCFA auprès du comité avant le 5 décembre)"),
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'})
+    )
+
     class Meta:
         model = CofestiCandidate
         fields = [
             'contest_type', 'name', 'phone', 'email', 'level', 'specialty',
-            'campaign_message', 'bio', 'photo'
+            'campaign_message', 'bio', 'photo', 'pay_later'
         ]
         labels = {
             'name': _("Nom complet *"),

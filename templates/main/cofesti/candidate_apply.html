@@ -310,6 +310,34 @@
 
                             <hr class="my-4 border-rose-subtle">
 
+                            <!-- FRAIS DE CANDIDATURE (2 000 FCFA POUR TOUS) + PAYER PLUS TARD -->
+                            <div class="p-3 rounded-4 mb-3" style="background: var(--blanc-off); border: 1px dashed var(--rose-border);">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                    <div>
+                                        <span class="small fw-bold text-uppercase" style="color: var(--rose);">Frais de Candidature (Tous participants) :</span>
+                                        <h4 class="fw-extrabold mb-0" style="color: var(--text-dark);">2 000 FCFA</h4>
+                                    </div>
+                                    <div class="small text-muted">
+                                        <i class="fas fa-clock" style="color: var(--rose);"></i> Clôture des candidatures le 5 décembre à 23 h 59, heure de Yaoundé.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-4 mb-4" style="background: #fffdf5; border: 1px solid #fed7aa;">
+                                <div class="form-check d-flex align-items-start gap-3 mb-0">
+                                    <input class="form-check-input mt-1" type="checkbox" name="pay_later" id="id_cand_pay_later" value="true" style="width: 22px; height: 22px; cursor: pointer; border-color: #f59e0b;">
+                                    <label class="form-check-label" for="id_cand_pay_later" style="cursor: pointer;">
+                                        <div class="fw-bold text-dark d-flex align-items-center gap-2">
+                                            <i class="fas fa-clock text-warning"></i>
+                                            <span>Payer plus tard (Régler les 2 000 FCFA auprès du comité)</span>
+                                        </div>
+                                        <p class="small text-muted mb-0 mt-1">
+                                            Cochez cette case pour déposer votre candidature maintenant et régler vos frais de 2 000 FCFA plus tard auprès du comité d'organisation (avant le 5 décembre à 23 h 59).
+                                        </p>
+                                    </label>
+                                </div>
+                            </div>
+
                             <!-- SOUMISSION -->
                             <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
                                 <a href="{% url 'cofesti_miss_master' %}" class="btn-outline-rose">

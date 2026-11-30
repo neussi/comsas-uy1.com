@@ -246,7 +246,7 @@
                                             <option value="mis" {% if form.cycle.value == 'mis' %}selected{% endif %}>MIS (Master Informatique Spécialisé)</option>
                                             <option value="master" {% if form.cycle.value == 'master' %}selected{% endif %}>Master Recherche / Académique (M1/M2)</option>
                                             <option value="doctorat" {% if form.cycle.value == 'doctorat' %}selected{% endif %}>Doctorat / PhD</option>
-                                            <option value="pro" {% if form.cycle.value == 'pro' or not form.cycle.value %}selected{% endif %}>Professionnel en activité / Ingénieur</option>
+                                            <option value="professionnel" {% if form.cycle.value == 'professionnel' or not form.cycle.value %}selected{% endif %}>Professionnel en activité / Ingénieur</option>
                                         </select>
                                         <div class="form-text small text-muted">
                                             <em>Les étudiants de MIS et de Master peuvent postuler librement comme parrains ou filleuls.</em>
@@ -516,11 +516,7 @@
     function togglePayLaterMentor(isPayLater) {
         const btnText = document.getElementById('submitBtnText');
         if (btnText) {
-            if (isPayLater) {
-                btnText.innerText = "Valider l'inscription (Payer plus tard auprès du comité)";
-            } else {
-                btnText.innerText = "Continuer vers le paiement (5 000 FCFA)";
-            }
+            btnText.innerText = "Confirmer mon inscription gratuite de Parrain";
         }
     }
 
