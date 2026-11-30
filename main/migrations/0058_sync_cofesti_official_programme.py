@@ -122,7 +122,7 @@ def sync_cofesti_official_data(apps, schema_editor):
         if obj:
             obj.title = title
             obj.registration_fee = fee
-            obj.description = desc
+            obj.rules_summary = desc
             obj.order = order
             obj.save()
         else:
@@ -131,7 +131,7 @@ def sync_cofesti_official_data(apps, schema_editor):
                 category=cat,
                 title=title,
                 registration_fee=fee,
-                description=desc,
+                rules_summary=desc,
                 order=order,
             )
 
