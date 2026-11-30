@@ -209,6 +209,7 @@
 {% endblock %}
 
 {% block content %}
+{% include 'main/cofesti/_cofesti_subnav.html' %}
 <section class="py-5">
     <div class="container">
         <!-- Fil d'ariane -->
@@ -319,6 +320,83 @@
                 {% endfor %}
             </div>
         </div>
+
+        <!-- Calendrier Chronologique Officiel (Planning Général 30 nov. — 19 déc.) -->
+        {% if chrono_calendar %}
+        <div class="my-5 pt-2">
+            <div class="bg-white rounded-4 p-4 p-md-5 shadow-sm" style="border: 1px solid var(--rose-border);">
+                <span class="section-badge mb-2"><i class="fas fa-stream"></i> Planning Général Officiel</span>
+                <h3 class="fw-extrabold mb-3">Calendrier Chronologique (30 nov. — 19 déc. {{ edition.year }})</h3>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Jour / Période</th>
+                                <th>Horaire</th>
+                                <th>Activité</th>
+                                <th>Participation / Tarif</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in chrono_calendar %}
+                            <tr>
+                                <td class="fw-bold text-nowrap" style="color: var(--rose-dark);">{{ row.jour }}</td>
+                                <td class="text-muted text-nowrap">{{ row.horaire }}</td>
+                                <td class="fw-semibold text-dark">{{ row.activite }}</td>
+                                <td><span class="badge rounded-pill px-3 py-1" style="background: var(--rose-pale); color: var(--rose);">{{ row.participation }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Grille Officielle des Tarifs & Conditions + 4 Commissions -->
+        {% if tarifs_grid %}
+        <div class="row g-4 my-4">
+            <div class="col-lg-7">
+                <div class="bg-white rounded-4 p-4 shadow-sm h-100" style="border: 1px solid var(--rose-border);">
+                    <h4 class="fw-extrabold mb-3"><i class="fas fa-tags me-2" style="color: var(--rose);"></i>Grille Officielle des Tarifs & Conditions</h4>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Activité</th>
+                                    <th>Tarif / Qualité</th>
+                                    <th>Public</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in tarifs_grid %}
+                                <tr>
+                                    <td class="fw-bold text-dark">{{ t.activite }}</td>
+                                    <td class="fw-bold" style="color: var(--rose);">{{ t.montant }}</td>
+                                    <td class="text-muted">{{ t.public }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="bg-white rounded-4 p-4 shadow-sm h-100" style="border: 1px solid var(--rose-border);">
+                    <h4 class="fw-extrabold mb-3"><i class="fas fa-sitemap me-2" style="color: var(--rose);"></i>Coordination par Commission</h4>
+                    <div class="d-flex flex-column gap-3">
+                        {% for c in commissions_roles %}
+                        <div class="p-3 rounded-3" style="background: var(--blanc-off); border: 1px solid var(--rose-border);">
+                            <div class="fw-bold small" style="color: var(--rose-dark);">{{ c.commission }}</div>
+                            <div class="small text-dark mb-1">{{ c.suivi }}</div>
+                            <div class="small text-muted"><em>Livrables : {{ c.livrables }}</em></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
         <!-- Notice anti-phishing officielle -->
         <div class="alert border-0 rounded-4 p-4 mt-4 shadow-sm bg-white" style="border-left: 5px solid var(--rose) !important;">

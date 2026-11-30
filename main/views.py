@@ -3069,7 +3069,11 @@ def cofesti_candidate_apply(request, year=None):
 
 def cofesti_sports(request, year=None):
     """Page Compétitions Sportives & Jeux de Salle du COFESTI"""
-    from .cofesti_programme_data import COFESTI_ACTIVITIES_BY_SLUG
+    from .cofesti_programme_data import (
+        COFESTI_ACTIVITIES_BY_SLUG,
+        COFESTI_CONSOLES_POSTES,
+        COFESTI_GAMING_3DAYS,
+    )
     edition = _get_cofesti_edition(year)
     tournaments = edition.tournaments.all().order_by('order')
     
@@ -3085,6 +3089,8 @@ def cofesti_sports(request, year=None):
         'strategy_tournaments': strategy_tournaments,
         'football_data': COFESTI_ACTIVITIES_BY_SLUG.get('football'),
         'jeux_data': COFESTI_ACTIVITIES_BY_SLUG.get('jeux'),
+        'consoles_postes': COFESTI_CONSOLES_POSTES,
+        'gaming_3days': COFESTI_GAMING_3DAYS,
     }
     return render(request, 'main/cofesti/sports.html', context)
 
@@ -3116,11 +3122,14 @@ def cofesti_sponsorship(request, year=None):
     return render(request, 'main/cofesti/sponsorship.html', context)
 
 def cofesti_programme(request, year=None):
-    """Page Programme Officiel complet du COFESTI 2026 (12 activités filtrables)"""
+    """Page Programme Officiel complet du COFESTI 2026 (12 activités + calendrier chronologique + grille tarifs + commissions)"""
     from .cofesti_programme_data import (
         COFESTI_PROGRAMME_ACTIVITIES,
         COFESTI_JOURNEY_STEPS,
         COFESTI_PAYMENT_ANTIPHISHING,
+        COFESTI_CHRONO_CALENDAR,
+        COFESTI_TARIFS_GRID,
+        COFESTI_COMMISSIONS_ROLES,
     )
     edition = _get_cofesti_edition(year)
     famille = request.GET.get('famille', 'ALL').upper()
@@ -3137,6 +3146,9 @@ def cofesti_programme(request, year=None):
         'current_famille': famille,
         'journey_steps': COFESTI_JOURNEY_STEPS,
         'payment_antiphishing': COFESTI_PAYMENT_ANTIPHISHING,
+        'chrono_calendar': COFESTI_CHRONO_CALENDAR,
+        'tarifs_grid': COFESTI_TARIFS_GRID,
+        'commissions_roles': COFESTI_COMMISSIONS_ROLES,
     }
     return render(request, 'main/cofesti/programme.html', context)
 
@@ -3220,6 +3232,137 @@ def cofesti_appel_projets(request, year=None):
         'domaines': COFESTI_DOMAINES_RAPPROCHEMENT,
     }
     return render(request, 'main/cofesti/appel_projets.html', context)
+
+
+def cofesti_mon_pass(request, year=None):
+    """Espace 'Mon Pass & Mes Inscriptions COFESTI' — Retrouver son pass QR code, ses sorties, tournois, projets et binôme."""
+    from .cofesti_programme_data import COFESTI_PAYMENT_ANTIPHISHING
+    edition = _get_cofesti_edition(year)
+
+    query = (request.GET.get('q') or request.POST.get('q') or '').strip()
+    searched = bool(query)
+
+    mentors = []
+    mentees = []
+    picnic_bookings = []
+    teams = []
+    activity_apps = []
+    candidates = []
+    total_found = 0
+
+    if searched:
+        # Respect sécurité Cahier des Charges (section 10.3) : recherche par email complet ou UUID/code exact (pas par téléphone seul)
+        is_email = '@' in query and '.' in query
+        if is_email:
+            mentors = list(Mentor.objects.filter(email__iexact=query).order_by('-created_at'))
+            mentees = list(Mentee.objects.filter(email__iexact=query).order_by('-created_at'))
+            picnic_bookings = list(CofestiPicnicBooking.objects.filter(email__iexact=query).select_related('picnic').order_by('-created_at'))
+            activity_apps = list(EventActivityApplication.objects.filter(email__iexact=query).select_related('activity').order_by('-created_at'))
+            candidates = list(CofestiCandidate.objects.filter(email__iexact=query).order_by('-created_at'))
+        else:
+            # Recherche par UUID exact, transaction_id exact ou ticket_code exact
+            try:
+                parsed_uuid = uuid.UUID(query)
+                mentors = list(Mentor.objects.filter(uuid=parsed_uuid))
+                mentees = list(Mentee.objects.filter(uuid=parsed_uuid))
+                activity_apps = list(EventActivityApplication.objects.filter(uuid=parsed_uuid).select_related('activity'))
+            except Exception:
+                mentors = list(Mentor.objects.filter(transaction_id__iexact=query))
+                mentees = list(Mentee.objects.filter(transaction_id__iexact=query))
+                picnic_bookings = list(CofestiPicnicBooking.objects.filter(ticket_code__iexact=query).select_related('picnic'))
+                activity_apps = list(EventActivityApplication.objects.filter(transaction_id__iexact=query).select_related('activity'))
+
+        total_found = len(mentors) + len(mentees) + len(picnic_bookings) + len(teams) + len(activity_apps) + len(candidates)
+
+    context = {
+        'edition': edition,
+        'query': query,
+        'searched': searched,
+        'mentors': mentors,
+        'mentees': mentees,
+        'picnic_bookings': picnic_bookings,
+        'teams': teams,
+        'activity_apps': activity_apps,
+        'candidates': candidates,
+        'total_found': total_found,
+        'payment_antiphishing': COFESTI_PAYMENT_ANTIPHISHING,
+    }
+    return render(request, 'main/cofesti/mon_pass.html', context)
+
+
+def cofesti_castings(request, year=None):
+    """Page Castings Artistiques (30 nov — 17 déc, 16h–18h) & Candidature Meilleur Délégué (L1 à M2)."""
+    from .cofesti_programme_data import COFESTI_MEILLEUR_DELEGUE_STEPS
+    edition = _get_cofesti_edition(year)
+
+    if request.method == 'POST':
+        form_kind = request.POST.get('form_kind', 'casting')
+        full_name = request.POST.get('full_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        level = request.POST.get('level', '').strip()
+
+        if not full_name or not email or not phone:
+            messages.error(request, _("Veuillez renseigner vos nom complet, e-mail et numéro WhatsApp."))
+        elif form_kind == 'delegue':
+            classe = request.POST.get('classe', '').strip()
+            fonction = request.POST.get('fonction', '').strip()
+            motivation = request.POST.get('motivation', '').strip()
+            db_act = EventActivity.objects.filter(slug='cofesti-meilleur-delegue').first()
+            if db_act:
+                app = EventActivityApplication.objects.create(
+                    activity=db_act,
+                    full_name=full_name,
+                    email=email,
+                    phone=phone,
+                    level=level or classe,
+                    notes=f"Classe représentée : {classe}\nFonction : {fonction}\n\nMotivation :\n{motivation}",
+                    amount=Decimal('0.00'),
+                    transaction_id=f"COFESTI-DEL-{uuid.uuid4().hex[:10].upper()}",
+                    is_paid=True,
+                    status='confirmed',
+                )
+                messages.success(request, _("Félicitations %(name)s ! Votre candidature à l'élection du Meilleur Délégué a bien été enregistrée.") % {'name': full_name})
+                return redirect('activity_application_status', uuid=app.uuid)
+        else:
+            stage_name = request.POST.get('stage_name', '').strip()
+            discipline = request.POST.get('discipline', '').strip()
+            format_type = request.POST.get('format_type', 'Solo').strip()
+            group_members = request.POST.get('group_members', '').strip()
+            description = request.POST.get('description', '').strip()
+            materiel = request.POST.get('materiel', '').strip()
+            dispo = request.POST.get('dispo', '').strip()
+            db_act = EventActivity.objects.filter(slug='cofesti-castings-artistiques').first()
+            if db_act:
+                notes_txt = (
+                    f"Discipline : {discipline} ({format_type})\n"
+                    f"Nom de scène : {stage_name or full_name}\n"
+                    f"Description de la prestation :\n{description}\n\n"
+                    f"Besoins matériels : {materiel or 'Aucun précisé'}\n"
+                    f"Disponibilités casting (16h-18h) : {dispo or 'À confirmer'}"
+                )
+                app = EventActivityApplication.objects.create(
+                    activity=db_act,
+                    full_name=full_name,
+                    email=email,
+                    phone=phone,
+                    level=level,
+                    team_name=stage_name or full_name,
+                    team_members=group_members,
+                    notes=notes_txt,
+                    amount=Decimal('0.00'),
+                    transaction_id=f"COFESTI-CAST-{uuid.uuid4().hex[:10].upper()}",
+                    is_paid=True,
+                    status='confirmed',
+                )
+                messages.success(request, _("Bravo %(name)s ! Votre inscription au casting artistique (%(disc)s) est enregistrée. Rendez-vous aux auditions de 16h à 18h !") % {'name': stage_name or full_name, 'disc': discipline})
+                return redirect('activity_application_status', uuid=app.uuid)
+
+    context = {
+        'edition': edition,
+        'delegue_steps': COFESTI_MEILLEUR_DELEGUE_STEPS,
+    }
+    return render(request, 'main/cofesti/castings.html', context)
 
 def cofesti_committee(request, year=None):
     """Page du Comité d'Organisation Officiel COFESTI"""

@@ -174,6 +174,7 @@
 {% endblock %}
 
 {% block content %}
+{% include 'main/cofesti/_cofesti_subnav.html' %}
 <div class="py-5">
     <div class="container py-3">
 
@@ -304,6 +305,66 @@
                 </div>
             </div>
         </div>
+
+        <!-- ═══════════════════════════════════════════
+             RÉPARTITION DES 15 CONSOLES & PLANNING 3 JOURS GAMING (RU N°2)
+        ═══════════════════════════════════════════ -->
+        {% if consoles_postes and gaming_3days %}
+        <div class="row g-4 mb-5">
+            <div class="col-lg-5">
+                <div class="p-4 rounded-4 bg-white h-100 shadow-sm" style="border: 1px solid var(--rose-border);">
+                    <h5 class="fw-extrabold mb-3"><i class="fas fa-gamepad me-2" style="color: var(--rose);"></i>Répartition des 15 Consoles (RU n°2)</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Postes</th>
+                                    <th>Discipline</th>
+                                    <th>Dotation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in consoles_postes %}
+                                <tr>
+                                    <td class="fw-bold" style="color: var(--rose);">{{ p.postes }}</td>
+                                    <td class="fw-semibold text-dark">{{ p.jeu }}</td>
+                                    <td class="text-muted">{{ p.nombre }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="p-4 rounded-4 bg-white h-100 shadow-sm" style="border: 1px solid var(--rose-border);">
+                    <h5 class="fw-extrabold mb-3"><i class="fas fa-clock me-2" style="color: var(--rose);"></i>Planning Officiel Gaming & Stratégie (16 — 18 déc.)</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Horaire</th>
+                                    <th>16 déc.</th>
+                                    <th>17 déc.</th>
+                                    <th>18 déc.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in gaming_3days %}
+                                <tr>
+                                    <td class="fw-bold text-nowrap" style="color: var(--rose-dark);">{{ row.horaire }}</td>
+                                    <td>{{ row.j1 }}</td>
+                                    <td>{{ row.j2 }}</td>
+                                    <td class="fw-semibold">{{ row.j3 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
         <!-- ═══════════════════════════════════════════
              ONGLETS DE SÉLECTION DES COMPÉTITIONS

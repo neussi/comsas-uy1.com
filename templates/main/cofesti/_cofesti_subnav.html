@@ -1,0 +1,34 @@
+<!-- Barre de navigation rapide COFESTI 2026 (Rose & Blanc) -->
+<div class="bg-white border-bottom" style="border-color: rgba(233, 30, 99, 0.16) !important;">
+    <div class="container py-2">
+        <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
+            <a href="{% url 'cofesti_home' %}" class="btn btn-sm rounded-pill fw-bold {% if request.resolver_match.url_name == 'cofesti_home' %}text-white{% else %}text-dark{% endif %}" style="{% if request.resolver_match.url_name == 'cofesti_home' %}background: linear-gradient(135deg, #E91E63, #f06292); border: none;{% else %}background: #fdf5f8; border: 1px solid rgba(233,30,99,0.2);{% endif %}">
+                <i class="fas fa-home me-1"></i>Accueil
+            </a>
+            <a href="{% url 'cofesti_programme' %}" class="btn btn-sm rounded-pill fw-bold {% if 'programme' in request.resolver_match.url_name or 'evenement' in request.resolver_match.url_name %}text-white{% else %}text-dark{% endif %}" style="{% if 'programme' in request.resolver_match.url_name or 'evenement' in request.resolver_match.url_name %}background: linear-gradient(135deg, #E91E63, #f06292); border: none;{% else %}background: #fdf5f8; border: 1px solid rgba(233,30,99,0.2);{% endif %}">
+                <i class="fas fa-calendar-alt me-1"></i>Programme (12)
+            </a>
+            <a href="{% url 'cofesti_sports' %}" class="btn btn-sm rounded-pill fw-bold {% if 'sport' in request.resolver_match.url_name %}text-white{% else %}text-dark{% endif %}" style="{% if 'sport' in request.resolver_match.url_name %}background: linear-gradient(135deg, #E91E63, #f06292); border: none;{% else %}background: #fdf5f8; border: 1px solid rgba(233,30,99,0.2);{% endif %}">
+                <i class="fas fa-futbol me-1"></i>Sports & Gaming
+            </a>
+            <a href="{% url 'cofesti_picnics' %}" class="btn btn-sm rounded-pill fw-bold {% if 'picnic' in request.resolver_match.url_name %}text-white{% else %}text-dark{% endif %}" style="{% if 'picnic' in request.resolver_match.url_name %}background: linear-gradient(135deg, #E91E63, #f06292); border: none;{% else %}background: #fdf5f8; border: 1px solid rgba(233,30,99,0.2);{% endif %}">
+                <i class="fas fa-umbrella-beach me-1"></i>Pique-niques
+            </a>
+            <a href="{% url 'cofesti_miss_master' %}" class="btn btn-sm rounded-pill fw-bold {% if 'miss_master' in request.resolver_match.url_name or 'candidate_apply' in request.resolver_match.url_name %}text-white{% else %}text-dark{% endif %}" style="{% if 'miss_master' in request.resolver_match.url_name or 'candidate_apply' in request.resolver_match.url_name %}background: linear-gradient(135deg, #E91E63, #f06292); border: none;{% else %}background: #fdf5f8; border: 1px solid rgba(233,30,99,0.2);{% endif %}">
+                <i class="fas fa-crown me-1"></i>Miss & Master
+            </a>
+            <a href="{% url 'cofesti_sponsorship' %}" class="btn btn-sm rounded-pill fw-bold {% if 'sponsorship' in request.resolver_match.url_name %}text-white{% else %}text-dark{% endif %}" style="{% if 'sponsorship' in request.resolver_match.url_name %}background: linear-gradient(135deg, #E91E63, #f06292); border: none;{% else %}background: #fdf5f8; border: 1px solid rgba(233,30,99,0.2);{% endif %}">
+                <i class="fas fa-user-friends me-1"></i>Parrainage & Gala
+            </a>
+            <a href="{% url 'cofesti_appel_projets' %}" class="btn btn-sm rounded-pill fw-bold {% if 'appel_projets' in request.resolver_match.url_name %}text-white{% else %}text-dark{% endif %}" style="{% if 'appel_projets' in request.resolver_match.url_name %}background: linear-gradient(135deg, #E91E63, #f06292); border: none;{% else %}background: #fdf5f8; border: 1px solid rgba(233,30,99,0.2);{% endif %}">
+                <i class="fas fa-rocket me-1"></i>Appel à Projets
+            </a>
+            <a href="{% url 'cofesti_castings' %}" class="btn btn-sm rounded-pill fw-bold {% if 'casting' in request.resolver_match.url_name or 'delegue' in request.resolver_match.url_name %}text-white{% else %}text-dark{% endif %}" style="{% if 'casting' in request.resolver_match.url_name or 'delegue' in request.resolver_match.url_name %}background: linear-gradient(135deg, #E91E63, #f06292); border: none;{% else %}background: #fdf5f8; border: 1px solid rgba(233,30,99,0.2);{% endif %}">
+                <i class="fas fa-microphone-alt me-1"></i>Castings & Délégué
+            </a>
+            <a href="{% url 'cofesti_mon_pass' %}" class="btn btn-sm rounded-pill fw-bold {% if 'mon_pass' in request.resolver_match.url_name or 'mon_espace' in request.resolver_match.url_name %}text-white{% else %}text-white{% endif %}" style="background: linear-gradient(135deg, #c2185b, #E91E63); border: none; box-shadow: 0 3px 10px rgba(233,30,99,0.25);">
+                <i class="fas fa-qrcode me-1"></i>Mon Pass
+            </a>
+        </div>
+    </div>
+</div>

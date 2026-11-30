@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static custom_filters %}
+
+{% block title %}Mon Pass & Mes Inscriptions — COFESTI {{ edition.year }} | COM.S.AS{% endblock %}
+
+{% block meta_description %}Retrouvez votre Pass officiel COFESTI {{ edition.year }} avec QR code, téléchargez votre billet PDF et suivez toutes vos inscriptions (Parrainage, Pique-niques, Projets, Miss & Master, Castings).{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --rose: #E91E63;
+        --rose-light: #f06292;
+        --rose-dark: #c2185b;
+        --rose-pale: rgba(233, 30, 99, .08);
+        --rose-border: rgba(233, 30, 99, .2);
+        --rose-shadow: rgba(233, 30, 99, .14);
+        --blanc: #ffffff;
+        --blanc-off: #fdf5f8;
+        --text-dark: #1a0a10;
+        --text-muted: #8a6070;
+        --gradient: linear-gradient(135deg, #E91E63 0%, #f06292 100%);
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: var(--blanc-off);
+        color: var(--text-dark);
+    }
+
+    .text-gradient {
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+
+    .pass-card {
+        background: #fff;
+        border: 1px solid var(--rose-border);
+        border-radius: 24px;
+        box-shadow: 0 10px 30px var(--rose-shadow);
+        overflow: hidden;
+    }
+
+    .btn-rose {
+        background: var(--gradient);
+        color: #fff !important;
+        font-weight: 700;
+        border: none;
+        border-radius: 50px;
+        padding: 11px 26px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(233, 30, 99, .22);
+    }
+
+    .btn-outline-rose {
+        background: #fff;
+        color: var(--rose) !important;
+        border: 1.5px solid var(--rose-border);
+        font-weight: 700;
+        border-radius: 50px;
+        padding: 9px 20px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include 'main/cofesti/_cofesti_subnav.html' %}
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <!-- En-tête -->
+                <div class="text-center mb-4">
+                    <span class="badge rounded-pill px-3 py-2 mb-3" style="background: var(--rose-pale); color: var(--rose); border: 1px solid var(--rose-border); font-weight: 800; letter-spacing: 1px;">
+                        <i class="fas fa-qrcode me-1"></i> MON ESPACE & MON PASS COFESTI {{ edition.year }}
+                    </span>
+                    <h1 class="display-6 fw-extrabold mb-2">
+                        Accédez à votre <span class="text-gradient">Pass Officiel</span>
+                    </h1>
+                    <p class="text-muted mx-auto" style="max-width: 650px;">
+                        Saisissez votre <strong>adresse e-mail d'inscription</strong> ou la <strong>référence unique (UUID / code transaction)</strong> de votre dossier pour afficher votre QR code, télécharger votre pass PDF et consulter toutes vos activités.
+                    </p>
+                </div>
+
+                <!-- Formulaire de recherche sécurisée -->
+                <div class="pass-card p-4 p-md-5 mb-4">
+                    <form method="GET" action="{% url 'cofesti_mon_pass' %}">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-8">
+                                <label class="form-label small fw-bold text-uppercase" style="color: var(--rose);">Adresse e-mail ou Référence unique (UUID / Code)</label>
+                                <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg rounded-pill px-4" style="border-color: var(--rose-border);" placeholder="Ex: etudiant@comsas-uy1.com ou SPONSORPAY-..." required>
+                            </div>
+                            <div class="col-md-4 d-grid">
+                                <label class="form-label d-none d-md-block">&nbsp;</label>
+                                <button type="submit" class="btn-rose justify-content-center py-3">
+                                    <i class="fas fa-search"></i> Retrouver mon Pass
+                                </button>
+                            </div>
+                        </div>
+                        <div class="small text-muted mt-3">
+                            <i class="fas fa-lock me-1" style="color: var(--rose);"></i>
+                            Conformément aux règles de confidentialité du COM.S.AS, la recherche par numéro de téléphone seul est désactivée.
+                        </div>
+                    </form>
+                </div>
+
+                {% if searched %}
+                    {% if total_found == 0 %}
+                    <div class="pass-card p-5 text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 72px; height: 72px; background: var(--rose-pale); color: var(--rose); font-size: 1.8rem;">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mb-2">Aucun dossier trouvé pour « {{ query }} »</h4>
+                        <p class="text-muted small mb-4">Vérifiez l'orthographe de votre adresse e-mail ou utilisez votre identifiant de transaction exact. Si vous n'êtes pas encore inscrit, explorez le programme officiel !</p>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a href="{% url 'cofesti_programme' %}" class="btn-rose">Voir le Programme (12 activités)</a>
+                            <a href="{% url 'cofesti_sponsorship' %}" class="btn-outline-rose">S'inscrire au Parrainage</a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert border-0 rounded-4 bg-white shadow-sm mb-4 p-3" style="border-left: 5px solid var(--rose) !important;">
+                        <strong><i class="fas fa-check-circle me-2" style="color: var(--rose);"></i>{{ total_found }} inscription{{ total_found|pluralize }} trouvée{{ total_found|pluralize }}</strong> pour <span class="fw-bold">{{ query }}</span>.
+                    </div>
+
+                    <!-- 1. PASS PARRAINS -->
+                    {% for m in mentors %}
+                    <div class="pass-card p-4 mb-4">
+                        <div class="row g-4 align-items-center">
+                            {% if m.qr_code %}
+                            <div class="col-md-3 text-center">
+                                <div class="p-2 bg-white rounded-4 border d-inline-block shadow-sm">
+                                    <img src="{{ m.qr_code.url }}" alt="QR Code Pass Parrain" style="width: 140px; height: 140px; object-fit: contain;">
+                                </div>
+                                <div class="small text-muted mt-1">QR Code Officiel</div>
+                            </div>
+                            {% endif %}
+                            <div class="col-md-9">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span class="badge rounded-pill" style="background: var(--gradient); color: #fff;">PASS SOIRÉE • PARRAIN</span>
+                                    {% if m.is_paid %}
+                                    <span class="badge bg-success rounded-pill"><i class="fas fa-check-circle me-1"></i>Accès validé (Payé)</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark rounded-pill fw-bold"><i class="fas fa-clock me-1"></i>Non payé • Règlement auprès du comité avant la date</span>
+                                    {% endif %}
+                                </div>
+                                <h4 class="fw-extrabold mb-1">{{ m.first_name }} {{ m.last_name }}</h4>
+                                <p class="small text-muted mb-2">{{ m.get_level_display }} · {{ m.filiere_option|default:m.profession }} · Tarif : {{ m.amount|floatformat:0 }} FCFA</p>
+                                {% if not m.is_paid %}
+                                <div class="alert alert-warning py-2 px-3 small rounded-3 mb-3">
+                                    <strong>Consigne :</strong> Non payé, veuillez contacter le comité d'organisation afin de payer votre billet avant la date.
+                                </div>
+                                {% endif %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'sponsorship_success' m.uuid %}" class="btn-rose btn-sm"><i class="fas fa-ticket-alt"></i> Ouvrir mon Pass</a>
+                                    <a href="{% url 'sponsorship_download_pass' m.uuid %}" class="btn-outline-rose btn-sm"><i class="fas fa-file-pdf"></i> Télécharger PDF</a>
+                                    <a href="{% url 'sponsorship_my_match' m.uuid %}" class="btn-outline-rose btn-sm"><i class="fas fa-user-friends"></i> Voir mes Filleuls</a>
+                                    <a href="{% url 'ticket_verify' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="fas fa-qrcode me-1"></i>Vérifier</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <!-- 2. PASS FILLEULS -->
+                    {% for m in mentees %}
+                    <div class="pass-card p-4 mb-4">
+                        <div class="row g-4 align-items-center">
+                            {% if m.qr_code %}
+                            <div class="col-md-3 text-center">
+                                <div class="p-2 bg-white rounded-4 border d-inline-block shadow-sm">
+                                    <img src="{{ m.qr_code.url }}" alt="QR Code Pass Filleul" style="width: 140px; height: 140px; object-fit: contain;">
+                                </div>
+                                <div class="small text-muted mt-1">QR Code Officiel</div>
+                            </div>
+                            {% endif %}
+                            <div class="col-md-9">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span class="badge rounded-pill" style="background: var(--gradient); color: #fff;">PASS SOIRÉE • FILLEUL</span>
+                                    {% if m.is_paid %}
+                                    <span class="badge bg-success rounded-pill"><i class="fas fa-check-circle me-1"></i>Accès validé (Payé)</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark rounded-pill fw-bold"><i class="fas fa-clock me-1"></i>Non payé • Règlement auprès du comité avant la date</span>
+                                    {% endif %}
+                                </div>
+                                <h4 class="fw-extrabold mb-1">{{ m.first_name }} {{ m.last_name }}</h4>
+                                <p class="small text-muted mb-2">{{ m.get_level_display }} · {{ m.filiere_option|default:m.desired_specialty }} · Tarif : {{ m.amount|floatformat:0 }} FCFA</p>
+                                {% if not m.is_paid %}
+                                <div class="alert alert-warning py-2 px-3 small rounded-3 mb-3">
+                                    <strong>Consigne :</strong> Non payé, veuillez contacter le comité d'organisation afin de payer votre billet avant la date.
+                                </div>
+                                {% endif %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{% url 'sponsorship_success' m.uuid %}" class="btn-rose btn-sm"><i class="fas fa-ticket-alt"></i> Ouvrir mon Pass</a>
+                                    <a href="{% url 'sponsorship_download_pass' m.uuid %}" class="btn-outline-rose btn-sm"><i class="fas fa-file-pdf"></i> Télécharger PDF</a>
+                                    <a href="{% url 'sponsorship_my_match' m.uuid %}" class="btn-outline-rose btn-sm"><i class="fas fa-user-friends"></i> Voir mon Parrain</a>
+                                    <a href="{% url 'ticket_verify' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="fas fa-qrcode me-1"></i>Vérifier</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <!-- 3. RÉSERVATIONS PIQUE-NIQUES & CINÉMA -->
+                    {% for pb in picnic_bookings %}
+                    <div class="pass-card p-4 mb-3">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <span class="badge rounded-pill" style="background: var(--rose-pale); color: var(--rose); font-weight: 800;">
+                                <i class="fas fa-umbrella-beach me-1"></i> PIQUE-NIQUE & CINÉMA
+                            </span>
+                            <span class="font-monospace small fw-bold text-dark">Code : {{ pb.ticket_code }}</span>
+                        </div>
+                        <h5 class="fw-bold mb-1">{{ pb.picnic.theme }}</h5>
+                        <p class="small text-muted mb-0">
+                            {{ pb.picnic.picnic_date|date:"d F Y" }} · {{ pb.picnic.location }} · {{ pb.tickets_count }} place(s) · {{ pb.total_amount|floatformat:0 }} FCFA
+                        </p>
+                    </div>
+                    {% endfor %}
+
+                    <!-- 4. CANDIDATURES ACTIVITÉS, APPEL À PROJETS & CASTINGS -->
+                    {% for app in activity_apps %}
+                    <div class="pass-card p-4 mb-3">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <span class="badge rounded-pill" style="background: var(--rose-pale); color: var(--rose); font-weight: 800;">
+                                <i class="fas fa-star me-1"></i> {{ app.activity.title }}
+                            </span>
+                            {% if app.is_paid or app.amount <= 0 %}
+                            <span class="badge bg-success rounded-pill">{{ app.get_status_display }}</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark rounded-pill fw-bold">Non payé • À régler au comité</span>
+                            {% endif %}
+                        </div>
+                        <h5 class="fw-bold mb-1">{{ app.team_name|default:app.full_name }}</h5>
+                        <p class="small text-muted mb-2">Réf : <span class="font-monospace">{{ app.transaction_id }}</span></p>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'activity_application_status' app.uuid %}" class="btn-outline-rose btn-sm">Suivi du dossier</a>
+                            <a href="{% url 'ticket_verify' app.uuid %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill">Vérifier QR</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <!-- 5. CANDIDATURES MISS & MASTER -->
+                    {% for cand in candidates %}
+                    <div class="pass-card p-4 mb-3">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <span class="badge rounded-pill" style="background: var(--gradient); color: #fff;">
+                                <i class="fas fa-crown me-1"></i> {{ cand.get_contest_type_display }}
+                            </span>
+                            {% if cand.is_approved %}
+                            <span class="badge bg-success rounded-pill">Validé pour le vote ({{ cand.votes_count }} voix)</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark rounded-pill">En attente de validation par la Commission</span>
+                            {% endif %}
+                        </div>
+                        <h5 class="fw-bold mb-1">#{{ cand.number }} {{ cand.name }}</h5>
+                        <p class="small text-muted mb-0">{{ cand.level }} · {{ cand.specialty }}</p>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                {% endif %}
+
+                <!-- Notice anti-phishing -->
+                <div class="p-4 rounded-4 bg-white shadow-sm mt-4" style="border: 1px solid var(--rose-border); border-left: 5px solid var(--rose);">
+                    <div class="d-flex align-items-center gap-3">
+                        <i class="fas fa-shield-alt fa-lg" style="color: var(--rose);"></i>
+                        <div class="small text-muted">
+                            <strong class="text-dark">Sécurité des Paiements & Contrôle d'Accès :</strong> {{ payment_antiphishing }} Le contrôle en ligne du QR code reste requis à l'entrée.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

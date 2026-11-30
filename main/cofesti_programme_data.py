@@ -675,3 +675,71 @@ COFESTI_PROGRAMME_ACTIVITIES = [{'id': 'jeux',
   'cta_label': 'Choisir mon site & réserver'}]
 
 COFESTI_ACTIVITIES_BY_SLUG = {a["slug"]: a for a in COFESTI_PROGRAMME_ACTIVITIES}
+
+
+COFESTI_CHRONO_CALENDAR = [
+    {'jour': 'Lun. 30 novembre', 'horaire': '12h00', 'activite': 'Match d’ouverture du football (Stade UY1)', 'participation': 'Compétition payante (30 000 F / équipe)'},
+    {'jour': '30 nov. — 15 déc.', 'horaire': 'Selon rencontres', 'activite': 'Football : 12 matchs de poules (Poules A & B)', 'participation': 'Affiliation & arbitrage inclus'},
+    {'jour': '30 nov. — 17 déc.', 'horaire': '16h00 — 18h00', 'activite': 'Castings et auditions artistiques (Chant, Danse, Ballet, Freestyle, Humour, Miss/Master)', 'participation': 'Concours & auditions'},
+    {'jour': '30 nov. — 5 déc.', 'horaire': 'En ligne', 'activite': 'Inscriptions Meilleur Délégué (L1 à M2) & Clôture Miss/Master (5 déc. 23h59)', 'participation': 'Candidature en ligne'},
+    {'jour': 'Mar. 1er décembre', 'horaire': '14h00 — 19h00 (+ Ciné 19h)', 'activite': 'Pique-nique « Retour à l’enfance » — Cité U', 'participation': '3 500 FCFA (30 places)'},
+    {'jour': 'Sam. 5 décembre', 'horaire': '14h00 — 19h00 (+ Ciné 19h)', 'activite': 'Pique-nique « Et si on apprenait à se connaître » — Musée national', 'participation': '5 000 FCFA (30 à 80 places)'},
+    {'jour': '9 — 16 décembre', 'horaire': 'Vote en ligne', 'activite': 'Élection du Meilleur Délégué (Lauréats de niveau le 17, Finale le 18)', 'participation': '50 FCFA / vote'},
+    {'jour': 'Jeu. 10 décembre', 'horaire': '14h00 — 19h00 (+ Ciné 19h)', 'activite': 'Pique-nique « Africa Vibes » — Musée national', 'participation': '5 000 FCFA (30 à 80 places)'},
+    {'jour': 'Mar. 15 décembre', 'horaire': '14h00 — 19h00 (+ Ciné 19h)', 'activite': 'Pique-nique « OTAKU Experience » — Monument de la Réunification', 'participation': '5 000 FCFA (30 à 80 places)'},
+    {'jour': 'Mer. 16 décembre', 'horaire': 'Dès 08h00', 'activite': 'Gaming & Jeux de stratégie (Jour 1 : Qualifications) — RU n°2', 'participation': '2 000 F classique / 3 000 F comp.'},
+    {'jour': 'Mer. 16 décembre', 'horaire': 'Dès 12h00', 'activite': 'Demi-finales officielles de Football — Stade UY1', 'participation': 'Équipes qualifiées (1er A vs 2e B, 1er B vs 2e A)'},
+    {'jour': 'Jeu. 17 décembre', 'horaire': 'Dès 08h00', 'activite': 'Gaming & Jeux de stratégie (Jour 2 : Phases éliminatoires) — RU n°2', 'participation': 'Joueurs qualifiés & jeu libre'},
+    {'jour': 'Jeu. 17 décembre', 'horaire': '14h00 — 19h00 (+ Ciné 19h)', 'activite': 'Pique-niques simultanés sur les 3 sites (Campus UY1, Musée, Monument)', 'participation': '3 500 F campus · 5 000 F hors campus'},
+    {'jour': 'Ven. 18 décembre', 'horaire': 'Dès 08h00', 'activite': 'Gaming & Jeux de stratégie (Jour 3 : Demi-finales, Grandes Finales & Palmarès) — RU n°2', 'participation': 'Écran géant & palmarès officiel'},
+    {'jour': 'Ven. 18 décembre', 'horaire': '14h00 — 19h00 (+ Ciné 19h)', 'activite': 'Pique-niques simultanés & « Gospel & Christmas Experience » au Monument', 'participation': '3 500 F campus · 5 000 F hors campus'},
+    {'jour': 'Sam. 19 décembre', 'horaire': '14h00', 'activite': 'Grande Finale du Tournoi de Football — Stade UY1', 'participation': 'Équipes finalistes'},
+    {'jour': 'Sam. 19 décembre', 'horaire': '18h00 — 22h00', 'activite': 'Soirée de Parrainage, Miss & Master, Concours & Remise des Trophées — RU n°2', 'participation': 'Pass Soirée Officiel (QR Code)'},
+]
+
+COFESTI_TARIFS_GRID = [
+    {'activite': 'Football (Tournoi officiel)', 'montant': '30 000 FCFA / équipe (25 000 affiliation + 5 000 arbitrage)', 'public': '8 équipes en 2 poules de 4 · Paiement unique'},
+    {'activite': 'Basketball, Handball, Volleyball & Tennis', 'montant': 'Gratuit', 'public': 'Animations & rencontres ouvertes à tous les étudiants'},
+    {'activite': 'Console Gaming — Formule Classique (3 jours)', 'montant': '2 000 FCFA', 'public': 'Accès aux 5 postes de jeu libre & animations (16–18 déc.)'},
+    {'activite': 'Console Gaming — Formule Compétition', 'montant': '3 000 FCFA', 'public': 'Tournois FIFA, PES, Naruto Storm, Blur, King of Fighters'},
+    {'activite': 'Jeux de Stratégie (Ludo, Échecs, Dames, Monopoly)', 'montant': '2 000 FCFA', 'public': '5 plateaux de Ludo, 5 damiers, 5 échiquiers & Monopoly'},
+    {'activite': 'Pique-nique Cité U / Campus UY1', 'montant': '3 500 FCFA / personne', 'public': '14h00–19h00 · Cinéma plein air facultatif dès 19h00'},
+    {'activite': 'Pique-niques Hors Campus (Musée national & Monument)', 'montant': '5 000 FCFA / personne', 'public': '14h00–19h00 · Cinéma plein air facultatif dès 19h00'},
+    {'activite': 'Soirée de Parrainage & Gala (Filleuls / Parrains)', 'montant': 'Filleul : 10 000 FCFA · Parrain : 5 000 FCFA (Option Payer plus tard disponible)', 'public': 'Pass Soirée officiel avec QR code & affectation'},
+    {'activite': 'Vote en ligne Miss & Master', 'montant': '100 FCFA / vote', 'public': 'Compte pour 45% de la note finale (Jury 45%, WhatsApp 5%, Discipline 5%)'},
+    {'activite': 'Vote en ligne Meilleur Délégué', 'montant': '50 FCFA / vote', 'public': '1 lauréat par niveau (L1 à M2) puis titre général'},
+    {'activite': 'Appel à Projets Technologiques', 'montant': 'Gratuit', 'public': 'Dépôt en ligne du 30 nov. au 19 déc. (9 domaines)'},
+]
+
+COFESTI_CONSOLES_POSTES = [
+    {'postes': 'C1 — C2', 'jeu': 'FIFA', 'nombre': '2 consoles (Tournoi)'},
+    {'postes': 'C3 — C4', 'jeu': 'PES (eFootball)', 'nombre': '2 consoles (Tournoi)'},
+    {'postes': 'C5 — C6', 'jeu': 'Naruto Storm', 'nombre': '2 consoles (Tournoi)'},
+    {'postes': 'C7 — C8', 'jeu': 'Blur', 'nombre': '2 consoles (Tournoi)'},
+    {'postes': 'C9 — C10', 'jeu': 'King of Fighters (KOF)', 'nombre': '2 consoles (Tournoi)'},
+    {'postes': 'C11 — C15', 'jeu': 'Jeu Libre (Formule Classique 2 000 FCFA)', 'nombre': '5 consoles libres'},
+]
+
+COFESTI_GAMING_3DAYS = [
+    {'horaire': '08h00 — 09h00', 'j1': 'Accueil & installation', 'j2': 'Briefing', 'j3': 'Briefing'},
+    {'horaire': '09h00 — 12h00', 'j1': 'Qualifications', 'j2': 'Qualifications', 'j3': 'Demi-finales'},
+    {'horaire': '12h00 — 13h00', 'j1': 'Pause & rotations', 'j2': 'Pause & rotations', 'j3': 'Pause & rotations'},
+    {'horaire': '13h00 — 15h00', 'j1': 'Qualifications', 'j2': 'Phases éliminatoires', 'j3': 'Grandes Finales (écran géant)'},
+    {'horaire': '15h00 — 17h00', 'j1': 'Jeux & qualifications', 'j2': 'Phases éliminatoires', 'j3': 'Résultats & Palmarès officiel'},
+]
+
+COFESTI_COMMISSIONS_ROLES = [
+    {'commission': 'Terrain et salle', 'suivi': 'Équipes, arbitres, 15 postes de jeu, rotations, suivi des scores', 'livrables': 'Matchs de poules, résultats sportifs, palmarès gaming'},
+    {'commission': 'Extra / intrascolaire', 'suivi': 'Sites (Cité U, Musée, Monument), inscriptions, animations, restauration, cinéma & transports', 'livrables': 'Listes de présence et bilans des sorties'},
+    {'commission': 'Soirée de parrainage', 'suivi': 'Groupes de parrainage, castings artistiques, jurys, votes, Miss/Master, Meilleur Délégué', 'livrables': 'Cartes de parrainage, conducteur du gala, résultats des concours'},
+    {'commission': 'Coordination générale', 'suivi': 'Autorisations, sécurité, communication, contrôle horaire et synchronisation', 'livrables': 'Programme partagé, bilans et procès-verbaux'},
+]
+
+COFESTI_MEILLEUR_DELEGUE_STEPS = [
+    {'periode': '30 nov. — 5 déc.', 'etape': 'Inscriptions & dépôt des candidatures (L1 à M2)'},
+    {'periode': '6 — 8 décembre', 'etape': 'Présentation officielle des délégués candidats'},
+    {'periode': '9 — 16 décembre', 'etape': 'Votes en ligne sur la plateforme COM.S.AS (50 FCFA / vote)'},
+    {'periode': '17 décembre', 'etape': 'Proclamation des 5 lauréats de niveau (L1, L2, L3, M1, M2)'},
+    {'periode': '18 décembre', 'etape': 'Grande Finale du Meilleur Délégué'},
+    {'periode': '19 décembre', 'etape': 'Remise solennelle du titre général au Gala (RU n°2)'},
+]
