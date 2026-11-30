@@ -2883,7 +2883,15 @@ def _get_cofesti_edition(year=None):
     return edition
 
 def cofesti_home(request, year=None):
-    """Page d'accueil du Hub COFESTI"""
+    """Page d'accueil du Hub COFESTI (Programme officiel complet 30 nov. — 19 déc. 2026)"""
+    from .cofesti_programme_data import (
+        COFESTI_PROGRAMME_ACTIVITIES,
+        COFESTI_JOURNEY_STEPS,
+        COFESTI_DOMAINES_RAPPROCHEMENT,
+        COFESTI_PAYMENT_ANTIPHISHING,
+        COFESTI_DATES_LABEL,
+        COFESTI_HERO_KICKER,
+    )
     edition = _get_cofesti_edition(year)
     all_editions = CofestiEdition.objects.order_by('-year')
     
@@ -2916,6 +2924,12 @@ def cofesti_home(request, year=None):
         'total_candidates': total_candidates,
         'total_teams': total_teams,
         'total_picnic_goers': total_picnic_goers,
+        'programme_activities': COFESTI_PROGRAMME_ACTIVITIES,
+        'journey_steps': COFESTI_JOURNEY_STEPS,
+        'domaines_rapprochement': COFESTI_DOMAINES_RAPPROCHEMENT,
+        'payment_antiphishing': COFESTI_PAYMENT_ANTIPHISHING,
+        'cofesti_dates_label': COFESTI_DATES_LABEL,
+        'cofesti_hero_kicker': COFESTI_HERO_KICKER,
     }
     return render(request, 'main/cofesti/home.html', context)
 
@@ -3055,6 +3069,7 @@ def cofesti_candidate_apply(request, year=None):
 
 def cofesti_sports(request, year=None):
     """Page Compétitions Sportives & Jeux de Salle du COFESTI"""
+    from .cofesti_programme_data import COFESTI_ACTIVITIES_BY_SLUG
     edition = _get_cofesti_edition(year)
     tournaments = edition.tournaments.all().order_by('order')
     
@@ -3068,28 +3083,143 @@ def cofesti_sports(request, year=None):
         'terrain_tournaments': terrain_tournaments,
         'gaming_tournaments': gaming_tournaments,
         'strategy_tournaments': strategy_tournaments,
+        'football_data': COFESTI_ACTIVITIES_BY_SLUG.get('football'),
+        'jeux_data': COFESTI_ACTIVITIES_BY_SLUG.get('jeux'),
     }
     return render(request, 'main/cofesti/sports.html', context)
 
 def cofesti_picnics(request, year=None):
     """Page Pique-Niques & Séances Cinéma de Décembre"""
+    from .cofesti_programme_data import COFESTI_PROGRAMME_ACTIVITIES
     edition = _get_cofesti_edition(year)
     picnics = edition.picnics.filter(is_active=True).order_by('order')
+    sorties_programme = [a for a in COFESTI_PROGRAMME_ACTIVITIES if a.get('famille') == 'SORTIES']
     
     context = {
         'edition': edition,
         'picnics': picnics,
+        'sorties_programme': sorties_programme,
     }
     return render(request, 'main/cofesti/picnics.html', context)
 
 def cofesti_sponsorship(request, year=None):
     """Page Soirée de Parrainage & Gala (Restaurant N°2)"""
+    from .cofesti_programme_data import COFESTI_ACTIVITIES_BY_SLUG, COFESTI_DOMAINES_RAPPROCHEMENT, COFESTI_PAYMENT_ANTIPHISHING
     edition = _get_cofesti_edition(year)
     
     context = {
         'edition': edition,
+        'parrainage_data': COFESTI_ACTIVITIES_BY_SLUG.get('parrainage'),
+        'domaines_rapprochement': COFESTI_DOMAINES_RAPPROCHEMENT,
+        'payment_antiphishing': COFESTI_PAYMENT_ANTIPHISHING,
     }
     return render(request, 'main/cofesti/sponsorship.html', context)
+
+def cofesti_programme(request, year=None):
+    """Page Programme Officiel complet du COFESTI 2026 (12 activités filtrables)"""
+    from .cofesti_programme_data import (
+        COFESTI_PROGRAMME_ACTIVITIES,
+        COFESTI_JOURNEY_STEPS,
+        COFESTI_PAYMENT_ANTIPHISHING,
+    )
+    edition = _get_cofesti_edition(year)
+    famille = request.GET.get('famille', 'ALL').upper()
+    if famille in ('JEUX', 'SOIREE', 'SORTIES'):
+        filtered_activities = [a for a in COFESTI_PROGRAMME_ACTIVITIES if a['famille'] == famille]
+    else:
+        famille = 'ALL'
+        filtered_activities = COFESTI_PROGRAMME_ACTIVITIES
+
+    context = {
+        'edition': edition,
+        'activities': filtered_activities,
+        'all_activities_count': len(COFESTI_PROGRAMME_ACTIVITIES),
+        'current_famille': famille,
+        'journey_steps': COFESTI_JOURNEY_STEPS,
+        'payment_antiphishing': COFESTI_PAYMENT_ANTIPHISHING,
+    }
+    return render(request, 'main/cofesti/programme.html', context)
+
+def cofesti_activity_detail(request, slug, year=None):
+    """Page de présentation complète d'une activité COFESTI (planning minuté, règles, tarifs, affiche)"""
+    from .cofesti_programme_data import (
+        COFESTI_ACTIVITIES_BY_SLUG,
+        COFESTI_PROGRAMME_ACTIVITIES,
+        COFESTI_DOMAINES_RAPPROCHEMENT,
+        COFESTI_PAYMENT_ANTIPHISHING,
+    )
+    edition = _get_cofesti_edition(year)
+    activity = COFESTI_ACTIVITIES_BY_SLUG.get(slug)
+    if not activity:
+        messages.info(request, _("Cette activité n'existe pas ou a été déplacée. Voici le programme officiel."))
+        return redirect('cofesti_programme')
+
+    other_activities = [a for a in COFESTI_PROGRAMME_ACTIVITIES if a['slug'] != slug][:4]
+
+    context = {
+        'edition': edition,
+        'activity': activity,
+        'other_activities': other_activities,
+        'domaines_rapprochement': COFESTI_DOMAINES_RAPPROCHEMENT,
+        'payment_antiphishing': COFESTI_PAYMENT_ANTIPHISHING,
+    }
+    return render(request, 'main/cofesti/activity_detail.html', context)
+
+def cofesti_appel_projets(request, year=None):
+    """Page dédiée et dépôt de dossier pour l'Appel à Projets Technologiques COFESTI 2026"""
+    from .cofesti_programme_data import COFESTI_ACTIVITIES_BY_SLUG, COFESTI_DOMAINES_RAPPROCHEMENT
+    edition = _get_cofesti_edition(year)
+    activity_data = COFESTI_ACTIVITIES_BY_SLUG.get('appel-a-projets')
+    db_activity = EventActivity.objects.filter(slug='cofesti-appel-a-projets').first()
+
+    if request.method == 'POST':
+        full_name = request.POST.get('full_name', '').strip()
+        email = request.POST.get('email', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        level = request.POST.get('level', '').strip()
+        domain = request.POST.get('domain', '').strip()
+        project_title = request.POST.get('project_title', '').strip()
+        project_desc = request.POST.get('project_desc', '').strip()
+        team_members = request.POST.get('team_members', '').strip()
+
+        if not full_name or not email or not phone or not project_title or not project_desc:
+            messages.error(request, _("Veuillez remplir tous les champs obligatoires (nom, email, téléphone, titre et description du projet)."))
+        elif db_activity:
+            notes_full = f"Domaine : {domain}\nTitre du projet : {project_title}\n\nDescription :\n{project_desc}"
+            if team_members:
+                notes_full += f"\n\nMembres / Coéquipiers :\n{team_members}"
+            app = EventActivityApplication.objects.create(
+                activity=db_activity,
+                full_name=full_name,
+                email=email,
+                phone=phone,
+                level=level,
+                team_name=project_title,
+                team_members=team_members,
+                notes=notes_full,
+                amount=Decimal('0.00'),
+                transaction_id=f"COFESTI-PROJ-{uuid.uuid4().hex[:10].upper()}",
+                is_paid=True,
+                status='confirmed',
+            )
+            messages.success(
+                request,
+                _("Félicitations %(name)s ! Votre projet « %(title)s » a été déposé avec succès auprès du comité COFESTI 2026.") % {
+                    'name': full_name,
+                    'title': project_title,
+                }
+            )
+            return redirect('activity_application_status', uuid=app.uuid)
+        else:
+            messages.success(request, _("Votre projet a bien été transmis au comité COFESTI 2026."))
+            return redirect('cofesti_programme')
+
+    context = {
+        'edition': edition,
+        'activity': activity_data,
+        'domaines': COFESTI_DOMAINES_RAPPROCHEMENT,
+    }
+    return render(request, 'main/cofesti/appel_projets.html', context)
 
 def cofesti_committee(request, year=None):
     """Page du Comité d'Organisation Officiel COFESTI"""

@@ -1,0 +1,387 @@
+{% extends 'base.html' %}
+{% load static custom_filters %}
+
+{% block title %}{{ activity.title }} — COFESTI {{ edition.year }} | COM.S.AS{% endblock %}
+
+{% block meta_description %}{{ activity.description }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --rose: #E91E63;
+        --rose-light: #f06292;
+        --rose-dark: #c2185b;
+        --rose-pale: rgba(233, 30, 99, .08);
+        --rose-border: rgba(233, 30, 99, .2);
+        --rose-shadow: rgba(233, 30, 99, .14);
+        --blanc: #ffffff;
+        --blanc-off: #fdf5f8;
+        --text-dark: #1a0a10;
+        --text-muted: #8a6070;
+        --gradient: linear-gradient(135deg, #E91E63 0%, #f06292 100%);
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-dark);
+        background: var(--blanc-off);
+    }
+
+    .text-gradient {
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+
+    .section-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--rose-pale);
+        border: 1px solid var(--rose-border);
+        color: var(--rose);
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .btn-rose {
+        background: var(--gradient);
+        color: #fff !important;
+        font-weight: 700;
+        border: none;
+        border-radius: 50px;
+        padding: 12px 28px;
+        transition: all .25s ease;
+        box-shadow: 0 4px 15px rgba(233, 30, 99, .25);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-rose:hover {
+        opacity: .95;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(233, 30, 99, .35);
+    }
+
+    .btn-outline-rose {
+        background: #fff;
+        color: var(--rose) !important;
+        border: 1.5px solid var(--rose-border);
+        font-weight: 700;
+        border-radius: 50px;
+        padding: 10px 22px;
+        transition: all .25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-outline-rose:hover {
+        background: var(--rose-pale);
+        border-color: var(--rose);
+    }
+
+    .detail-card {
+        background: #fff;
+        border-radius: 26px;
+        border: 1px solid var(--rose-border);
+        box-shadow: 0 10px 32px var(--rose-shadow);
+        overflow: hidden;
+    }
+
+    .poster-frame {
+        border-radius: 22px;
+        overflow: hidden;
+        border: 2px solid var(--rose-border);
+        box-shadow: 0 12px 30px var(--rose-shadow);
+        background: #fff;
+    }
+
+    .poster-frame img {
+        width: 100%;
+        height: auto;
+        max-height: 520px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .timeline-wrap {
+        position: relative;
+        padding-left: 28px;
+    }
+
+    .timeline-wrap::before {
+        content: "";
+        position: absolute;
+        left: 9px;
+        top: 6px;
+        bottom: 6px;
+        width: 2px;
+        background: var(--rose-border);
+    }
+
+    .timeline-item {
+        position: relative;
+        padding: 16px 20px;
+        background: #fff;
+        border: 1px solid var(--rose-border);
+        border-radius: 16px;
+        margin-bottom: 14px;
+        transition: all .2s ease;
+    }
+
+    .timeline-item.is-key {
+        background: linear-gradient(135deg, #fff 0%, #fff5f8 100%);
+        border-color: var(--rose);
+        box-shadow: 0 6px 18px var(--rose-shadow);
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -25px;
+        top: 22px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid var(--rose);
+    }
+
+    .timeline-item.is-key .timeline-dot {
+        background: var(--rose);
+        box-shadow: 0 0 0 4px rgba(233, 30, 99, 0.2);
+    }
+
+    .info-chip {
+        background: var(--blanc-off);
+        border: 1px solid var(--rose-border);
+        border-radius: 16px;
+        padding: 14px 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Fil d'ariane -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-muted text-decoration-none">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cofesti_home' %}" class="text-muted text-decoration-none">COFESTI {{ edition.year }}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cofesti_programme' %}" class="text-muted text-decoration-none">Programme</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ activity.title }}</li>
+            </ol>
+        </nav>
+
+        <!-- En-tête & Affiche -->
+        <div class="detail-card p-4 p-lg-5 mb-5">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-5">
+                    <div class="poster-frame">
+                        <img src="{% static activity.image %}" onerror="this.onerror=null;this.src='{% static activity.image_jpg %}';" alt="{{ activity.imageAlt }}">
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <span class="section-badge mb-3">
+                        <i class="fas fa-sparkles"></i> {{ activity.category }} · COFESTI {{ edition.year }}
+                    </span>
+                    <h1 class="display-6 fw-extrabold mb-3" style="color: var(--text-dark);">
+                        {{ activity.title }}
+                    </h1>
+                    <p class="lead text-muted mb-4" style="font-size: 1.05rem; line-height: 1.75;">
+                        {{ activity.description }}
+                    </p>
+
+                    <!-- Méta-données clés -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <div class="info-chip h-100">
+                                <small class="text-uppercase fw-bold d-block mb-1" style="color: var(--rose); font-size: 0.72rem;">Date & Horaire</small>
+                                <strong class="d-block text-dark">{{ activity.date }}</strong>
+                                <span class="small text-muted">{{ activity.time }}</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-chip h-100">
+                                <small class="text-uppercase fw-bold d-block mb-1" style="color: var(--rose); font-size: 0.72rem;">Lieu</small>
+                                <strong class="d-block text-dark">{{ activity.place }}</strong>
+                                {% if activity.capacityLabel %}
+                                <span class="small text-muted">{{ activity.capacityLabel }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="info-chip d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <div>
+                                    <small class="text-uppercase fw-bold d-block mb-1" style="color: var(--rose); font-size: 0.72rem;">Tarif Officiel</small>
+                                    <strong class="text-dark" style="font-size: 1.05rem;">{{ activity.priceLabel }}</strong>
+                                </div>
+                                <span class="badge rounded-pill px-3 py-2" style="background: var(--rose-pale); color: var(--rose); font-weight: 700;">
+                                    <i class="fas fa-check-circle me-1"></i> Programme Officiel
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url activity.cta_url_name %}" class="btn-rose px-4 py-3">
+                            <i class="fas fa-arrow-right"></i> {{ activity.cta_label }}
+                        </a>
+                        <a href="{% url 'cofesti_programme' %}" class="btn-outline-rose px-4 py-3">
+                            <i class="fas fa-arrow-left"></i> Retour au programme
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <!-- Colonne gauche : Planning détaillé -->
+            <div class="col-lg-7">
+                {% if activity.planningDetaille %}
+                <div class="detail-card p-4 p-md-5 h-100">
+                    <span class="section-badge mb-2"><i class="fas fa-clock"></i> Déroulé Officiel</span>
+                    <h3 class="fw-extrabold mb-4">Planning détaillé & Conducteur</h3>
+
+                    <div class="timeline-wrap">
+                        {% for slot in activity.planningDetaille %}
+                        <div class="timeline-item {% if slot.estCle %}is-key{% endif %}">
+                            <span class="timeline-dot"></span>
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+                                <span class="badge rounded-pill fw-bold" style="background: var(--rose-pale); color: var(--rose);">
+                                    {{ slot.heureOuJour }}
+                                </span>
+                                {% if slot.lieu %}
+                                <span class="small text-muted">
+                                    <i class="fas fa-map-marker-alt me-1" style="color: var(--rose);"></i>{{ slot.lieu }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            <h6 class="fw-bold mb-1 text-dark">
+                                {{ slot.titre }}
+                                {% if slot.estCle %}
+                                <span class="badge bg-warning text-dark ms-1" style="font-size: 0.68rem;">Moment clé</span>
+                                {% endif %}
+                            </h6>
+                            {% if slot.condition %}
+                            <div class="small fw-semibold mb-1" style="color: var(--rose-dark);">
+                                <i class="fas fa-info-circle me-1"></i>{{ slot.condition }}
+                            </div>
+                            {% endif %}
+                            {% if slot.description %}
+                            <p class="small text-muted mb-0" style="line-height: 1.6;">{{ slot.description }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="detail-card p-4 p-md-5 h-100">
+                    <span class="section-badge mb-2"><i class="fas fa-star"></i> Présentation</span>
+                    <h3 class="fw-extrabold mb-3">À propos de cette activité</h3>
+                    <p class="text-muted mb-4" style="line-height: 1.8;">{{ activity.description }}</p>
+
+                    {% if activity.slug == 'appel-a-projets' %}
+                    <h5 class="fw-bold mb-3" style="color: var(--rose-dark);">Les 9 domaines technologiques acceptés (Annexe A)</h5>
+                    <div class="row g-2 mb-4">
+                        {% for dom in domaines_rapprochement %}
+                        <div class="col-sm-6">
+                            <div class="p-2 px-3 rounded-3 small fw-semibold" style="background: var(--blanc-off); border: 1px solid var(--rose-border);">
+                                <i class="fas fa-check me-2" style="color: var(--rose);"></i>{{ dom.libelle }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <a href="{% url activity.cta_url_name %}" class="btn-rose">
+                        <i class="fas fa-paper-plane"></i> {{ activity.cta_label }}
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Colonne droite : Points clés & Règles -->
+            <div class="col-lg-5 d-flex flex-column gap-4">
+                {% if activity.highlights %}
+                <div class="detail-card p-4">
+                    <h5 class="fw-extrabold mb-3 d-flex align-items-center gap-2">
+                        <i class="fas fa-bolt" style="color: var(--rose);"></i> Points clés à retenir
+                    </h5>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                        {% for h in activity.highlights %}
+                        <li class="d-flex align-items-start gap-2 small" style="line-height: 1.6;">
+                            <i class="fas fa-check-circle mt-1 flex-shrink-0" style="color: var(--rose);"></i>
+                            <span>{{ h }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                {% if activity.reglesParticipation %}
+                <div class="detail-card p-4">
+                    <h5 class="fw-extrabold mb-3 d-flex align-items-center gap-2">
+                        <i class="fas fa-gavel" style="color: var(--rose);"></i> Règles de participation
+                    </h5>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+                        {% for r in activity.reglesParticipation %}
+                        <li class="d-flex align-items-start gap-2 small text-muted" style="line-height: 1.6;">
+                            <i class="fas fa-angle-right mt-1 flex-shrink-0" style="color: var(--rose);"></i>
+                            <span>{{ r }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="detail-card p-4" style="background: linear-gradient(135deg, #fff 0%, #fff5f8 100%);">
+                    <h6 class="fw-bold mb-2"><i class="fas fa-shield-alt me-2" style="color: var(--rose);"></i>Sécurité & Paiement Officiel</h6>
+                    <p class="small text-muted mb-3" style="line-height: 1.6;">{{ payment_antiphishing }}</p>
+                    <a href="{% url activity.cta_url_name %}" class="btn-rose w-100 justify-content-center">
+                        {{ activity.cta_label }}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Autres activités à découvrir -->
+        <div class="pt-3">
+            <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+                <h3 class="fw-extrabold mb-0">D'autres activités <span class="text-gradient">à découvrir</span></h3>
+                <a href="{% url 'cofesti_programme' %}" class="btn-outline-rose btn-sm">Voir tout le programme</a>
+            </div>
+            <div class="row g-4">
+                {% for other in other_activities %}
+                <div class="col-sm-6 col-lg-3">
+                    <a href="{% url 'cofesti_activity_detail' other.slug %}" class="text-decoration-none">
+                        <div class="detail-card h-100">
+                            <div style="height: 150px; overflow: hidden;">
+                                <img src="{% static other.image %}" onerror="this.onerror=null;this.src='{% static other.image_jpg %}';" alt="{{ other.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                            <div class="p-3">
+                                <span class="badge rounded-pill mb-1" style="background: var(--rose-pale); color: var(--rose); font-size: 0.7rem;">{{ other.date }}</span>
+                                <h6 class="fw-bold text-dark mb-1">{{ other.title }}</h6>
+                                <small class="text-muted">{{ other.place }}</small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

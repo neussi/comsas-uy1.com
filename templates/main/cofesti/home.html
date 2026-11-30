@@ -372,32 +372,36 @@
             <!-- Colonne texte -->
             <div class="col-lg-7">
                 <div class="d-inline-block px-3 py-1 rounded-pill mb-3" style="background: var(--rose-pale); color: var(--rose); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.8px;">
-                    DÉPARTEMENT D'INFORMATIQUE · UNIVERSITÉ DE YAOUNDÉ 1
+                    UNIVERSITÉ DE YAOUNDÉ I · 30 NOV. AU 19 DÉC. {{ edition.year }}
                 </div>
 
                 <h1 class="display-4 fw-extrabold mb-3" style="line-height: 1.15; color: var(--text-dark);">
                     COFESTI <span class="text-gradient">{{ edition.year }}</span>
                     <span class="d-block h3 fw-normal mt-2" style="color: var(--text-muted);">
-                        Le Festi-Noël & Parrainage du Département d'Informatique
+                        Le festival étudiant du Département d'Informatique
                     </span>
                 </h1>
 
                 <p class="lead mb-4" style="color: #5a3c48; font-size: 1.05rem; line-height: 1.8;">
-                    {{ edition.description|default:"Célébrez la fin d'année universitaire dans la convivialité et l'excellence ! Au programme : Grand tournoi de football avec son hymne officiel, élection Miss & Master avec votes en ligne à 100 FCFA, 5 pique-niques gastronomiques de décembre, et la prestigieuse Soirée de Parrainage & Gala au Restaurant N°2." }}
+                    {{ edition.description|default:"Retrouvez les tournois de football & 15 consoles gaming, les pique-niques & cinéma plein air, l'appel à projets technologiques, l'élection Miss & Master et la grande soirée de parrainage du Département Informatique." }}
                 </p>
 
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="{% url 'cofesti_miss_master' %}" class="btn-rose">
+                    <a href="{% url 'cofesti_programme' %}" class="btn-rose">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Découvrir le programme (12 activités)</span>
+                    </a>
+                    <a href="{% url 'cofesti_miss_master' %}" class="btn-outline-rose">
                         <i class="fas fa-crown"></i>
-                        <span>Voter Miss & Master (100F)</span>
+                        <span>Miss & Master</span>
                     </a>
-                    <a href="{% url 'cofesti_sports' %}" class="btn-outline-rose">
-                        <i class="fas fa-futbol"></i>
-                        <span>Hymne Foot & Tournois</span>
+                    <a href="{% url 'cofesti_appel_projets' %}" class="btn-outline-rose">
+                        <i class="fas fa-rocket"></i>
+                        <span>Appel à Projets</span>
                     </a>
-                    <a href="{% url 'cofesti_picnics' %}" class="btn-outline-rose" style="border-color: rgba(233, 30, 99, 0.4);">
-                        <i class="fas fa-utensils"></i>
-                        <span>Les 5 Pique-Niques</span>
+                    <a href="{% url 'cofesti_sponsorship' %}" class="btn-outline-rose" style="border-color: rgba(233, 30, 99, 0.4);">
+                        <i class="fas fa-user-friends"></i>
+                        <span>Parrainage & Gala</span>
                     </a>
                 </div>
             </div>
@@ -408,12 +412,12 @@
                     <!-- Affiche Officielle COFESTI -->
                     <div class="text-center mb-3 p-2 rounded-4" style="background: var(--blanc-off); border: 1px solid var(--rose-border);">
                         <picture>
-                            <source srcset="{% static 'images/cofesti/logo_cofesti.webp' %}" type="image/webp">
-                            <img src="{% static 'images/cofesti/logo_cofesti.jpg' %}" 
-                                 onerror="this.onerror=null; this.src='{% static 'images/cofesti/WhatsApp Image 2026-11-09 at 18.52.09.jpeg' %}';" 
-                                 alt="COFESTI Festi-Noël {{ edition.year }}" 
+                            <source srcset="{% static 'images/cofesti/cofesti_inscriptions_ouvertes.webp' %}" type="image/webp">
+                            <img src="{% static 'images/cofesti/cofesti_inscriptions_ouvertes.jpg' %}" 
+                                 onerror="this.onerror=null; this.src='{% static 'images/cofesti/logo_cofesti.jpg' %}';" 
+                                 alt="COFESTI {{ edition.year }} — Inscriptions ouvertes" 
                                  class="img-fluid rounded-3 shadow-sm w-100" 
-                                 style="max-height: 240px; object-fit: contain;">
+                                 style="max-height: 260px; object-fit: cover;">
                         </picture>
                     </div>
 
@@ -681,6 +685,105 @@
 </section>
 
 <!-- ═══════════════════════════════════════════
+     PROGRAMME OFFICIEL COMPLET (12 ACTIVITÉS)
+═══════════════════════════════════════════ -->
+<section class="py-5" style="background: var(--blanc);">
+    <div class="container py-2">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+                <span class="section-badge mb-2">
+                    <i class="fas fa-calendar-check"></i> Programme Officiel · {{ cofesti_dates_label }}
+                </span>
+                <h2 class="display-6 fw-extrabold mb-1" style="color: var(--text-dark);">
+                    Toutes les activités <span class="text-gradient">du festival</span>
+                </h2>
+                <p class="text-muted mb-0">Cliquez sur une activité pour consulter son planning minuté, ses règles, ses tarifs et vous inscrire.</p>
+            </div>
+            <a href="{% url 'cofesti_programme' %}" class="btn-outline-rose">
+                <i class="fas fa-filter"></i> Filtrer tout le programme (12)
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for act in programme_activities %}
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card h-100 d-flex flex-column overflow-hidden p-0">
+                    <div class="position-relative" style="height: 195px; overflow: hidden; background: var(--blanc-off);">
+                        <a href="{% url 'cofesti_activity_detail' act.slug %}">
+                            <img src="{% static act.image %}" onerror="this.onerror=null;this.src='{% static act.image_jpg %}';" alt="{{ act.imageAlt }}" class="w-100 h-100" style="object-fit: cover;">
+                        </a>
+                        <span class="badge position-absolute top-0 start-0 m-3 rounded-pill bg-white fw-bold shadow-sm" style="color: var(--rose); font-size: 0.72rem;">
+                            {{ act.category }}
+                        </span>
+                        <span class="badge position-absolute bottom-0 end-0 m-3 rounded-pill fw-bold shadow-sm" style="background: var(--gradient); color: #fff; font-size: 0.74rem;">
+                            {{ act.date }}
+                        </span>
+                    </div>
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'cofesti_activity_detail' act.slug %}" class="text-decoration-none" style="color: var(--text-dark);">{{ act.title }}</a>
+                        </h5>
+                        <div class="small text-muted mb-2">
+                            <div><i class="fas fa-clock me-1" style="color: var(--rose);"></i> {{ act.time }}</div>
+                            <div><i class="fas fa-map-marker-alt me-1" style="color: var(--rose);"></i> {{ act.place }}</div>
+                        </div>
+                        <p class="small text-muted mb-3" style="line-height: 1.55;">{{ act.description|truncatewords:22 }}</p>
+                        <div class="mt-auto">
+                            <div class="small fw-bold mb-3 px-2 py-1 rounded-3" style="background: var(--blanc-off); color: var(--rose-dark); border: 1px solid var(--rose-border);">
+                                <i class="fas fa-tag me-1" style="color: var(--rose);"></i> {{ act.priceLabel }}
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'cofesti_activity_detail' act.slug %}" class="btn-outline-rose btn-sm flex-grow-1 justify-content-center">
+                                    Voir la présentation
+                                </a>
+                                <a href="{% url act.cta_url_name %}" class="btn-rose btn-sm flex-grow-1 justify-content-center">
+                                    Participer
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     DE L'INSCRIPTION AU PASS (4 ÉTAPES)
+═══════════════════════════════════════════ -->
+<section class="py-5 section-alt">
+    <div class="container py-2">
+        <div class="text-center mb-4">
+            <span class="section-badge mb-2"><i class="fas fa-ticket-alt"></i> Inscription Simplifiée</span>
+            <h2 class="fw-extrabold" style="color: var(--text-dark);">De l'inscription <span class="text-gradient">au pass officiel</span></h2>
+        </div>
+        <div class="row g-4 mb-4">
+            {% for step in journey_steps %}
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle fw-extrabold text-white mb-3" style="width: 44px; height: 44px; background: var(--gradient);">
+                        {{ step.num }}
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ step.title }}</h5>
+                    <p class="small text-muted mb-0" style="line-height: 1.6;">{{ step.desc }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="p-4 rounded-4 bg-white shadow-sm" style="border: 1px solid var(--rose-border); border-left: 5px solid var(--rose);">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fas fa-shield-alt fa-lg" style="color: var(--rose);"></i>
+                <div class="small text-muted">
+                    <strong class="text-dark">Consigne officielle de paiement :</strong> {{ payment_antiphishing }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
      STATISTIQUES CLÉS DU COFESTI
 ═══════════════════════════════════════════ -->
 <section class="py-5 section-alt">
@@ -688,25 +791,25 @@
         <div class="row g-4 text-center">
             <div class="col-6 col-lg-3">
                 <div class="stat-badge">
-                    <div class="stat-num">5</div>
-                    <div class="stat-lbl">Pôles Festifs</div>
+                    <div class="stat-num">12</div>
+                    <div class="stat-lbl">Activités Officielles</div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="stat-badge">
-                    <div class="stat-num">{{ edition.vote_unit_price|floatformat:0 }} F</div>
-                    <div class="stat-lbl">Par Vote en Ligne</div>
+                    <div class="stat-num">15</div>
+                    <div class="stat-lbl">Consoles Gaming RU n°2</div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="stat-badge">
-                    <div class="stat-num">5</div>
-                    <div class="stat-lbl">Pique-Niques Décembre</div>
+                    <div class="stat-num">7</div>
+                    <div class="stat-lbl">Sorties Pique-Nique & Ciné</div>
                 </div>
             </div>
             <div class="col-6 col-lg-3">
                 <div class="stat-badge">
-                    <div class="stat-num">1</div>
+                    <div class="stat-num">19 Déc.</div>
                     <div class="stat-lbl">Grand Gala Resto N°2</div>
                 </div>
             </div>

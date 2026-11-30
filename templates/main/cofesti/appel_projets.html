@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+{% load static custom_filters %}
+
+{% block title %}Appel à Projets Technologiques — COFESTI {{ edition.year }} | COM.S.AS{% endblock %}
+
+{% block meta_description %}Présentez votre projet technologique au comité du festival COFESTI {{ edition.year }} (du 30 novembre au 19 décembre 2026). Indiquez votre domaine et ce que vous souhaitez réaliser.{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --rose: #E91E63;
+        --rose-light: #f06292;
+        --rose-dark: #c2185b;
+        --rose-pale: rgba(233, 30, 99, .08);
+        --rose-border: rgba(233, 30, 99, .2);
+        --rose-shadow: rgba(233, 30, 99, .14);
+        --blanc: #ffffff;
+        --blanc-off: #fdf5f8;
+        --text-dark: #1a0a10;
+        --text-muted: #8a6070;
+        --gradient: linear-gradient(135deg, #E91E63 0%, #f06292 100%);
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-dark);
+        background: var(--blanc-off);
+    }
+
+    .text-gradient {
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+
+    .section-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--rose-pale);
+        border: 1px solid var(--rose-border);
+        color: var(--rose);
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .btn-rose {
+        background: var(--gradient);
+        color: #fff !important;
+        font-weight: 700;
+        border: none;
+        border-radius: 50px;
+        padding: 13px 30px;
+        transition: all .25s ease;
+        box-shadow: 0 4px 15px rgba(233, 30, 99, .25);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-rose:hover {
+        opacity: .95;
+        transform: translateY(-2px);
+    }
+
+    .form-card {
+        background: #fff;
+        border-radius: 26px;
+        border: 1px solid var(--rose-border);
+        box-shadow: 0 12px 36px var(--rose-shadow);
+        overflow: hidden;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--rose);
+        box-shadow: 0 0 0 0.25rem rgba(233, 30, 99, 0.16);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-muted text-decoration-none">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cofesti_home' %}" class="text-muted text-decoration-none">COFESTI {{ edition.year }}</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cofesti_programme' %}" class="text-muted text-decoration-none">Programme</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Appel à Projets</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4 align-items-start">
+            <!-- Colonne gauche : Affiche & 9 domaines -->
+            <div class="col-lg-5">
+                <div class="form-card mb-4">
+                    <img src="{% static 'images/cofesti/cofesti_appel_a_projets.webp' %}" onerror="this.onerror=null;this.src='{% static 'images/cofesti/cofesti_appel_a_projets.jpg' %}';" alt="Affiche Appel à Projets COFESTI 2026" class="w-100" style="object-fit: cover;">
+                    <div class="p-4">
+                        <span class="section-badge mb-2"><i class="fas fa-lightbulb"></i> Innovation · Du 30 nov. au 19 déc.</span>
+                        <h3 class="fw-extrabold mb-2">Appel à Projets COFESTI {{ edition.year }}</h3>
+                        <p class="small text-muted mb-3" style="line-height: 1.7;">
+                            Présentez votre projet technologique au comité du festival. Indiquez le domaine de votre projet et ce que vous souhaitez réaliser. Dépôt entièrement gratuit !
+                        </p>
+
+                        <h6 class="fw-bold small text-uppercase mb-2" style="color: var(--rose);">9 Domaines d'innovation (Annexe A)</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for d in domaines %}
+                            <span class="badge rounded-pill fw-semibold px-3 py-2" style="background: var(--blanc-off); color: var(--text-dark); border: 1px solid var(--rose-border); font-size: 0.75rem;">
+                                {{ d.libelle }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonne droite : Formulaire de dépôt -->
+            <div class="col-lg-7">
+                <div class="form-card">
+                    <div class="p-4 text-white" style="background: var(--gradient);">
+                        <h2 class="h4 fw-extrabold text-white mb-1"><i class="fas fa-rocket me-2"></i>Déposer un Projet Technologique</h2>
+                        <p class="small text-white-50 mb-0">Ouvert à tous les étudiants du Département d'Informatique (Licence 1 à Doctorat) — Gratuit</p>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Nom complet du porteur *</label>
+                                    <input type="text" name="full_name" class="form-control rounded-3" placeholder="Ex: Jean-Marc Kamga" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Niveau d'études *</label>
+                                    <select name="level" class="form-select rounded-3" required>
+                                        <option value="Licence 1">Licence 1 Informatique / ICT4D</option>
+                                        <option value="Licence 2">Licence 2 Informatique / ICT4D</option>
+                                        <option value="Licence 3">Licence 3 Informatique / ICT4D</option>
+                                        <option value="MIS">Master Informatique Spécialisé (MIS)</option>
+                                        <option value="Master 1">Master 1 Informatique</option>
+                                        <option value="Master 2">Master 2 Informatique</option>
+                                        <option value="Doctorat">Doctorat / PhD</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Adresse e-mail *</label>
+                                    <input type="email" name="email" class="form-control rounded-3" placeholder="etudiant@comsas-uy1.com" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold">Téléphone WhatsApp *</label>
+                                    <input type="tel" name="phone" class="form-control rounded-3" placeholder="Ex: 6XXXXXXXX" required>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Domaine du projet *</label>
+                                <select name="domain" class="form-select rounded-3" required>
+                                    {% for d in domaines %}
+                                    <option value="{{ d.libelle }}">{{ d.libelle }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Titre du projet *</label>
+                                <input type="text" name="project_title" class="form-control rounded-3" placeholder="Ex: Plateforme intelligente d'orientation académique UY1" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Description & Ce que vous souhaitez réaliser *</label>
+                                <textarea name="project_desc" rows="5" class="form-control rounded-3" placeholder="Décrivez le problème résolu, les technologies envisagées, l'état d'avancement (idée, maquette, prototype) et l'impact attendu..." required></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold">Membres de l'équipe (Facultatif, si projet en groupe)</label>
+                                <textarea name="team_members" rows="2" class="form-control rounded-3" placeholder="Noms et niveaux de vos coéquipiers éventuels..."></textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <a href="{% url 'cofesti_programme' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                                    Annuler
+                                </a>
+                                <button type="submit" class="btn-rose px-5">
+                                    <i class="fas fa-paper-plane"></i> Soumettre mon projet (Gratuit)
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

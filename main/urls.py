@@ -198,6 +198,13 @@ urlpatterns = [
     # ============= COFESTI (FESTI-NOËL COMSAS) =============
     path('cofesti/', views.cofesti_home, name='cofesti_home'),
     path('cofesti/<int:year>/', views.cofesti_home, name='cofesti_home_year'),
+    path('cofesti/programme/', views.cofesti_programme, name='cofesti_programme'),
+    path('cofesti/evenements/', views.cofesti_programme, name='cofesti_evenements_alias'),
+    path('cofesti/<int:year>/programme/', views.cofesti_programme, name='cofesti_programme_year'),
+    path('cofesti/activite/<slug:slug>/', views.cofesti_activity_detail, name='cofesti_activity_detail'),
+    path('cofesti/evenements/<slug:slug>/', views.cofesti_activity_detail, name='cofesti_evenement_detail_alias'),
+    path('cofesti/appel-a-projets/', views.cofesti_appel_projets, name='cofesti_appel_projets'),
+    path('cofesti/<int:year>/appel-a-projets/', views.cofesti_appel_projets, name='cofesti_appel_projets_year'),
     path('cofesti/miss-master/', views.cofesti_miss_master, name='cofesti_miss_master'),
     path('cofesti/miss-master/postuler/', views.cofesti_candidate_apply, name='cofesti_candidate_apply'),
     path('cofesti/<int:year>/miss-master/', views.cofesti_miss_master, name='cofesti_miss_master_year'),

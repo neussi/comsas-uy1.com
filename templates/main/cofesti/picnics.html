@@ -100,10 +100,10 @@
             </a>
 
             <h1 class="display-5 fw-extrabold mb-2" style="color: var(--text-dark);">
-                Les 5 Pique-Niques & <span class="text-gradient">Séances Cinéma</span>
+                Pique-Niques & <span class="text-gradient">Séances Cinéma</span>
             </h1>
             <p class="text-muted" style="font-size: 1.05rem;">
-                Cinq moments inoubliables de partage gastronomique, de détente et de cinéma en plein air sous les étoiles. Chaque réservation inclut un <strong>pass pour la projection cinématographique</strong> !
+                Du 1er au 18 décembre (14h00—19h00 + cinéma plein air facultatif dès 19h00) : <strong>3 500 FCFA</strong> à la Cité U / Campus UY1 · <strong>5 000 FCFA</strong> au Musée national et au Monument de la Réunification.
             </p>
         </div>
 
@@ -115,15 +115,15 @@
                         <span class="badge rounded-pill fw-bold" style="background: var(--gradient); color: #fff;">
                             <i class="fas fa-film me-1"></i> Affiche Officielle
                         </span>
-                        <span class="small fw-bold text-muted">Projection Cinématographique & Pique-Nique Festi-Noël</span>
+                        <span class="small fw-bold text-muted">Cité U · Musée national · Monument de la Réunification</span>
                     </div>
                     <picture>
-                        <source srcset="{% static 'images/cofesti/flyer_plein_air_piquenique.webp' %}" type="image/webp">
-                        <img src="{% static 'images/cofesti/flyer_plein_air_piquenique.jpg' %}" 
-                             onerror="this.onerror=null; this.src='{% static 'images/cofesti/WhatsApp Image 2026-11-11 at 08.03.33.jpeg' %}';" 
+                        <source srcset="{% static 'images/cofesti/cofesti_sorties.webp' %}" type="image/webp">
+                        <img src="{% static 'images/cofesti/cofesti_sorties.jpg' %}" 
+                             onerror="this.onerror=null; this.src='{% static 'images/cofesti/flyer_plein_air_piquenique.jpg' %}';" 
                              alt="Affiche Officielle Pique-Nique et Cinéma Plein Air COFESTI" 
                              class="img-fluid rounded-3 shadow-sm w-100" 
-                             style="max-height: 480px; object-fit: contain;">
+                             style="max-height: 440px; object-fit: cover;">
                     </picture>
                 </div>
             </div>
@@ -150,21 +150,15 @@
                             <div class="p-3 rounded-3 mb-3" style="background: var(--blanc-off); border: 1px solid var(--rose-border);">
                                 <div class="d-flex align-items-center gap-2 mb-2 small">
                                     <i class="fas fa-calendar-day" style="color: var(--rose); width: 16px;"></i>
-                                    <span class="fw-bold">{{ p.date|date:"l d F Y à H:i" }}</span>
+                                    <span class="fw-bold">{{ p.picnic_date|date:"l d F Y" }} · 14h00 — 19h00</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2 mb-2 small">
                                     <i class="fas fa-map-marker-alt" style="color: var(--rose); width: 16px;"></i>
                                     <span class="text-muted">{{ p.location }}</span>
                                 </div>
-                                {% if p.dress_code %}
-                                <div class="d-flex align-items-center gap-2 mb-2 small">
-                                    <i class="fas fa-tshirt" style="color: var(--rose); width: 16px;"></i>
-                                    <span class="text-muted">Dress code : <strong>{{ p.dress_code }}</strong></span>
-                                </div>
-                                {% endif %}
                                 <div class="d-flex align-items-center gap-2 small">
                                     <i class="fas fa-film" style="color: var(--rose); width: 16px;"></i>
-                                    <span class="badge" style="background: rgba(233, 30, 99, 0.15); color: var(--rose); font-weight: 700;">Ticket Cinéma Inclus</span>
+                                    <span class="badge" style="background: rgba(233, 30, 99, 0.15); color: var(--rose); font-weight: 700;">Cinéma plein air facultatif dès 19h00</span>
                                 </div>
                             </div>
 
@@ -173,10 +167,13 @@
                             </p>
                         </div>
 
-                        <div>
+                        <div class="d-flex flex-column gap-2">
                             <button type="button" onclick="openPicnicModal('{{ p.id }}', '{{ p.theme|escapejs }}', '{{ p.price|floatformat:0 }}', '{{ p.location|escapejs }}')" class="btn-rose w-100 justify-content-center">
                                 <i class="fas fa-ticket-alt"></i> Réserver ma place
                             </button>
+                            <a href="{% url 'cofesti_programme' %}?famille=SORTIES" class="btn btn-sm btn-outline-secondary rounded-pill w-100">
+                                <i class="fas fa-clock me-1"></i> Voir le planning heure par heure
+                            </a>
                         </div>
                     </div>
                 </div>

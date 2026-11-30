@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load static custom_filters %}
+
+{% block title %}Programme Officiel COFESTI {{ edition.year }} — Les 12 Rendez-vous | COM.S.AS{% endblock %}
+
+{% block meta_description %}Consultez le programme officiel complet du COFESTI {{ edition.year }} (30 novembre au 19 décembre) : tournois de football, 15 consoles gaming, pique-niques & cinéma, appel à projets, Miss & Master et soirée de parrainage.{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --rose: #E91E63;
+        --rose-light: #f06292;
+        --rose-dark: #c2185b;
+        --rose-pale: rgba(233, 30, 99, .08);
+        --rose-border: rgba(233, 30, 99, .2);
+        --rose-shadow: rgba(233, 30, 99, .14);
+        --blanc: #ffffff;
+        --blanc-off: #fdf5f8;
+        --text-dark: #1a0a10;
+        --text-muted: #8a6070;
+        --gradient: linear-gradient(135deg, #E91E63 0%, #f06292 100%);
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-dark);
+        background: var(--blanc-off);
+    }
+
+    .text-gradient {
+        background: var(--gradient);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+
+    .section-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--rose-pale);
+        border: 1px solid var(--rose-border);
+        color: var(--rose);
+        padding: 6px 18px;
+        border-radius: 50px;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .btn-rose {
+        background: var(--gradient);
+        color: #fff !important;
+        font-weight: 700;
+        border: none;
+        border-radius: 50px;
+        padding: 10px 24px;
+        transition: all .25s ease;
+        box-shadow: 0 4px 15px rgba(233, 30, 99, .22);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-rose:hover {
+        opacity: .95;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(233, 30, 99, .32);
+    }
+
+    .btn-outline-rose {
+        background: #fff;
+        color: var(--rose) !important;
+        border: 1.5px solid var(--rose-border);
+        font-weight: 700;
+        border-radius: 50px;
+        padding: 9px 20px;
+        transition: all .25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-outline-rose:hover {
+        background: var(--rose-pale);
+        border-color: var(--rose);
+    }
+
+    .filter-pill {
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 10px 22px;
+        border: 1px solid var(--rose-border);
+        background: #fff;
+        color: var(--text-dark);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all .25s ease;
+    }
+
+    .filter-pill:hover {
+        background: var(--rose-pale);
+        color: var(--rose);
+        border-color: var(--rose);
+    }
+
+    .filter-pill.active {
+        background: var(--gradient);
+        color: #fff !important;
+        border-color: transparent;
+        box-shadow: 0 6px 18px var(--rose-shadow);
+    }
+
+    .prog-card {
+        background: #fff;
+        border-radius: 24px;
+        border: 1px solid var(--rose-border);
+        box-shadow: 0 8px 26px var(--rose-shadow);
+        overflow: hidden;
+        transition: all .3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .prog-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 18px 40px rgba(233, 30, 99, .2);
+        border-color: var(--rose);
+    }
+
+    .prog-img-wrap {
+        height: 220px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #fdf5f8 0%, #fce4ec 100%);
+    }
+
+    .prog-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .5s ease;
+    }
+
+    .prog-card:hover .prog-img-wrap img {
+        transform: scale(1.06);
+    }
+
+    .prog-cat-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: rgba(255, 255, 255, 0.94);
+        color: var(--rose);
+        font-weight: 800;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 5px 12px;
+        border-radius: 50px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .prog-date-badge {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        background: var(--gradient);
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.75rem;
+        padding: 5px 12px;
+        border-radius: 50px;
+        box-shadow: 0 4px 12px rgba(233, 30, 99, 0.3);
+    }
+
+    .step-card {
+        background: #fff;
+        border: 1px solid var(--rose-border);
+        border-radius: 20px;
+        padding: 24px;
+        height: 100%;
+        box-shadow: 0 6px 20px var(--rose-shadow);
+    }
+
+    .step-num {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--gradient);
+        color: #fff;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+        font-size: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Fil d'ariane -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-muted text-decoration-none">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'cofesti_home' %}" class="text-muted text-decoration-none">COFESTI {{ edition.year }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Programme Officiel</li>
+            </ol>
+        </nav>
+
+        <!-- En-tête -->
+        <div class="text-center mb-5">
+            <span class="section-badge mb-3">
+                <i class="fas fa-calendar-star"></i> Université de Yaoundé I · 30 nov. au 19 déc. {{ edition.year }}
+            </span>
+            <h1 class="display-5 fw-extrabold mb-3">
+                Les rendez-vous <span class="text-gradient">COFESTI {{ edition.year }}</span>
+            </h1>
+            <p class="text-muted mx-auto mb-4" style="max-width: 720px; font-size: 1.05rem; line-height: 1.7;">
+                Consultez les dates, les lieux, les plannings minutés et les tarifs de toutes les compétitions, des sorties pique-nique & cinéma, de l'appel à projets, de Miss & Master et de la soirée de parrainage.
+            </p>
+
+            <!-- Filtres par famille -->
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="{% url 'cofesti_programme' %}" class="filter-pill {% if current_famille == 'ALL' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i> Toutes les activités ({{ all_activities_count }})
+                </a>
+                <a href="{% url 'cofesti_programme' %}?famille=JEUX" class="filter-pill {% if current_famille == 'JEUX' %}active{% endif %}">
+                    <i class="fas fa-futbol"></i> Jeux, Sports & Projets
+                </a>
+                <a href="{% url 'cofesti_programme' %}?famille=SORTIES" class="filter-pill {% if current_famille == 'SORTIES' %}active{% endif %}">
+                    <i class="fas fa-umbrella-beach"></i> Pique-niques & Cinéma
+                </a>
+                <a href="{% url 'cofesti_programme' %}?famille=SOIREE" class="filter-pill {% if current_famille == 'SOIREE' %}active{% endif %}">
+                    <i class="fas fa-crown"></i> Gala, Parrainage & Miss/Master
+                </a>
+            </div>
+        </div>
+
+        <!-- Grille des 12 activités -->
+        <div class="row g-4 mb-5">
+            {% for act in activities %}
+            <div class="col-md-6 col-lg-4">
+                <div class="prog-card">
+                    <div class="prog-img-wrap">
+                        <a href="{% url 'cofesti_activity_detail' act.slug %}">
+                            <img src="{% static act.image %}" onerror="this.onerror=null;this.src='{% static act.image_jpg %}';" alt="{{ act.imageAlt }}">
+                        </a>
+                        <span class="prog-cat-badge">{{ act.category }}</span>
+                        <span class="prog-date-badge"><i class="far fa-calendar-alt me-1"></i>{{ act.date }}</span>
+                    </div>
+
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <h4 class="fw-bold mb-2">
+                            <a href="{% url 'cofesti_activity_detail' act.slug %}" class="text-decoration-none" style="color: var(--text-dark);">
+                                {{ act.title }}
+                            </a>
+                        </h4>
+
+                        <div class="small text-muted mb-2 d-flex flex-column gap-1">
+                            <span><i class="fas fa-clock me-2" style="color: var(--rose);"></i>{{ act.time }}</span>
+                            <span><i class="fas fa-map-marker-alt me-2" style="color: var(--rose);"></i>{{ act.place }}</span>
+                            {% if act.capacityLabel %}
+                            <span><i class="fas fa-users me-2" style="color: var(--rose);"></i>{{ act.capacityLabel }}</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="small text-muted mb-3" style="line-height: 1.6;">
+                            {{ act.description|truncatewords:26 }}
+                        </p>
+
+                        <div class="mt-auto">
+                            <div class="p-2 px-3 rounded-3 mb-3 small fw-bold" style="background: var(--blanc-off); border: 1px solid var(--rose-border); color: var(--rose-dark);">
+                                <i class="fas fa-tag me-1" style="color: var(--rose);"></i> {{ act.priceLabel }}
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'cofesti_activity_detail' act.slug %}" class="btn-outline-rose flex-grow-1 justify-content-center btn-sm">
+                                    <i class="fas fa-info-circle"></i> Présentation
+                                </a>
+                                <a href="{% url act.cta_url_name %}" class="btn-rose flex-grow-1 justify-content-center btn-sm">
+                                    <i class="fas fa-arrow-right"></i> S'inscrire
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Section 4 étapes : De l'inscription au pass -->
+        <div class="my-5 pt-4">
+            <div class="text-center mb-4">
+                <span class="section-badge mb-2"><i class="fas fa-ticket-alt"></i> Parcours Participant</span>
+                <h2 class="fw-extrabold">De l'inscription <span class="text-gradient">au pass officiel</span></h2>
+            </div>
+            <div class="row g-4">
+                {% for step in journey_steps %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-num">{{ step.num }}</div>
+                        <h5 class="fw-bold mb-2">{{ step.title }}</h5>
+                        <p class="small text-muted mb-0" style="line-height: 1.6;">{{ step.desc }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Notice anti-phishing officielle -->
+        <div class="alert border-0 rounded-4 p-4 mt-4 shadow-sm bg-white" style="border-left: 5px solid var(--rose) !important;">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background: var(--rose-pale); color: var(--rose); font-size: 1.2rem;">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <strong class="d-block text-dark mb-1">Sécurité des Paiements COFESTI {{ edition.year }}</strong>
+                    <span class="small text-muted">{{ payment_antiphishing }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
