@@ -1,0 +1,252 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}COFESTI 2026, Vue d'ensemble{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fas fa-sparkles me-2 text-primary"></i>COFESTI {{ edition.year|default:"2026" }}, Vue d'ensemble</h3>
+        <p class="text-muted mb-0">Pilotage global de l'édition, des activités, des billets et des finances du COFESTI.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin_cofesti_finances' %}" class="btn btn-primary rounded-pill px-4 fw-bold">
+            <i class="fas fa-wallet me-1"></i>Finances & Retraits
+        </a>
+        <a href="{% url 'cofesti_home' %}" target="_blank" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="fas fa-external-link-alt me-1"></i>Voir le portail public
+        </a>
+    </div>
+</div>
+
+<!-- KPIs Principaux -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body">
+                <div class="small text-muted fw-bold text-uppercase mb-1">Total Encaissé</div>
+                <div class="fs-3 fw-bold text-success">{{ total_collected|floatformat:0 }} FCFA</div>
+                <div class="small text-muted mt-1">Toutes activités COFESTI</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body">
+                <div class="small text-muted fw-bold text-uppercase mb-1">En attente (Payer plus tard)</div>
+                <div class="fs-3 fw-bold text-warning">{{ total_pending|floatformat:0 }} FCFA</div>
+                <div class="small text-muted mt-1">À encaisser auprès du comité</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body">
+                <div class="small text-muted fw-bold text-uppercase mb-1">Total Retiré Trésorerie</div>
+                <div class="fs-3 fw-bold text-primary">{{ total_withdrawn|floatformat:0 }} FCFA</div>
+                <div class="small text-muted mt-1">Vers Orange Money & MTN MoMo</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body">
+                <div class="small text-muted fw-bold text-uppercase mb-1">Participants & Votes</div>
+                <div class="fs-3 fw-bold text-dark">{{ mentors_count|add:mentees_count|add:candidates_count|add:teams_count|add:bookings_count|add:apps_count }}</div>
+                <div class="small text-muted mt-1">{{ votes_count }} voix Miss & Master</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if edition %}
+<!-- Modifier les informations de l'édition COFESTI -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-edit me-2 text-primary"></i>Informations de l'Édition COFESTI {{ edition.year }}</h5>
+        <button class="btn btn-sm btn-outline-primary rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#editEditionBox">
+            <i class="fas fa-pen me-1"></i>Modifier les infos
+        </button>
+    </div>
+    <div class="collapse" id="editEditionBox">
+        <div class="card-body">
+            <form method="post" class="row g-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_edition">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Titre de l'édition</label>
+                    <input type="text" name="title" value="{{ edition.title }}" class="form-control rounded-3" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Lieu principal</label>
+                    <input type="text" name="location" value="{{ edition.location }}" class="form-control rounded-3">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Thème</label>
+                    <input type="text" name="theme" value="{{ edition.theme }}" class="form-control rounded-3">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Slogan</label>
+                    <input type="text" name="slogan" value="{{ edition.slogan }}" class="form-control rounded-3">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Tarif Filleul Parrainage (FCFA)</label>
+                    <input type="number" name="mentee_gala_fee" value="{{ edition.mentee_gala_fee|floatformat:0 }}" class="form-control rounded-3">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Tarif 1 Voix Miss & Master (FCFA)</label>
+                    <input type="number" name="vote_unit_price" value="{{ edition.vote_unit_price|floatformat:0 }}" class="form-control rounded-3">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-bold">Description</label>
+                    <textarea name="description" rows="3" class="form-control rounded-3">{{ edition.description }}</textarea>
+                </div>
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                        <i class="fas fa-save me-1"></i>Enregistrer les modifications
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Contrôle Rapide d'Ouverture / Fermeture des Activités -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-sliders-h me-2 text-primary"></i>Contrôle des Inscriptions & Compétitions</h5>
+        <span class="badge bg-primary rounded-pill">Édition {{ edition.year }}</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <form method="post" class="p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_sponsorship">
+                    <div>
+                        <div class="fw-bold">Parrainage & Gala</div>
+                        <span class="badge {% if edition.sponsorship_registrations_open %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if edition.sponsorship_registrations_open %}Ouvert{% else %}Fermé{% endif %}
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-sm {% if edition.sponsorship_registrations_open %}btn-outline-danger{% else %}btn-success{% endif %} rounded-pill">
+                        {% if edition.sponsorship_registrations_open %}Fermer{% else %}Ouvrir{% endif %}
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form method="post" class="p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_miss_master_voting">
+                    <div>
+                        <div class="fw-bold">Votes Miss & Master</div>
+                        <span class="badge {% if edition.miss_master_voting_open %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if edition.miss_master_voting_open %}En cours{% else %}Fermés{% endif %}
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-sm {% if edition.miss_master_voting_open %}btn-outline-danger{% else %}btn-success{% endif %} rounded-pill">
+                        {% if edition.miss_master_voting_open %}Suspendre{% else %}Lancer{% endif %}
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form method="post" class="p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_sports">
+                    <div>
+                        <div class="fw-bold">Tournois Sports</div>
+                        <span class="badge {% if edition.sports_registrations_open %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if edition.sports_registrations_open %}Ouvert{% else %}Fermé{% endif %}
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-sm {% if edition.sports_registrations_open %}btn-outline-danger{% else %}btn-success{% endif %} rounded-pill">
+                        {% if edition.sports_registrations_open %}Fermer{% else %}Ouvrir{% endif %}
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form method="post" class="p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_games">
+                    <div>
+                        <div class="fw-bold">Tournois Gaming</div>
+                        <span class="badge {% if edition.games_registrations_open %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if edition.games_registrations_open %}Ouvert{% else %}Fermé{% endif %}
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-sm {% if edition.games_registrations_open %}btn-outline-danger{% else %}btn-success{% endif %} rounded-pill">
+                        {% if edition.games_registrations_open %}Fermer{% else %}Ouvrir{% endif %}
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form method="post" class="p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_picnics">
+                    <div>
+                        <div class="fw-bold">Pique-niques & Sorties</div>
+                        <span class="badge {% if edition.picnics_booking_open %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if edition.picnics_booking_open %}Ouvert{% else %}Fermé{% endif %}
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-sm {% if edition.picnics_booking_open %}btn-outline-danger{% else %}btn-success{% endif %} rounded-pill">
+                        {% if edition.picnics_booking_open %}Fermer{% else %}Ouvrir{% endif %}
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form method="post" class="p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_miss_master_active">
+                    <div>
+                        <div class="fw-bold">Pôle Miss & Master</div>
+                        <span class="badge {% if edition.miss_master_active %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if edition.miss_master_active %}Actif{% else %}En pause{% endif %}
+                        </span>
+                    </div>
+                    <button type="submit" class="btn btn-sm {% if edition.miss_master_active %}btn-outline-danger{% else %}btn-success{% endif %} rounded-pill">
+                        {% if edition.miss_master_active %}Désactiver{% else %}Activer{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tableau récapitulatif par activité -->
+<div class="card border-0 shadow-sm" style="border-radius: 16px;">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-chart-bar me-2 text-primary"></i>Statistiques & Finances par Activité</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Activité</th>
+                    <th class="text-center">Inscrits / Voix</th>
+                    <th class="text-center">Payés</th>
+                    <th class="text-center">En attente</th>
+                    <th class="text-end">Encaissé</th>
+                    <th class="text-end">En attente</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in activities_stats %}
+                <tr>
+                    <td class="fw-semibold"><i class="fas {{ row.icon }} me-2 text-primary"></i>{{ row.name }}</td>
+                    <td class="text-center fw-bold">{{ row.registered }}</td>
+                    <td class="text-center"><span class="badge bg-success-subtle text-success">{{ row.paid_count }}</span></td>
+                    <td class="text-center"><span class="badge bg-warning-subtle text-warning">{{ row.pending_count }}</span></td>
+                    <td class="text-end fw-bold text-success">{{ row.collected|floatformat:0 }} FCFA</td>
+                    <td class="text-end text-warning">{{ row.pending|floatformat:0 }} FCFA</td>
+                    <td class="text-end">
+                        <a href="{% url row.manage_url_name %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Gérer</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

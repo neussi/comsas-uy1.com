@@ -37,13 +37,13 @@
                         </td>
                         <td><span class="badge bg-info bg-opacity-10 text-info small">{{ act.get_activity_type_display }}</span></td>
                         <td class="small">{{ act.date_activity|date:"d/m/Y H:i" }}</td>
-                        <td class="small text-muted">{{ act.location|default:"—" }}</td>
-                        <td class="small text-muted">{{ act.speaker|default:"—" }}</td>
+                        <td class="small text-muted">{{ act.location|default:" - " }}</td>
+                        <td class="small text-muted">{{ act.speaker|default:" - " }}</td>
                         <td>
                             {% if act.gallery_album %}<a href="{% url 'admin_gallery_list' %}"
                                 class="btn btn-xs btn-outline-primary"
                                 style="font-size:.7rem;padding:2px 8px;">Album</a>
-                            {% else %}<span class="text-muted small">—</span>{% endif %}
+                            {% else %}<span class="text-muted small"> - </span>{% endif %}
                         </td>
                         <td>
                             <div class="btn-group">

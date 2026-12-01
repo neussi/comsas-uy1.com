@@ -1,5 +1,5 @@
 """
-juin_badge_utils.py — Badge J.U.IN 2026 v3
+juin_badge_utils.py, Badge J.U.IN 2026 v3
 Layout précis sans superposition. Toutes les zones calculées de bas en haut.
 """
 
@@ -35,8 +35,8 @@ Z_BODY_MARGIN = 3.0    # marge entre dernier élément corps et bande logos
 Z_HDR_H       = 62.0   # hauteur header
 Z_PHOTO_D     = 26.0   # diamètre photo
 Z_PHOTO_R     = Z_PHOTO_D / 2                 # 13mm
-Z_WAVE_Y      = 148.0 - Z_HDR_H               # 86mm  — ligne de vague = centre photo
-Z_BODY_TOP    = Z_WAVE_Y - Z_PHOTO_R          # 73mm  — bas de la photo
+Z_WAVE_Y      = 148.0 - Z_HDR_H               # 86mm , ligne de vague = centre photo
+Z_BODY_TOP    = Z_WAVE_Y - Z_PHOTO_R          # 73mm , bas de la photo
 
 
 def _rgb(c):
@@ -204,7 +204,7 @@ def build_badge(
     """Dessine un badge A6 dans `buffer` (BytesIO)."""
     width, height = A6   # 297.6pt × 419.5pt  (105mm × 148mm)
     p = canvas.Canvas(buffer, pagesize=A6)
-    p.setTitle(f"Badge J.U.IN {edition_number}e Édition — {nom_prenom}")
+    p.setTitle(f"Badge J.U.IN {edition_number}e Édition, {nom_prenom}")
 
     # Conversions pratiques
     W  = width
@@ -274,7 +274,7 @@ def build_badge(
     p.circle(logo_cx + 0.5*mm, logo_cy - 0.5*mm,
              LOGO_SZ_HDR / 2 + 1.2 * mm, fill=1, stroke=0)
 
-    # 2. Cercle blanc SOLIDE (opaque) — fond du logo
+    # 2. Cercle blanc SOLIDE (opaque), fond du logo
     p.setFillColor(colors.white)
     p.circle(logo_cx, logo_cy, LOGO_SZ_HDR / 2 + 1.0 * mm, fill=1, stroke=0)
 
@@ -297,7 +297,7 @@ def build_badge(
         p.line(logo_cx + r_mid*_math.cos(a1), logo_cy + r_mid*_math.sin(a1),
                logo_cx + r_mid*_math.cos(a2), logo_cy + r_mid*_math.sin(a2))
 
-    # 4. Dessin du logo sur le fond blanc — clipé en cercle
+    # 4. Dessin du logo sur le fond blanc, clipé en cercle
     comsas_logo = None
     if comsas_logo_path and os.path.exists(comsas_logo_path):
         try:
@@ -395,7 +395,7 @@ def build_badge(
     p.restoreState()
 
     # ══════════════════════════════════════════════════════════════════════════
-    # CORPS — construction de BAS EN HAUT depuis logo_top
+    # CORPS, construction de BAS EN HAUT depuis logo_top
     # Chaque élément est positionné avec un curseur Y qui monte
     # ══════════════════════════════════════════════════════════════════════════
     MARGIN_TOP_LOGO = 1.5 * mm   # espace entre logos et 1er élément du corps
@@ -453,12 +453,12 @@ def build_badge(
                C_ROSE, C_ORANGE, radius=PILL_H / 2, vertical=False)
     p.setFillColor(C_WHITE); p.setFont("Helvetica-Bold", 9)
     p.drawCentredString(W / 2, cursor + PILL_H / 2 - 1.5 * mm, commission_code)
-    cursor += PILL_H   # fin du contenu corps — doit être <= body_top
+    cursor += PILL_H   # fin du contenu corps, doit être <= body_top
 
     # Vérification (debug)
     print(f"  cursor après corps : {cursor/mm:.1f}mm | body_top : {body_top/mm:.1f}mm")
     if cursor > body_top:
-        print(f"  ⚠ Dépassement de {(cursor-body_top)/mm:.1f}mm — réduire les gaps")
+        print(f"  ⚠ Dépassement de {(cursor-body_top)/mm:.1f}mm, réduire les gaps")
 
     # ══════════════════════════════════════════════════════════════════════════
     # LOGOS PARTENAIRES
@@ -524,7 +524,7 @@ def build_badge(
     # Texte footer
     p.setFillColor(C_WHITE); p.setFont("Helvetica-Bold", 6.8)
     p.drawCentredString(W / 2, 10 * mm,
-                        f"J.U.IN {edition_number}e Édition  —  01–05 Juin 2026  —  UY1, Yaoundé")
+                        f"J.U.IN {edition_number}e Édition ,  01–05 Juin 2026 ,  UY1, Yaoundé")
     p.setFillColor(C_ROSE_SOFT); p.setFont("Helvetica", 6)
     p.drawCentredString(W / 2, 6 * mm, "Coder  •  Innover  •  Entreprendre")
 
@@ -628,11 +628,11 @@ if __name__ == "__main__":
 
     cases = [
         ("NEUSSI NJIETCHEU Patrice", "CELLCOM-JUIN", "Communication & Marketing",
-         "Membre", "UY1 — Dépt. Informatique (COM.S.AS)", "M1",
+         "Membre", "UY1, Dépt. Informatique (COM.S.AS)", "M1",
          photo, "juin_badge_patrice.pdf"),
 
         ("MFENJOU ANAS CHERIF", "PI-JUIN", "Partenariats & Sponsors",
-         "Président du Comité", "UY1 — Fac. des Sciences", "L3",
+         "Président du Comité", "UY1, Fac. des Sciences", "L3",
          None, "juin_badge_president.pdf"),
 
         ("ISABELLE NISHIMWE", "CA-JUIN", "Commission Administrative",

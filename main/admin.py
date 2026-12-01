@@ -186,7 +186,7 @@ def approve_application_action(modeladmin, request, queryset):
         app.save()
         send_email_safe(
             to=app.email,
-            subject="✅ Candidature acceptée — COM.S.AS",
+            subject="✅ Candidature acceptée, COM.S.AS",
             body=(
                 f"Bonjour {app.nom_prenom},\n\n"
                 "Félicitations ! Votre candidature a été examinée et acceptée.\n"
@@ -210,7 +210,7 @@ def reject_application_action(modeladmin, request, queryset):
         app.save()
         send_email_safe(
             to=app.email,
-            subject="❌ Candidature non retenue — COM.S.AS",
+            subject="❌ Candidature non retenue, COM.S.AS",
             body=(
                 f"Bonjour {app.nom_prenom},\n\n"
                 "Merci pour l'intérêt que vous portez à COM.S.AS.\n"
@@ -246,7 +246,7 @@ def approve_commission_application(modeladmin, request, queryset):
             member.save()
         send_email_safe(
             to=app.email,
-            subject="✅ Candidature acceptée — Commission Club",
+            subject="✅ Candidature acceptée, Commission Club",
             body=(
                 f"Bonjour {app.nom_prenom},\n\n"
                 "Nous avons le plaisir de vous informer que votre candidature \n"
@@ -267,7 +267,7 @@ def reject_club_commission(modeladmin, request, queryset):
         app.save()
         send_email_safe(
             to=app.email,
-            subject="❌ Candidature non retenue — Commission Club",
+            subject="❌ Candidature non retenue, Commission Club",
             body=(
                 f"Bonjour {app.nom_prenom},\n\n"
                 f"Merci de l'intérêt pour la commission '{app.commission}'.\n"
@@ -297,7 +297,7 @@ def publish_project(modeladmin, request, queryset):
         submission.save()
         send_email_safe(
             to=submission.submitter_email,
-            subject="✅ Votre projet a été publié — COM.S.AS",
+            subject="✅ Votre projet a été publié, COM.S.AS",
             body=(
                 f"Bonjour {submission.submitter_name},\n\n"
                 f"Votre projet '{ submission.project_name}' a été examiné et publié sur la plateforme COM.S.AS !\n"
@@ -339,7 +339,7 @@ def approve_commission_application(modeladmin, request, queryset):
             member.save()
         send_email_safe(
             to=app.email,
-            subject="✅ Candidature Commission Club — Acceptée",
+            subject="✅ Candidature Commission Club, Acceptée",
             body=(
                 f"Bonjour {app.nom_prenom},\n\n"
                 f"Votre candidature pour la commission '{app.commission}' a été acceptée. Bienvenue !\n\n"

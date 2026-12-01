@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static custom_filters %}
 
-{% block title %}J.U.IN 2026 — 20ème Édition | COMS.A.S{% endblock %}
+{% block title %}J.U.IN 2026, 20ème Édition | COMS.A.S{% endblock %}
 
 {% block meta_description %}Participez au J.U.IN 2026 (Journées Universitaires de l'Informatique), le plus grand
 événement tech étudiant du Cameroun organisé par le COM.S.AS. Hackathons, conférences, et innovation.{% endblock %}
@@ -9,7 +9,7 @@
 {% block meta_keywords %}juin 2026, journées universitaires de l'informatique, comsas juin, hackathon cameroun, tech
 event yaounde, uy1 informatique{% endblock %}
 
-{% block og_title %}J.U.IN 2026 — Le Jubilé d'Émeraude du COM.S.AS{% endblock %}
+{% block og_title %}J.U.IN 2026, Le Jubilé d'Émeraude du COM.S.AS{% endblock %}
 {% block og_description %}Rejoignez-nous pour la 20ème édition des Journées Universitaires de l'Informatique.
 Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
 {% block og_image %}{% static 'images/comsas.png' %}{% endblock %}
@@ -19,7 +19,7 @@ Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
     rel="stylesheet">
 <style>
     /* ═══════════════════════════════════════
-   VARIABLES — blanc + rose uniquement
+   VARIABLES, blanc + rose uniquement
 ═══════════════════════════════════════ */
     :root {
         --rose: #E91E63;
@@ -683,7 +683,7 @@ Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
                     style="background:var(--rose-pale);border:1px solid var(--rose-border);">
                     <span class="pulse-dot me-2"></span>
                     <span class="fw-bold small text-uppercase" style="letter-spacing:1px;color:var(--rose);">
-                        20ème Édition — Juin 2026
+                        20ème Édition, Juin 2026
                     </span>
                 </div>
 
@@ -702,7 +702,7 @@ Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
 
                 <p class="lead mb-4" style="color:var(--text-muted);">
                     <i class="fas fa-map-marker-alt me-2" style="color:var(--rose);"></i>
-                    {% if edition %}{{ edition.location }}{% else %}Campus UY1 — Esplanade Extension 1, Faculté des
+                    {% if edition %}{{ edition.location }}{% else %}Campus UY1, Esplanade Extension 1, Faculté des
                     Sciences{% endif %}
                 </p>
 
@@ -904,7 +904,7 @@ Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
                                         {% endif %}
                                     </span>
                                     <div style="color:var(--text-muted);font-size:.85rem;">
-                                        {{ ed.year }}{% if ed.budget %} — Budget : {{ ed.budget }} FCFA{% endif %}
+                                        {{ ed.year }}{% if ed.budget %}, Budget : {{ ed.budget }} FCFA{% endif %}
                                     </div>
                                 </div>
                             </div>
@@ -1133,7 +1133,7 @@ Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
                         </span>
                         <h6 class="fw-bold mb-1" style="color:var(--text-dark);">{{ activity.title }}</h6>
                         <div class="small mb-2" style="color:var(--text-muted);">
-                            <i class="fas fa-clock me-1" style="color:var(--rose);"></i>{{ activity.date_activity|date:"D d M Y — H:i" }}
+                            <i class="fas fa-clock me-1" style="color:var(--rose);"></i>{{ activity.date_activity|date:"D d M Y, H:i" }}
                             {% if activity.location %}<br><i class="fas fa-map-pin me-1"></i>{{ activity.location }}{% endif %}
                             {% if activity.speaker %}<br><i class="fas fa-user me-1"></i>{{ activity.speaker }}{% endif %}
                         </div>
@@ -1381,7 +1381,7 @@ Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
                     <div class="text-center mb-5">
                         <div class="section-badge"><i class="fas fa-user-plus"></i>Rejoindre le J.U.IN 2026</div>
                         <h2 class="display-6 fw-bold mb-2" style="color:var(--blanc);">Postuler à une commission</h2>
-                        <p style="color:rgba(255,255,255,.5);">Remplis le formulaire — un email de confirmation te sera
+                        <p style="color:rgba(255,255,255,.5);">Remplis le formulaire, un email de confirmation te sera
                             envoyé.</p>
                     </div>
 
@@ -1451,7 +1451,7 @@ Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
                             </div>
                             <div class="col-12">
                                 <label class="form-label">
-                                    Photo portrait <span style="color:rgba(255,255,255,.35);font-weight:400;">—
+                                    Photo portrait <span style="color:rgba(255,255,255,.35);font-weight:400;">-
                                         optionnel</span>
                                 </label>
                                 {{ apply_form.photo }}
@@ -1539,7 +1539,7 @@ Innovation, compétitions et networking au cœur de l'UY1.{% endblock %}
         <div class="d-inline-flex align-items-center py-2 px-3 rounded-pill mb-4"
             style="background:var(--rose-pale);border:1px solid var(--rose-border);">
             <span class="pulse-dot me-2"></span>
-            <span class="fw-bold small text-uppercase" style="letter-spacing:1px;color:var(--rose);">J.U.IN 2026 — 20ème
+            <span class="fw-bold small text-uppercase" style="letter-spacing:1px;color:var(--rose);">J.U.IN 2026, 20ème
                 Édition</span>
         </div>
         <h2 class="display-4 fw-bold mb-4" style="font-weight:900;">

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static custom_filters %}
 
-{% block title %}Les 5 Pique-Niques & Cinéma — COFESTI {{ edition.year }} | COMS.A.S{% endblock %}
+{% block title %}Les 5 Pique-Niques & Cinéma, COFESTI {{ edition.year }} | COMS.A.S{% endblock %}
 
 {% block meta_description %}Participez aux 5 pique-niques thématiques et projections cinéma du COFESTI {{ edition.year }} organisés par le Département d'Informatique de l'UY1.{% endblock %}
 
@@ -104,7 +104,7 @@
                 Pique-Niques & <span class="text-gradient">Séances Cinéma</span>
             </h1>
             <p class="text-muted" style="font-size: 1.05rem;">
-                Du 1er au 18 décembre (14h00—19h00 + cinéma plein air facultatif dès 19h00) : <strong>3 500 FCFA</strong> à la Cité U / Campus UY1 · <strong>5 000 FCFA</strong> au Musée national et au Monument de la Réunification.
+                Du 1er au 18 décembre (14h00 - 19h00 + cinéma plein air facultatif dès 19h00) : <strong>3 500 FCFA</strong> à la Cité U / Campus UY1 · <strong>5 000 FCFA</strong> au Musée national et au Monument de la Réunification.
             </p>
         </div>
 
@@ -151,7 +151,7 @@
                             <div class="p-3 rounded-3 mb-3" style="background: var(--blanc-off); border: 1px solid var(--rose-border);">
                                 <div class="d-flex align-items-center gap-2 mb-2 small">
                                     <i class="fas fa-calendar-day" style="color: var(--rose); width: 16px;"></i>
-                                    <span class="fw-bold">{{ p.picnic_date|date:"l d F Y" }} · 14h00 — 19h00</span>
+                                    <span class="fw-bold">{{ p.picnic_date|date:"l d F Y" }} · 14h00, 19h00</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2 mb-2 small">
                                     <i class="fas fa-map-marker-alt" style="color: var(--rose); width: 16px;"></i>

@@ -134,7 +134,7 @@
                                 <i class="fas fa-mobile-alt me-1"></i> ORANGE MONEY (ORANGE_MONEY)
                             </span>
                             <span class="fw-extrabold h5 mb-0" style="color: #c2410c;">
-                                Solde : {% if balance_info.success %}{{ balance_info.orange_balance|floatformat:0 }} XAF{% else %}—{% endif %}
+                                Solde : {% if balance_info.success %}{{ balance_info.orange_balance|floatformat:0 }} XAF{% else %} - {% endif %}
                             </span>
                         </div>
 
@@ -178,7 +178,7 @@
                                 <i class="fas fa-mobile-alt me-1"></i> MTN MOBILE MONEY (MTN_MOMO)
                             </span>
                             <span class="fw-extrabold h5 mb-0" style="color: #a16207;">
-                                Solde : {% if balance_info.success %}{{ balance_info.mtn_balance|floatformat:0 }} XAF{% else %}—{% endif %}
+                                Solde : {% if balance_info.success %}{{ balance_info.mtn_balance|floatformat:0 }} XAF{% else %} - {% endif %}
                             </span>
                         </div>
 
@@ -392,7 +392,7 @@
                             <td><span class="badge bg-dark rounded-pill">{{ p.method }}</span></td>
                             <td><strong>{{ p.recipient_name }}</strong><br><small class="text-muted">{{ p.recipient_phone }}</small></td>
                             <td class="fw-bold">{{ p.amount|floatformat:0 }} FCFA</td>
-                            <td class="font-monospace small">{{ p.transaction_ref|default:"—" }}</td>
+                            <td class="font-monospace small">{{ p.transaction_ref|default:" - " }}</td>
                             <td>
                                 {% if p.status == 'completed' %}<span class="badge bg-success rounded-pill">Réussi</span>
                                 {% elif p.status == 'failed' %}<span class="badge bg-danger rounded-pill" title="{{ p.error_reason }}">Échoué</span>

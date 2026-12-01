@@ -1,7 +1,7 @@
 {% extends 'admin_dashboard/base.html' %}
 {% load static %}
 
-{% block title %}Candidature — {{ app.nom_prenom }}{% endblock %}
+{% block title %}Candidature, {{ app.nom_prenom }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid py-4">
@@ -17,7 +17,7 @@
         </div>
         <div>
             {% if app.statut == 'approved' %}
-                <span class="badge bg-success fs-6">✅ Approuvé — {{ app.get_commission_role_display }}</span>
+                <span class="badge bg-success fs-6">✅ Approuvé, {{ app.get_commission_role_display }}</span>
             {% elif app.statut == 'rejected' %}
                 <span class="badge bg-danger fs-6">❌ Rejeté</span>
             {% else %}
@@ -112,7 +112,7 @@
                                 <select name="commission_id" class="form-select form-select-sm">
                                     {% for c in commissions %}
                                         <option value="{{ c.pk }}" {% if c.pk == app.commission.pk %}selected{% endif %}>
-                                            {{ c.code }} — {{ c.name }}
+                                            {{ c.code }}, {{ c.name }}
                                         </option>
                                     {% endfor %}
                                 </select>

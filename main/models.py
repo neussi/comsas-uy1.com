@@ -367,7 +367,7 @@ class EventActivity(models.Model):
         ordering = ['date_activity', 'title']
 
     def __str__(self):
-        return f"{self.title} — {self.event.title_fr}"
+        return f"{self.title}, {self.event.title_fr}"
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -448,7 +448,7 @@ class EventActivityApplication(models.Model):
 
     def __str__(self):
         title = self.team_name if self.team_name else self.full_name
-        return f"{title} — {self.activity.title} ({self.get_status_display()})"
+        return f"{title}, {self.activity.title} ({self.get_status_display()})"
 
 
 class News(models.Model):
@@ -1341,11 +1341,11 @@ class ArchiveComment(models.Model):
 
 
 # =============================================================================
-# J.U.IN 2026 — JOURNÉES UNIVERSITAIRES DE L'INFORMATIQUE
+# J.U.IN 2026, JOURNÉES UNIVERSITAIRES DE L'INFORMATIQUE
 # =============================================================================
 
 SCHOOL_CHOICES = [
-    ('UY1', 'Université de Yaoundé I — Faculté des Sciences'),
+    ('UY1', 'Université de Yaoundé I, Faculté des Sciences'),
     ('ENSPY', 'École Nationale Supérieure Polytechnique de Yaoundé'),
     ('STJEAN', 'Institut Saint-Jean'),
     ('SUPPTIC', "SUP'PTIC"),
@@ -1363,7 +1363,7 @@ class JUINEdition(models.Model):
     description = models.TextField(verbose_name="Description / Argumentaire scientifique")
     start_date = models.DateField(verbose_name="Date de début")
     end_date = models.DateField(verbose_name="Date de fin")
-    location = models.CharField(max_length=300, verbose_name="Lieu", default="Campus UY1 — Esplanade extension 1")
+    location = models.CharField(max_length=300, verbose_name="Lieu", default="Campus UY1, Esplanade extension 1")
     cover_image = models.ImageField(upload_to='juin/covers/', blank=True, null=True, verbose_name="Image de couverture")
     is_active = models.BooleanField(default=True, verbose_name="Édition active (courante)")
     applications_open = models.BooleanField(default=True, verbose_name="Inscriptions aux commissions ouvertes")
@@ -1384,7 +1384,7 @@ class JUINEdition(models.Model):
         ordering = ['-edition_number']
 
     def __str__(self):
-        return f"J.U.IN {self.edition_number}ème — {self.title}"
+        return f"J.U.IN {self.edition_number}ème, {self.title}"
 
 
 class JUINCommission(models.Model):
@@ -1419,7 +1419,7 @@ class JUINCommission(models.Model):
         ordering = ['order', 'name']
 
     def __str__(self):
-        return f"{self.code} — {self.name}"
+        return f"{self.code}, {self.name}"
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -1453,8 +1453,8 @@ class JUINCommissionApplication(models.Model):
     ]
     
     SCHOOL_CHOICES = [
-        ('UY1-INFO', 'UY1 — Département Informatique (COM.S.AS)'),
-        ('ENSPY', 'ENSPY — École Nationale Supérieure Polytechnique'),
+        ('UY1-INFO', 'UY1, Département Informatique (COM.S.AS)'),
+        ('ENSPY', 'ENSPY, École Nationale Supérieure Polytechnique'),
         ('STJEAN', 'Institut Saint-Jean'),
         ('SUPPTIC', "SUP'PTIC"),
         ('EBOLOWA', "Université d'Ebolowa"),
@@ -1522,7 +1522,7 @@ class JUINActivity(models.Model):
         ordering = ['date_activity', 'order']
 
     def __str__(self):
-        return f"{self.get_activity_type_display()} — {self.title}"
+        return f"{self.get_activity_type_display()}, {self.title}"
 
 
 class JUINCompetition(models.Model):
@@ -1565,7 +1565,7 @@ class JUINCompetition(models.Model):
         verbose_name_plural = "Compétitions J.U.IN"
 
     def __str__(self):
-        return f"{self.name} — J.U.IN {self.edition.edition_number}"
+        return f"{self.name}, J.U.IN {self.edition.edition_number}"
 
 
 
@@ -1615,7 +1615,7 @@ class JUINDonation(models.Model):
     ]
     PAYMENT_STATUS_CHOICES = [
         ('pending', 'En attente'),
-        ('initiated', 'Initié — en cours'),
+        ('initiated', 'Initié, en cours'),
         ('completed', 'Payé ✅'),
         ('failed', 'Échoué'),
         ('cancelled', 'Annulé'),
@@ -1645,7 +1645,7 @@ class JUINDonation(models.Model):
         ordering = ['-date_don']
 
     def __str__(self):
-        return f"{self.nom_prenom} — {self.montant} FCFA ({self.get_type_paiement_display()})"
+        return f"{self.nom_prenom}, {self.montant} FCFA ({self.get_type_paiement_display()})"
 
     @property
     def display_name(self):
@@ -1794,7 +1794,7 @@ class JUINSponsor(models.Model):
     ]
     STATUT_CHOICES = [
         ('pending', '⏳ Demande en attente'),
-        ('approved', '✅ Approuvé — visible'),
+        ('approved', '✅ Approuvé, visible'),
         ('rejected', '❌ Refusé'),
     ]
 
@@ -1832,7 +1832,7 @@ class JUINSponsor(models.Model):
         ordering = ['order', 'tier', 'company_name']
 
     def __str__(self):
-        return f"{self.company_name} — {self.get_tier_display()} ({self.get_statut_display()})"
+        return f"{self.company_name}, {self.get_tier_display()} ({self.get_statut_display()})"
 
     @property
     def tier_color(self):
@@ -1912,14 +1912,14 @@ class JobOffer(models.Model):
 
 
 # =============================================================================
-# MODULE COFESTI (FESTI-NOËL COMSAS) — ÉDITIONS PÉRENNES & CONFIGURABLES
+# MODULE COFESTI (FESTI-NOËL COMSAS), ÉDITIONS PÉRENNES & CONFIGURABLES
 # =============================================================================
 
 class CofestiEdition(models.Model):
     """Édition du Festi-Noël (COFESTI) configurable pour chaque année académique."""
     year = models.PositiveIntegerField(unique=True, default=2026, verbose_name="Année de l'édition")
     edition_number = models.PositiveIntegerField(default=1, verbose_name="Numéro de l'édition")
-    title = models.CharField(max_length=255, default="COFESTI 2026 — Festi-Noël du Département d'Informatique", verbose_name="Titre de l'édition")
+    title = models.CharField(max_length=255, default="COFESTI 2026, Festi-Noël du Département d'Informatique", verbose_name="Titre de l'édition")
     theme = models.CharField(max_length=300, default="Accueil, Parrainage & Festivités de Fin d'Année", verbose_name="Thème officiel")
     slogan = models.CharField(max_length=200, default="Célébrer • Fédérer • Exceller", verbose_name="Slogan")
     description = models.TextField(default="Le COFESTI réunit tous les étudiants du Département d'Informatique de l'Université de Yaoundé 1 pour les festivités de fin d'année, l'accueil et le parrainage des nouveaux camarades, les grands tournois sportifs, les jeux vidéo, les sorties pique-niques & cinéma, et la soirée de prestige.", verbose_name="Description officielle")
@@ -1974,7 +1974,7 @@ class CofestiEdition(models.Model):
         ordering = ['-year']
 
     def __str__(self):
-        return f"COFESTI {self.year} — {self.title}"
+        return f"COFESTI {self.year}, {self.title}"
 
     def save(self, *args, **kwargs):
         if self.is_active:
@@ -1994,7 +1994,7 @@ class CofestiEdition(models.Model):
                 current, _ = cls.objects.get_or_create(
                     year=2026,
                     defaults={
-                        'title': "COFESTI 2026 — Festi-Noël du COM.S.AS",
+                        'title': "COFESTI 2026, Festi-Noël du COM.S.AS",
                         'theme': "Célébration, Excellence & Solidarité Estudiantine",
                         'description': "Le grand festival festif et sportif de fin d'année du Département d'Informatique de l'Université de Yaoundé I.",
                         'start_date': datetime.date(2026, 12, 1),
@@ -2093,7 +2093,7 @@ class CofestiCandidatePhoto(models.Model):
         ordering = ['order', 'created_at']
 
     def __str__(self):
-        return f"Photo #{self.order} — {self.candidate.name}"
+        return f"Photo #{self.order}, {self.candidate.name}"
 
 
 class CofestiVote(models.Model):
@@ -2156,11 +2156,11 @@ class CofestiSportTournament(models.Model):
         ('handball', 'Handball Féminin & Masculin (15 000 FCFA)'),
         ('volleyball', 'Volley-ball'),
         ('tennis', 'Tennis (Masculin, Féminin & Mixte)'),
-        ('gaming_fifa', 'Jeux de Salle — FIFA'),
-        ('gaming_storm', 'Jeux de Salle — Naruto Storm'),
-        ('gaming_cod', 'Jeux de Salle — Call of Duty'),
-        ('strategy_chess', 'Jeux de Stratégie — Échecs'),
-        ('strategy_ludo', 'Jeux de Stratégie — Ludo'),
+        ('gaming_fifa', 'Jeux de Salle, FIFA'),
+        ('gaming_storm', 'Jeux de Salle, Naruto Storm'),
+        ('gaming_cod', 'Jeux de Salle, Call of Duty'),
+        ('strategy_chess', 'Jeux de Stratégie, Échecs'),
+        ('strategy_ludo', 'Jeux de Stratégie, Ludo'),
         ('virtual_other', 'Défis Virtuels (Boxe, Neck Dance)'),
     ]
 
@@ -2202,7 +2202,7 @@ class CofestiTeam(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.name} — {self.tournament.title} ({self.level_or_class})"
+        return f"{self.name}, {self.tournament.title} ({self.level_or_class})"
 
 
 class CofestiPicnic(models.Model):
@@ -2223,7 +2223,7 @@ class CofestiPicnic(models.Model):
         ordering = ['order', 'picnic_date']
 
     def __str__(self):
-        return f"Thème: {self.theme} — {self.location} ({self.price:,.0f} FCFA)"
+        return f"Thème: {self.theme}, {self.location} ({self.price:,.0f} FCFA)"
 
 
 class CofestiPicnicBooking(models.Model):
@@ -2245,14 +2245,14 @@ class CofestiPicnicBooking(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.full_name} — {self.picnic.theme} ({self.ticket_code})"
+        return f"{self.full_name}, {self.picnic.theme} ({self.ticket_code})"
 
 
 class CofestiSponsorshipRegistration(models.Model):
     """Inscription à la Soirée de Parrainage & Gala Festi-Noël (Restaurant N°2)."""
     ROLE_CHOICES = [
-        ('mentee', 'Filleul (Nouveau étudiant L1/ICT-L1 — 10 000 FCFA)'),
-        ('mentor', 'Parrain / Co-parrain (L2, L3, Master, Doctorat — Gratuit)'),
+        ('mentee', 'Filleul (Nouveau étudiant L1/ICT-L1, 10 000 FCFA)'),
+        ('mentor', 'Parrain / Co-parrain (L2, L3, Master, Doctorat, Gratuit)'),
     ]
 
     edition = models.ForeignKey(CofestiEdition, on_delete=models.CASCADE, related_name='sponsorship_registrations', verbose_name="Édition")
@@ -2279,8 +2279,8 @@ class CofestiSponsorshipRegistration(models.Model):
 class CofestiOrganizingMember(models.Model):
     """Membres officiels du comité d'organisation du COFESTI (Décision N° 095/26)."""
     BLOC_CHOICES = [
-        ('bloc1', 'Bloc I — Bureau du Comité'),
-        ('bloc2', 'Bloc II — Membres du Comité'),
+        ('bloc1', 'Bloc I, Bureau du Comité'),
+        ('bloc2', 'Bloc II, Membres du Comité'),
     ]
 
     edition = models.ForeignKey(CofestiEdition, on_delete=models.CASCADE, related_name='committee_members', verbose_name="Édition")
@@ -2296,15 +2296,15 @@ class CofestiOrganizingMember(models.Model):
         ordering = ['bloc', 'order', 'name']
 
     def __str__(self):
-        return f"[{self.get_bloc_display()}] {self.role} — {self.name}"
+        return f"[{self.get_bloc_display()}] {self.role}, {self.name}"
 
 
 
 class CofestiPayout(models.Model):
     """Retrait officiel des fonds Propenta Pay vers les comptes verrouillés de la trésorerie COM.S.AS."""
     METHOD_CHOICES = [
-        ('ORANGE_MONEY', 'Orange Money — 658 56 03 93 (Mbakop Tchoupa Merveilles Gloria)'),
-        ('MTN_MOMO', 'MTN Mobile Money — 653 82 95 79 (Uriel Feuatsap)'),
+        ('ORANGE_MONEY', 'Orange Money, 658 56 03 93 (Mbakop Tchoupa Merveilles Gloria)'),
+        ('MTN_MOMO', 'MTN Mobile Money, 653 82 95 79 (Uriel Feuatsap)'),
     ]
     STATUS_CHOICES = [
         ('initiated', 'Initié'),

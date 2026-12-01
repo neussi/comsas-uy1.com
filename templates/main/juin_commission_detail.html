@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ commission.name }} — Commission J.U.IN 2026 | COMS.A.S{% endblock %}
+{% block title %}{{ commission.name }}, Commission J.U.IN 2026 | COMS.A.S{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════
-   VARIABLES — blanc + rose uniquement
+   VARIABLES, blanc + rose uniquement
 ═══════════════════════════════════════ */
 :root {
     --rose:        #E91E63;
@@ -383,7 +383,7 @@ body {
                     {% endif %}
                     <div class="stat-pill">
                         <i class="fas fa-calendar-alt"></i>
-                        J.U.IN 2026 — 20ème Édition
+                        J.U.IN 2026, 20ème Édition
                     </div>
                 </div>
 
@@ -476,7 +476,7 @@ body {
                         </div>
                         <div class="stat-row">
                             <span class="label"><i class="fas fa-calendar me-2"></i>Édition</span>
-                            <span class="value">J.U.IN 2026 — 20ème</span>
+                            <span class="value">J.U.IN 2026, 20ème</span>
                         </div>
                     </div>
 
@@ -555,7 +555,7 @@ body {
 </section>
 
 <!-- ══════════════════════════════════════════
-     CTA — SOUTENIR
+     CTA, SOUTENIR
 ══════════════════════════════════════════ -->
 <section class="cta-section py-5 text-center">
     <div class="container py-5 position-relative" style="z-index:2;">
@@ -564,7 +564,7 @@ body {
              style="background:rgba(233,30,99,.15);border:1px solid rgba(233,30,99,.3);">
             <span class="pulse-dot me-2"></span>
             <span class="fw-bold small text-uppercase" style="letter-spacing:1px;color:var(--rose-light);">
-                J.U.IN 2026 — {{ commission.name }}
+                J.U.IN 2026, {{ commission.name }}
             </span>
         </div>
 

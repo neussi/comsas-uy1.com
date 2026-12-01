@@ -7,11 +7,11 @@
 
 {% block meta_description %}{{ event.description_fr|striptags|truncatewords:30 }}{% endblock %}
 
-{% block og_title %}{{ event.title_fr }} — Club Informatique COMSAS{% endblock %}
+{% block og_title %}{{ event.title_fr }}, Club Informatique COMSAS{% endblock %}
 {% block og_description %}{{ event.description_fr|striptags|truncatewords:35 }}{% endblock %}
 {% block og_image %}{% if event.image %}{{ request.scheme }}://{{ request.get_host }}{{ event.image.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/comsas.png' %}{% endif %}{% endblock %}
 
-{% block twitter_title %}{{ event.title_fr }} — COMSAS{% endblock %}
+{% block twitter_title %}{{ event.title_fr }}, COMSAS{% endblock %}
 {% block twitter_description %}{{ event.description_fr|striptags|truncatewords:35 }}{% endblock %}
 {% block twitter_image %}{% if event.image %}{{ request.scheme }}://{{ request.get_host }}{{ event.image.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/comsas.png' %}{% endif %}{% endblock %}
 

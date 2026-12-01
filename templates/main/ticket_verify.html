@@ -206,7 +206,7 @@
                             </div>
                             <div class="info-item">
                                 <div class="info-label">Niveau & Option</div>
-                                <div class="info-value">{{ mentee_pass.get_level_display }} — {{ mentee_pass.filiere_option|default:mentee_pass.desired_specialty }}</div>
+                                <div class="info-value">{{ mentee_pass.get_level_display }}, {{ mentee_pass.filiere_option|default:mentee_pass.desired_specialty }}</div>
                             </div>
                             <div class="info-item">
                                 <div class="info-label">Frais</div>
@@ -303,7 +303,7 @@
                 </div>
 
                 <div class="mt-5 text-center text-muted small">
-                    <p>&copy; {% now "Y" %} COM.S.AS — Coordination des Étudiants en Informatique de l'UY1</p>
+                    <p>&copy; {% now "Y" %} COM.S.AS, Coordination des Étudiants en Informatique de l'UY1</p>
                 </div>
             </div>
         </div>

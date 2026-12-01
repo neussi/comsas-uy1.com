@@ -784,7 +784,7 @@ class JUINDonationForm(forms.ModelForm):
 
 
 # =============================================================================
-# J.U.IN 2026 — SPONSOR / PARTENAIRE FORM
+# J.U.IN 2026, SPONSOR / PARTENAIRE FORM
 # =============================================================================
 from .models import JUINSponsor
 
@@ -815,7 +815,7 @@ class JUINSponsorRequestForm(forms.ModelForm):
             else:
                 field.widget.attrs.update({'class': 'form-control'})
                 
-        # Logo optionnel — l'admin peut l'ajouter via le dashboard
+        # Logo optionnel, l'admin peut l'ajouter via le dashboard
         self.fields['logo'].required = False
 
     def clean_logo(self):

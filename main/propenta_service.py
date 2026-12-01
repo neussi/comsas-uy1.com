@@ -1,6 +1,6 @@
 """
 Service Propenta Pay (API V2) pour Mobile Money Cameroun (Orange Money & MTN MoMo)
-Remplacement officiel de Freemopay — comsas-uy1.com
+Remplacement officiel de Freemopay, comsas-uy1.com
 """
 import os
 import requests

@@ -1,7 +1,7 @@
 {% extends 'admin_dashboard/base.html' %}
 {% load static %}
 
-{% block page_title %}Feuille d'émargement & Appel — {{ event.title_fr }}{% endblock %}
+{% block page_title %}Feuille d'émargement & Appel, {{ event.title_fr }}{% endblock %}
 {% block page_icon %}clipboard-check{% endblock %}
 
 {% block extra_css %}
@@ -190,7 +190,7 @@
                             </td>
                             <td>
                                 <div class="small">
-                                    <span class="badge bg-light text-dark border">{{ reg.promotion|default:"—" }}</span>
+                                    <span class="badge bg-light text-dark border">{{ reg.promotion|default:" - " }}</span>
                                     <span class="text-muted ms-1">{{ reg.telephone }}</span>
                                 </div>
                             </td>
@@ -202,7 +202,7 @@
                                     {{ reg.registration_code_entered }}
                                 </span>
                                 {% else %}
-                                <span class="text-muted small">—</span>
+                                <span class="text-muted small"> - </span>
                                 {% endif %}
                             </td>
                             {% endif %}

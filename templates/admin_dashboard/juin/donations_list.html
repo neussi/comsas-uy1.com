@@ -57,7 +57,7 @@
                             </span>
                         </td>
                         <td class="small text-muted fst-italic">
-                            {{ don.message|default:"—"|truncatechars:50 }}
+                            {{ don.message|default:" - "|truncatechars:50 }}
                         </td>
                         <td class="small text-muted">{{ don.date_don|date:"d/m/Y" }}</td>
                         <td>

@@ -1556,7 +1556,7 @@ class BlogArticleDeleteView(DeleteView):
 
 
 # =============================================================================
-# J.U.IN 2026 — ADMIN VIEWS
+# J.U.IN 2026, ADMIN VIEWS
 # =============================================================================
 from main.models import (
     JUINEdition, JUINCommission, JUINCommissionApplication, 
@@ -2113,7 +2113,7 @@ def project_submission_detail(request, pk):
                 from django.core.mail import send_mail
                 from django.conf import settings as dj_settings
                 send_mail(
-                    '✅ Votre projet est publié — COM.S.AS',
+                    '✅ Votre projet est publié, COM.S.AS',
                     f'Bonjour {submission.submitter_name},\n\nVotre projet "{submission.project_name}" a été publié sur la plateforme COM.S.AS !\n\nCordialement,\nL\'équipe COM.S.AS',
                     dj_settings.DEFAULT_FROM_EMAIL, [submission.submitter_email], fail_silently=True,
                 )

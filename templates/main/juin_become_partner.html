@@ -2,13 +2,13 @@
 {% load static %}
 {% load crispy_forms_tags %}
 
-{% block title %}Devenir Partenaire — J.U.IN 2026 | COMS.A.S{% endblock %}
+{% block title %}Devenir Partenaire, J.U.IN 2026 | COMS.A.S{% endblock %}
 
 {% block extra_css %}
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* ═══════════════════════════════════════
-   VARIABLES — blanc + rose uniquement
+   VARIABLES, blanc + rose uniquement
 ═══════════════════════════════════════ */
 :root {
     --rose:        #E91E63;
@@ -373,7 +373,7 @@ body {
                             Votre dossier de partenariat
                         </h2>
                         <p style="color:rgba(255,255,255,.4);">
-                            Remplissez ce formulaire — notre équipe vous contactera sous 48h.
+                            Remplissez ce formulaire, notre équipe vous contactera sous 48h.
                         </p>
                     </div>
 
@@ -414,7 +414,7 @@ body {
                             <div class="col-md-6">
                                 {{ form.logo|as_crispy_field }}
                                 {% if form.logo.errors %}<div class="text-danger small mt-1">{{ form.logo.errors|join:', ' }}</div>{% endif %}
-                                <small style="color:rgba(255,255,255,.3);font-size:.73rem;">Optionnel — format PNG, JPG (max 5 MB)</small>
+                                <small style="color:rgba(255,255,255,.3);font-size:.73rem;">Optionnel, format PNG, JPG (max 5 MB)</small>
                             </div>
                         </div>
 
@@ -512,21 +512,21 @@ body {
                         <div class="tier-row">
                             <div class="tier-dot" style="background:#FFD700;box-shadow:0 0 8px rgba(255,215,0,.5);"></div>
                             <div>
-                                <div class="tier-name">Or — Sponsor Principal</div>
+                                <div class="tier-name">Or, Sponsor Principal</div>
                                 <div class="tier-desc">Logo premium, stand VIP, prise de parole</div>
                             </div>
                         </div>
                         <div class="tier-row">
                             <div class="tier-dot" style="background:#C0C0C0;box-shadow:0 0 8px rgba(192,192,192,.5);"></div>
                             <div>
-                                <div class="tier-name">Argent — Sponsor Associé</div>
+                                <div class="tier-name">Argent, Sponsor Associé</div>
                                 <div class="tier-desc">Logo visible, stand standard, goodies</div>
                             </div>
                         </div>
                         <div class="tier-row">
                             <div class="tier-dot" style="background:#CD7F32;box-shadow:0 0 8px rgba(205,127,50,.5);"></div>
                             <div>
-                                <div class="tier-name">Bronze — Partenaire</div>
+                                <div class="tier-name">Bronze, Partenaire</div>
                                 <div class="tier-desc">Logo sur supports, mention digitale</div>
                             </div>
                         </div>

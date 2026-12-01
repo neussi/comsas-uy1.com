@@ -1739,7 +1739,7 @@ def president_detail(request, president_id):
 
 
 # =============================================================================
-# J.U.IN 2026 — VIEWS
+# J.U.IN 2026, VIEWS
 # =============================================================================
 from .models import JUINEdition, JUINCommission, JUINCommissionApplication, JUINActivity, JUINDonation
 from .forms import JUINCommissionApplicationForm, JUINDonationForm
@@ -1854,7 +1854,7 @@ def juin_apply_commission(request):
                     'niveau': application.niveau,
                 })
                 email_msg = EmailMultiAlternatives(
-                    subject=f'[J.U.IN 2026] Candidature reçue — {application.commission.code}',
+                    subject=f'[J.U.IN 2026] Candidature reçue, {application.commission.code}',
                     body=strip_tags(html),
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     to=[application.email],
@@ -1864,7 +1864,7 @@ def juin_apply_commission(request):
 
                 # Notify admin
                 admin_msg = EmailMultiAlternatives(
-                    subject=f'[J.U.IN] Nouvelle candidature — {application.nom_prenom} → {application.commission.code}',
+                    subject=f'[J.U.IN] Nouvelle candidature, {application.nom_prenom} → {application.commission.code}',
                     body=f"Candidat: {application.nom_prenom}\nEmail: {application.email}\nCommission: {application.commission.name}\nÉtablissement: {application.get_etablissement_display()}\nNiveau: {application.niveau}\n\nMotivation: {application.motivation}",
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     to=[settings.ASSOCIATION_EMAIL],
@@ -2857,7 +2857,7 @@ def _get_cofesti_edition(year=None):
         edition, _ = CofestiEdition.objects.get_or_create(
             year=2026,
             defaults={
-                'title': "COFESTI 2026 — Festi-Noël du COM.S.AS",
+                'title': "COFESTI 2026, Festi-Noël du COM.S.AS",
                 'theme': "Célébration, Excellence & Solidarité Estudiantine",
                 'description': "Le grand festival festif et sportif de fin d'année du Département d'Informatique de l'Université de Yaoundé I.",
                 'start_date': datetime.date(2026, 12, 1),
@@ -2875,7 +2875,7 @@ def _get_cofesti_edition(year=None):
     return edition
 
 def cofesti_home(request, year=None):
-    """Page d'accueil du Hub COFESTI (Programme officiel complet 30 nov. — 19 déc. 2026)"""
+    """Page d'accueil du Hub COFESTI (Programme officiel complet 30 nov., 19 déc. 2026)"""
     from .cofesti_programme_data import (
         COFESTI_PROGRAMME_ACTIVITIES,
         COFESTI_JOURNEY_STEPS,
@@ -3251,7 +3251,7 @@ def cofesti_appel_projets(request, year=None):
 
 
 def cofesti_mon_pass(request, year=None):
-    """Espace 'Mon Pass & Mes Inscriptions COFESTI' — Retrouver son pass QR code, ses sorties, tournois, projets et binôme."""
+    """Espace 'Mon Pass & Mes Inscriptions COFESTI', Retrouver son pass QR code, ses sorties, tournois, projets et binôme."""
     from .cofesti_programme_data import COFESTI_PAYMENT_ANTIPHISHING
     edition = _get_cofesti_edition(year)
 
@@ -3307,7 +3307,7 @@ def cofesti_mon_pass(request, year=None):
 
 
 def cofesti_castings(request, year=None):
-    """Page Castings Artistiques (30 nov — 17 déc, 16h–18h) & Candidature Meilleur Délégué (L1 à M2)."""
+    """Page Castings Artistiques (30 nov, 17 déc, 16h–18h) & Candidature Meilleur Délégué (L1 à M2)."""
     from .cofesti_programme_data import COFESTI_MEILLEUR_DELEGUE_STEPS
     edition = _get_cofesti_edition(year)
 
@@ -3599,7 +3599,7 @@ def cofesti_admin_payout(request):
         if res.get('success'):
             messages.success(
                 request,
-                f"Retrait de {amount_int:,} FCFA initié avec succès vers {account['recipient_name']} ({account['display_phone']} — {account['label']}). Réf : {payout.transaction_ref}."
+                f"Retrait de {amount_int:,} FCFA initié avec succès vers {account['recipient_name']} ({account['display_phone']}, {account['label']}). Réf : {payout.transaction_ref}."
             )
         else:
             messages.error(

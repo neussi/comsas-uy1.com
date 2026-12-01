@@ -198,6 +198,62 @@
             font-weight: 700;
         }
 
+        /* Collapsible Sidebar Groups */
+        .menu-group {
+            margin-bottom: 0.35rem;
+        }
+
+        .menu-group-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.65rem 0.9rem;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .menu-group-toggle:hover,
+        .menu-group-toggle[aria-expanded="true"] {
+            background-color: rgba(233, 30, 99, 0.08);
+            color: var(--primary-color);
+        }
+
+        .menu-group-toggle .group-label {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .menu-group-toggle .group-chevron {
+            font-size: 0.72rem;
+            transition: transform 0.25s ease;
+        }
+
+        .menu-group-toggle[aria-expanded="true"] .group-chevron {
+            transform: rotate(180deg);
+        }
+
+        .menu-submenu {
+            padding-left: 0.65rem;
+            margin-top: 0.2rem;
+            border-left: 2px solid rgba(233, 30, 99, 0.16);
+            margin-left: 1rem;
+        }
+
+        .menu-submenu .menu-link {
+            padding: 0.52rem 0.85rem;
+            font-size: 0.88rem;
+        }
+
         /* MAIN CONTENT WRAPPER */
         .layout-page {
             margin-left: var(--sidebar-width);
@@ -363,9 +419,9 @@
             </a>
         </div>
 
-        <div class="sidebar-menu custom-scrollbar">
+        <div class="sidebar-menu custom-scrollbar" id="adminSidebarAccordion">
             <!-- Dashboard -->
-            <div class="menu-item">
+            <div class="menu-item mb-2">
                 <a href="{% url 'admin_dashboard_home' %}"
                     class="menu-link {% if request.resolver_match.url_name == 'admin_dashboard_home' %}active{% endif %}">
                     <i class="fas fa-home"></i>
@@ -373,229 +429,294 @@
                 </a>
             </div>
 
-            <div class="menu-header">Gestion</div>
-            <div class="menu-item">
-                <a href="{% url 'admin_members_list' %}"
-                    class="menu-link {% if 'member' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-users"></i>
-                    <div>Membres</div>
-                    {% if pending_members_count > 0 %}
-                    <span class="menu-badge">{{ pending_members_count }}</span>
-                    {% endif %}
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_projects_list' %}"
-                    class="menu-link {% if 'project' in request.resolver_match.url_name and 'project' not in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-project-diagram"></i>
-                    <div>Projets</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_events_list' %}"
-                    class="menu-link {% if 'event' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-calendar-alt"></i>
-                    <div>Événements</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_news_list' %}"
-                    class="menu-link {% if 'news' in request.resolver_match.url_name %}active{% endif %}"></a>
-                <i class="fas fa-newspaper"></i>
-                <div>Actualités</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_gallery_list' %}"
-                    class="menu-link {% if 'gallery' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-images"></i>
-                    <div>Galerie</div>
-                </a>
-            </div>
-
-            <div class="menu-header">Département</div>
-            <div class="menu-item">
-                <a href="{% url 'admin_professors_list' %}"
-                    class="menu-link {% if 'professor' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-chalkboard-teacher"></i>
-                    <div>Enseignants</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_classrooms_list' %}"
-                    class="menu-link {% if 'classroom' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-building"></i>
-                    <div>Salles</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_delegates_list' %}"
-                    class="menu-link {% if 'delegate' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-user-friends"></i>
-                    <div>Délégués</div>
-                </a>
+            <!-- GROUPE : COFESTI 2026 -->
+            {% with u=request.resolver_match.url_name %}
+            <div class="menu-group">
+                <button class="menu-group-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#grpCofesti"
+                    aria-expanded="{% if 'cofesti' in u %}true{% else %}false{% endif %}">
+                    <span class="group-label"><i class="fas fa-sparkles text-primary"></i> COFESTI 2026</span>
+                    <i class="fas fa-chevron-down group-chevron"></i>
+                </button>
+                <div class="collapse {% if 'cofesti' in u %}show{% endif %}" id="grpCofesti" data-bs-parent="#adminSidebarAccordion">
+                    <div class="menu-submenu">
+                        <div class="menu-item">
+                            <a href="{% url 'admin_cofesti_dashboard' %}" class="menu-link {% if u == 'admin_cofesti_dashboard' %}active{% endif %}">
+                                <i class="fas fa-chart-pie"></i><div>Vue d'ensemble</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_cofesti_finances' %}" class="menu-link {% if u == 'admin_cofesti_finances' %}active{% endif %}">
+                                <i class="fas fa-wallet text-success"></i><div>Finances & Retraits</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_cofesti_sponsorship' %}" class="menu-link {% if u == 'admin_cofesti_sponsorship' %}active{% endif %}">
+                                <i class="fas fa-user-friends"></i><div>Parrainage & Gala</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_cofesti_miss_master' %}" class="menu-link {% if u == 'admin_cofesti_miss_master' %}active{% endif %}">
+                                <i class="fas fa-crown text-primary"></i><div>Miss & Master</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_cofesti_sports' %}" class="menu-link {% if u == 'admin_cofesti_sports' %}active{% endif %}">
+                                <i class="fas fa-futbol"></i><div>Sports & Gaming</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_cofesti_picnics' %}" class="menu-link {% if u == 'admin_cofesti_picnics' %}active{% endif %}">
+                                <i class="fas fa-umbrella-beach"></i><div>Pique-niques</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_cofesti_applications' %}" class="menu-link {% if u == 'admin_cofesti_applications' %}active{% endif %}">
+                                <i class="fas fa-rocket"></i><div>Projets & Castings</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="menu-header">Ressources</div>
-            <div class="menu-item">
-                <a href="{% url 'admin_blog_list' %}"
-                    class="menu-link {% if 'blog' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-blog"></i>
-                    <div>Blog</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_requests_list' %}"
-                    class="menu-link {% if 'request' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-file-alt"></i>
-                    <div>Documents</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_archive_list' %}"
-                    class="menu-link {% if 'archive' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-archive"></i>
-                    <div>Archives</div>
-                </a>
-            </div>
-
-            <div class="menu-header">Parrainage & Concours</div>
-            <div class="menu-item">
-                <a href="{% url 'admin_sponsorship_home' %}"
-                    class="menu-link {% if 'sponsorship' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-handshake"></i>
-                    <div>Parrainage</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_contests_home' %}"
-                    class="menu-link {% if 'contest' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-trophy"></i>
-                    <div>Concours / Vote</div>
-                </a>
-            </div>
-
-            <div class="menu-header">J.U.IN 2026</div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_dashboard' %}"
-                    class="menu-link {% if 'juin_dashboard' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-rocket"></i>
-                    <div>Vue d'ensemble</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_edition_manage' %}"
-                    class="menu-link {% if 'juin_edition' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-cog"></i>
-                    <div>Éditions</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_commissions' %}"
-                    class="menu-link {% if 'juin_commission' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-list"></i>
-                    <div>Commissions</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_applications' %}"
-                    class="menu-link {% if 'juin_application' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-file-signature"></i>
-                    <div>Candidatures</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_donations' %}"
-                    class="menu-link {% if 'juin_donation' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-heart"></i>
-                    <div>Dons</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_activities' %}"
-                    class="menu-link {% if 'juin_activities' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-hiking"></i>
-                    <div>Activités</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_sponsors' %}"
-                    class="menu-link {% if 'juin_sponsor' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-handshake"></i>
-                    <div>Sponsors</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_competitions' %}"
-                    class="menu-link {% if 'juin_competition' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-trophy"></i>
-                    <div>Compétitions</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_teams' %}"
-                    class="menu-link {% if 'juin_team' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-users-cog"></i>
-                    <div>Équipes</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_juin_miss_mister' %}"
-                    class="menu-link {% if 'miss_mister' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-crown" style="color: var(--primary-color);"></i>
-                    <div>Miss & Mister</div>
-                </a>
+            <!-- GROUPE : GESTION -->
+            <div class="menu-group">
+                <button class="menu-group-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#grpGestion"
+                    aria-expanded="{% if 'member' in u or 'project' in u or 'event' in u or 'news' in u or 'gallery' in u %}true{% else %}false{% endif %}">
+                    <span class="group-label"><i class="fas fa-briefcase"></i> Gestion</span>
+                    <i class="fas fa-chevron-down group-chevron"></i>
+                </button>
+                <div class="collapse {% if 'member' in u or 'project' in u or 'event' in u or 'news' in u or 'gallery' in u %}show{% endif %}" id="grpGestion" data-bs-parent="#adminSidebarAccordion">
+                    <div class="menu-submenu">
+                        <div class="menu-item">
+                            <a href="{% url 'admin_members_list' %}" class="menu-link {% if 'member' in u %}active{% endif %}">
+                                <i class="fas fa-users"></i><div>Membres</div>
+                                {% if pending_members_count > 0 %}<span class="menu-badge">{{ pending_members_count }}</span>{% endif %}
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_projects_list' %}" class="menu-link {% if 'projects' in u or 'project_' in u and 'submission' not in u %}active{% endif %}">
+                                <i class="fas fa-project-diagram"></i><div>Projets</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_events_list' %}" class="menu-link {% if 'event' in u %}active{% endif %}">
+                                <i class="fas fa-calendar-alt"></i><div>Événements</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_news_list' %}" class="menu-link {% if 'news' in u %}active{% endif %}">
+                                <i class="fas fa-newspaper"></i><div>Actualités</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_gallery_list' %}" class="menu-link {% if 'gallery' in u %}active{% endif %}">
+                                <i class="fas fa-images"></i><div>Galerie</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="menu-header">Club COM.S.AS</div>
-            <div class="menu-item">
-                <a href="{% url 'admin_club_commissions' %}"
-                    class="menu-link {% if 'club_commission' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-layer-group"></i>
-                    <div>Commissions</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_club_applications' %}"
-                    class="menu-link {% if 'club_application' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-file-alt"></i>
-                    <div>Candidatures Commissions</div>
-                </a>
-            </div>
-            <div class="menu-item">
-                <a href="{% url 'admin_project_submissions' %}"
-                    class="menu-link {% if 'project_submission' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-folder-open"></i>
-                    <div>Soumissions de Projets</div>
-                </a>
-            </div>
-
-            <div class="menu-header">Communication</div>
-            <div class="menu-item">
-                <a href="{% url 'admin_messages_list' %}"
-                    class="menu-link {% if 'message' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-envelope"></i>
-                    <div>Messages</div>
-                    {% if unread_messages_count > 0 %}
-                    <span class="menu-badge">{{ unread_messages_count }}</span>
-                    {% endif %}
-                </a>
+            <!-- GROUPE : DÉPARTEMENT -->
+            <div class="menu-group">
+                <button class="menu-group-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#grpDept"
+                    aria-expanded="{% if 'professor' in u or 'classroom' in u or 'delegate' in u %}true{% else %}false{% endif %}">
+                    <span class="group-label"><i class="fas fa-university"></i> Département</span>
+                    <i class="fas fa-chevron-down group-chevron"></i>
+                </button>
+                <div class="collapse {% if 'professor' in u or 'classroom' in u or 'delegate' in u %}show{% endif %}" id="grpDept" data-bs-parent="#adminSidebarAccordion">
+                    <div class="menu-submenu">
+                        <div class="menu-item">
+                            <a href="{% url 'admin_professors_list' %}" class="menu-link {% if 'professor' in u %}active{% endif %}">
+                                <i class="fas fa-chalkboard-teacher"></i><div>Enseignants</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_classrooms_list' %}" class="menu-link {% if 'classroom' in u %}active{% endif %}">
+                                <i class="fas fa-building"></i><div>Salles</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_delegates_list' %}" class="menu-link {% if 'delegate' in u %}active{% endif %}">
+                                <i class="fas fa-user-friends"></i><div>Délégués</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="menu-header">Système</div>
-            <div class="menu-item">
-                <a href="{% url 'admin_site_settings' %}"
-                    class="menu-link {% if 'settings' in request.resolver_match.url_name %}active{% endif %}">
-                    <i class="fas fa-cog"></i>
-                    <div>Paramètres</div>
-                </a>
+            <!-- GROUPE : RESSOURCES -->
+            <div class="menu-group">
+                <button class="menu-group-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#grpRessources"
+                    aria-expanded="{% if 'blog' in u or 'request' in u or 'archive' in u %}true{% else %}false{% endif %}">
+                    <span class="group-label"><i class="fas fa-book"></i> Ressources</span>
+                    <i class="fas fa-chevron-down group-chevron"></i>
+                </button>
+                <div class="collapse {% if 'blog' in u or 'request' in u or 'archive' in u %}show{% endif %}" id="grpRessources" data-bs-parent="#adminSidebarAccordion">
+                    <div class="menu-submenu">
+                        <div class="menu-item">
+                            <a href="{% url 'admin_blog_list' %}" class="menu-link {% if 'blog' in u %}active{% endif %}">
+                                <i class="fas fa-blog"></i><div>Blog</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_requests_list' %}" class="menu-link {% if 'request' in u %}active{% endif %}">
+                                <i class="fas fa-file-alt"></i><div>Documents</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_archive_list' %}" class="menu-link {% if 'archive' in u %}active{% endif %}">
+                                <i class="fas fa-archive"></i><div>Archives</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="menu-item">
-                <a href="{% url 'home' %}" class="menu-link" target="_blank">
-                    <i class="fas fa-external-link-alt"></i>
-                    <div>Voir le site</div>
-                </a>
+
+            <!-- GROUPE : PARRAINAGE & CONCOURS -->
+            <div class="menu-group">
+                <button class="menu-group-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#grpSponsorship"
+                    aria-expanded="{% if 'sponsorship' in u and 'cofesti' not in u or 'contest' in u %}true{% else %}false{% endif %}">
+                    <span class="group-label"><i class="fas fa-handshake"></i> Parrainage & Concours</span>
+                    <i class="fas fa-chevron-down group-chevron"></i>
+                </button>
+                <div class="collapse {% if 'sponsorship' in u and 'cofesti' not in u or 'contest' in u %}show{% endif %}" id="grpSponsorship" data-bs-parent="#adminSidebarAccordion">
+                    <div class="menu-submenu">
+                        <div class="menu-item">
+                            <a href="{% url 'admin_sponsorship_home' %}" class="menu-link {% if 'sponsorship' in u and 'cofesti' not in u %}active{% endif %}">
+                                <i class="fas fa-handshake"></i><div>Parrainage</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_contests_home' %}" class="menu-link {% if 'contest' in u %}active{% endif %}">
+                                <i class="fas fa-trophy"></i><div>Concours / Vote</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
+
+            <!-- GROUPE : J.U.IN 2026 -->
+            <div class="menu-group">
+                <button class="menu-group-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#grpJuin"
+                    aria-expanded="{% if 'juin' in u %}true{% else %}false{% endif %}">
+                    <span class="group-label"><i class="fas fa-rocket"></i> J.U.IN 2026</span>
+                    <i class="fas fa-chevron-down group-chevron"></i>
+                </button>
+                <div class="collapse {% if 'juin' in u %}show{% endif %}" id="grpJuin" data-bs-parent="#adminSidebarAccordion">
+                    <div class="menu-submenu">
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_dashboard' %}" class="menu-link {% if 'juin_dashboard' in u %}active{% endif %}">
+                                <i class="fas fa-rocket"></i><div>Vue d'ensemble</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_edition_manage' %}" class="menu-link {% if 'juin_edition' in u %}active{% endif %}">
+                                <i class="fas fa-cog"></i><div>Éditions</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_commissions' %}" class="menu-link {% if 'juin_commission' in u %}active{% endif %}">
+                                <i class="fas fa-list"></i><div>Commissions</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_applications' %}" class="menu-link {% if 'juin_application' in u %}active{% endif %}">
+                                <i class="fas fa-file-signature"></i><div>Candidatures</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_donations' %}" class="menu-link {% if 'juin_donation' in u %}active{% endif %}">
+                                <i class="fas fa-heart"></i><div>Dons</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_activities' %}" class="menu-link {% if 'juin_activities' in u %}active{% endif %}">
+                                <i class="fas fa-hiking"></i><div>Activités</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_sponsors' %}" class="menu-link {% if 'juin_sponsor' in u %}active{% endif %}">
+                                <i class="fas fa-handshake"></i><div>Sponsors</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_competitions' %}" class="menu-link {% if 'juin_competition' in u %}active{% endif %}">
+                                <i class="fas fa-trophy"></i><div>Compétitions</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_teams' %}" class="menu-link {% if 'juin_team' in u %}active{% endif %}">
+                                <i class="fas fa-users-cog"></i><div>Équipes</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_juin_miss_mister' %}" class="menu-link {% if 'miss_mister' in u %}active{% endif %}">
+                                <i class="fas fa-crown text-primary"></i><div>Miss & Mister</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GROUPE : CLUB COM.S.AS -->
+            <div class="menu-group">
+                <button class="menu-group-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#grpClub"
+                    aria-expanded="{% if 'club_' in u or 'project_submission' in u %}true{% else %}false{% endif %}">
+                    <span class="group-label"><i class="fas fa-layer-group"></i> Club COM.S.AS</span>
+                    <i class="fas fa-chevron-down group-chevron"></i>
+                </button>
+                <div class="collapse {% if 'club_' in u or 'project_submission' in u %}show{% endif %}" id="grpClub" data-bs-parent="#adminSidebarAccordion">
+                    <div class="menu-submenu">
+                        <div class="menu-item">
+                            <a href="{% url 'admin_club_commissions' %}" class="menu-link {% if 'club_commission' in u %}active{% endif %}">
+                                <i class="fas fa-layer-group"></i><div>Commissions</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_club_applications' %}" class="menu-link {% if 'club_application' in u %}active{% endif %}">
+                                <i class="fas fa-file-alt"></i><div>Candidatures Commissions</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_project_submissions' %}" class="menu-link {% if 'project_submission' in u %}active{% endif %}">
+                                <i class="fas fa-folder-open"></i><div>Soumissions de Projets</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GROUPE : COMMUNICATION & SYSTÈME -->
+            <div class="menu-group">
+                <button class="menu-group-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#grpSysteme"
+                    aria-expanded="{% if 'message' in u or 'settings' in u %}true{% else %}false{% endif %}">
+                    <span class="group-label"><i class="fas fa-cog"></i> Système & Messages</span>
+                    <i class="fas fa-chevron-down group-chevron"></i>
+                </button>
+                <div class="collapse {% if 'message' in u or 'settings' in u %}show{% endif %}" id="grpSysteme" data-bs-parent="#adminSidebarAccordion">
+                    <div class="menu-submenu">
+                        <div class="menu-item">
+                            <a href="{% url 'admin_messages_list' %}" class="menu-link {% if 'message' in u %}active{% endif %}">
+                                <i class="fas fa-envelope"></i><div>Messages</div>
+                                {% if unread_messages_count > 0 %}<span class="menu-badge">{{ unread_messages_count }}</span>{% endif %}
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'admin_site_settings' %}" class="menu-link {% if 'settings' in u %}active{% endif %}">
+                                <i class="fas fa-cog"></i><div>Paramètres</div>
+                            </a>
+                        </div>
+                        <div class="menu-item">
+                            <a href="{% url 'home' %}" class="menu-link" target="_blank">
+                                <i class="fas fa-external-link-alt"></i><div>Voir le site</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+
             <div class="menu-item mt-3">
                 <a href="{% url 'admin_logout' %}" class="menu-link text-danger"
                     onclick="return confirm('Se déconnecter ?')">

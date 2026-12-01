@@ -139,7 +139,7 @@ class EventForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Tous les champs optionnels — valeurs par défaut du modèle s'appliquent
+        # Tous les champs optionnels, valeurs par défaut du modèle s'appliquent
         optional_fields = [
             'certificate_title', 'certificate_subtitle', 'certificate_main_text', 'certificate_description',
             'certificate_location_text', 'certificate_president_name', 'certificate_president_title',

@@ -6,6 +6,7 @@ from . import certificate_views
 from . import badge_views
 from . import archive_views
 from . import event_features_views
+from . import cofesti_views
 
 urlpatterns = [
 
@@ -172,6 +173,15 @@ urlpatterns = [
     path('archives/add/', archive_views.archive_create, name='admin_archive_create'),
     path('archives/<int:pk>/edit/', archive_views.archive_edit, name='admin_archive_edit'),
     path('archives/<int:pk>/delete/', archive_views.archive_delete, name='admin_archive_delete'),
+
+    # ============= COFESTI 2026 =============
+    path('cofesti/', cofesti_views.cofesti_dashboard, name='admin_cofesti_dashboard'),
+    path('cofesti/finances/', cofesti_views.cofesti_finances, name='admin_cofesti_finances'),
+    path('cofesti/miss-master/', cofesti_views.cofesti_miss_master, name='admin_cofesti_miss_master'),
+    path('cofesti/sports/', cofesti_views.cofesti_sports, name='admin_cofesti_sports'),
+    path('cofesti/picnics/', cofesti_views.cofesti_picnics, name='admin_cofesti_picnics'),
+    path('cofesti/parrainage/', cofesti_views.cofesti_sponsorship, name='admin_cofesti_sponsorship'),
+    path('cofesti/activites/', cofesti_views.cofesti_applications, name='admin_cofesti_applications'),
 
     # ============= J.U.IN 2026 =============
     path('juin/', views.juin_dashboard, name='admin_juin_dashboard'),

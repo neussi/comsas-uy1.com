@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static custom_filters %}
 
-{% block title %}Élection Miss & Master COFESTI {{ edition.year }} — Département d'Informatique | COMS.A.S{% endblock %}
+{% block title %}Élection Miss & Master COFESTI {{ edition.year }}, Département d'Informatique | COMS.A.S{% endblock %}
 
 {% block meta_description %}Soutenez les candidates et candidats aux concours Miss Département et Master Département d'Informatique de l'Université de Yaoundé 1. Votes en direct à 100 FCFA.{% endblock %}
 
@@ -573,7 +573,7 @@
                             </div>
                             <div>
                                 <h5 class="fw-extrabold mb-1" style="color: var(--text-dark);">{{ leader_miss.name }}</h5>
-                                <div class="small text-muted mb-1">{{ leader_miss.level }} — {{ leader_miss.specialty }}</div>
+                                <div class="small text-muted mb-1">{{ leader_miss.level }}, {{ leader_miss.specialty }}</div>
                                 <div class="badge rounded-pill fw-bold" style="background: var(--rose); color: #fff; font-size: 0.8rem;">
                                     {{ leader_miss.votes_count }} voix ({{ leader_miss.percentage }}%)
                                 </div>
@@ -610,7 +610,7 @@
                             </div>
                             <div>
                                 <h5 class="fw-extrabold mb-1" style="color: var(--text-dark);">{{ leader_master.name }}</h5>
-                                <div class="small text-muted mb-1">{{ leader_master.level }} — {{ leader_master.specialty }}</div>
+                                <div class="small text-muted mb-1">{{ leader_master.level }}, {{ leader_master.specialty }}</div>
                                 <div class="badge rounded-pill fw-bold" style="background: #334155; color: #fff; font-size: 0.8rem;">
                                     {{ leader_master.votes_count }} voix ({{ leader_master.percentage }}%)
                                 </div>
@@ -636,7 +636,7 @@
                 <div class="col-lg-6">
                     <div class="p-4 rounded-4 bg-white shadow-sm border border-rose-subtle">
                         <h5 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: var(--text-dark);">
-                            <i class="fas fa-chart-bar" style="color: var(--rose);"></i> Comparatif Voix — Miss Département
+                            <i class="fas fa-chart-bar" style="color: var(--rose);"></i> Comparatif Voix, Miss Département
                         </h5>
                         <div style="height: 280px; position: relative;">
                             <canvas id="chartMiss"></canvas>
@@ -647,7 +647,7 @@
                 <div class="col-lg-6">
                     <div class="p-4 rounded-4 bg-white shadow-sm border border-rose-subtle">
                         <h5 class="fw-bold mb-3 d-flex align-items-center gap-2" style="color: var(--text-dark);">
-                            <i class="fas fa-chart-bar text-dark"></i> Comparatif Voix — Master Département
+                            <i class="fas fa-chart-bar text-dark"></i> Comparatif Voix, Master Département
                         </h5>
                         <div style="height: 280px; position: relative;">
                             <canvas id="chartMaster"></canvas>

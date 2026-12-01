@@ -19,7 +19,7 @@
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
-    <meta property="og:title" content="{% block og_title %}COM.S.AS — Club Informatique UY1{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}COM.S.AS, Club Informatique UY1{% endblock %}">
     <meta property="og:description"
         content="{% block og_description %}COM.S.AS (Computer Sciences Association) - Le Club Informatique de l'Université de Yaoundé 1.{% endblock %}">
     <meta property="og:image"
@@ -30,7 +30,7 @@
     <meta property="og:locale" content="fr_FR">
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="{{ request.build_absolute_uri }}">
-    <meta property="twitter:title" content="{% block twitter_title %}COM.S.AS — Club Informatique UY1{% endblock %}">
+    <meta property="twitter:title" content="{% block twitter_title %}COM.S.AS, Club Informatique UY1{% endblock %}">
     <meta property="twitter:description"
         content="{% block twitter_description %}COM.S.AS - Le Club Informatique de l'Université de Yaoundé 1.{% endblock %}">
     <meta property="twitter:image"
@@ -86,7 +86,7 @@
         }
 
         /* ════════════════════════════════════════
-           RESET & BASE — MOBILE FIRST
+           RESET & BASE, MOBILE FIRST
         ════════════════════════════════════════ */
         *,
         *::before,
@@ -104,7 +104,7 @@
             background: var(--blanc);
             color: var(--text-dark);
             overflow-x: hidden;
-            /* Compense la navbar fixe — mobile d'abord */
+            /* Compense la navbar fixe, mobile d'abord */
             padding-top: var(--navbar-height-mobile);
         }
 
@@ -172,7 +172,7 @@
         }
 
         /* ════════════════════════════════════════
-           NAVBAR — MOBILE FIRST
+           NAVBAR, MOBILE FIRST
         ════════════════════════════════════════ */
         #mainNavbar {
             background: rgba(255, 255, 255, 0.96) !important;
@@ -449,7 +449,7 @@
             }
         }
 
-        /* Sur mobile, le dropdown Bootstrap est inline — on le stylise différemment */
+        /* Sur mobile, le dropdown Bootstrap est inline, on le stylise différemment */
         @media (max-width: 991.98px) {
             .dropdown-menu {
                 border-radius: 14px !important;
@@ -594,7 +594,7 @@
         }
 
         /* ════════════════════════════════════════
-           PARTNERS SECTION — MOBILE FIRST
+           PARTNERS SECTION, MOBILE FIRST
         ════════════════════════════════════════ */
         .partners-section {
             background: var(--blanc);
@@ -657,7 +657,7 @@
         }
 
         /* ════════════════════════════════════════
-           FOOTER — MOBILE FIRST
+           FOOTER, MOBILE FIRST
         ════════════════════════════════════════ */
         .site-footer {
             position: relative;
@@ -1390,7 +1390,7 @@
         }
 
         /* ════════════════════════════════════════
-           TOAST NOTIFICATIONS — MOBILE FIRST
+           TOAST NOTIFICATIONS, MOBILE FIRST
         ════════════════════════════════════════ */
         .toast {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -1478,7 +1478,7 @@
 <body>
 
     <!-- ════════════════════════════════════════
-         NAVBAR — MOBILE FIRST
+         NAVBAR, MOBILE FIRST
     ════════════════════════════════════════ -->
     <nav class="navbar navbar-expand-lg fixed-top" id="mainNavbar">
         <div class="container">
@@ -1780,7 +1780,7 @@
                 <!-- Banner J.U.IN -->
                 <div class="footer-juin-banner" data-aos="fade-up">
                     <div style="flex:1;min-width:0;">
-                        <div class="banner-title">🏆 J.U.IN 2026 — Jubilé d'Émeraude</div>
+                        <div class="banner-title">🏆 J.U.IN 2026, Jubilé d'Émeraude</div>
                         <div class="banner-text">Du 1 au 5 Juin 2026 · Campus UY1 · Faculté des Sciences</div>
                     </div>
                     <a href="{% url 'juin' %}" class="footer-juin-pill">
@@ -1890,7 +1890,7 @@
                 <div class="footer-divider"></div>
 
                 <div class="footer-bottom">
-                    <p>&copy; {% now "Y" %} COM.S.AS — Tous droits réservés</p>
+                    <p>&copy; {% now "Y" %} COM.S.AS, Tous droits réservés</p>
                     <p>Fait avec <span class="heart">♥</span> par la <strong style="color:rgba(255,255,255,.5);">Team
                             Tech COM.S.AS</strong></p>
                 </div>

@@ -137,7 +137,7 @@ def send_present_certificates(request, pk):
                 reg.refresh_from_db()
                 
             # 3. Préparer l'email officiel
-            subject = f"Votre Attestation de Participation — {event.title_fr}"
+            subject = f"Votre Attestation de Participation, {event.title_fr}"
             html_content = render_to_string('emails/event_certificate_delivery.html', {
                 'participant_name': reg.nom_prenom,
                 'event_title': event.title_fr,
@@ -220,7 +220,7 @@ def send_single_certificate(request, registration_id):
             generate_badge(registration)
             registration.refresh_from_db()
             
-        subject = f"Votre Attestation de Participation — {event.title_fr}"
+        subject = f"Votre Attestation de Participation, {event.title_fr}"
         html_content = render_to_string('emails/event_certificate_delivery.html', {
             'participant_name': registration.nom_prenom,
             'event_title': event.title_fr,

@@ -1,0 +1,152 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}COFESTI 2026, Gestion Sports & Gaming{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fas fa-futbol me-2 text-primary"></i>Sports & Gaming COFESTI</h3>
+        <p class="text-muted mb-0">Créez ou modifiez chaque tournoi (titre, frais, lieu, règlement, statut) et gérez les équipes inscrites.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#newTournamentModal">
+            <i class="fas fa-plus me-1"></i>Nouveau Tournoi
+        </button>
+        <a href="{% url 'cofesti_sports' %}" target="_blank" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="fas fa-external-link-alt me-1"></i>Page publique
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="mb-0 fw-bold">Tournois ({{ tournaments|length }})</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tournoi & Lieu</th>
+                    <th>Catégorie</th>
+                    <th class="text-end">Frais</th>
+                    <th class="text-center">Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tournaments %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ t.title }}</div>
+                        <div class="small text-muted">{{ t.location|default:"Campus UY1" }}</div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ t.get_category_display }}</span></td>
+                    <td class="text-end fw-semibold">{{ t.registration_fee|floatformat:0 }} FCFA</td>
+                    <td class="text-center">
+                        {% if t.is_open %}<span class="badge bg-success">Ouvert</span>{% else %}<span class="badge bg-secondary">Fermé</span>{% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="collapse" data-bs-target="#editTourn{{ t.id }}">Modifier</button>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="toggle_tournament">
+                            <input type="hidden" name="tournament_id" value="{{ t.id }}">
+                            <button type="submit" class="btn btn-sm {% if t.is_open %}btn-outline-danger{% else %}btn-success{% endif %} rounded-pill">
+                                {% if t.is_open %}Fermer{% else %}Ouvrir{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr class="collapse" id="editTourn{{ t.id }}">
+                    <td colspan="5" class="bg-light">
+                        <form method="post" class="row g-2 p-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_tournament">
+                            <input type="hidden" name="tournament_id" value="{{ t.id }}">
+                            <div class="col-md-4"><label class="small fw-bold">Titre</label><input name="title" value="{{ t.title }}" class="form-control form-control-sm" required></div>
+                            <div class="col-md-3"><label class="small fw-bold">Catégorie</label>
+                                <select name="category" class="form-select form-select-sm">
+                                    {% for val, lbl in category_choices %}<option value="{{ val }}" {% if t.category == val %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2"><label class="small fw-bold">Frais (FCFA)</label><input type="number" name="registration_fee" value="{{ t.registration_fee|floatformat:0 }}" class="form-control form-control-sm"></div>
+                            <div class="col-md-3"><label class="small fw-bold">Lieu</label><input name="location" value="{{ t.location }}" class="form-control form-control-sm"></div>
+                            <div class="col-md-9"><label class="small fw-bold">Règlement / Description</label><input name="rules_summary" value="{{ t.rules_summary }}" class="form-control form-control-sm"></div>
+                            <div class="col-md-3 d-flex align-items-end justify-content-between">
+                                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_open" {% if t.is_open %}checked{% endif %}><label class="small fw-bold">Ouvert</label></div>
+                                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold">Enregistrer</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">Aucun tournoi configuré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius: 16px;">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="mb-0 fw-bold">Équipes Inscrites ({{ teams|length }})</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Équipe</th>
+                    <th>Tournoi</th>
+                    <th>Capitaine / Contact</th>
+                    <th class="text-center">Paiement</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in teams %}
+                <tr>
+                    <td class="fw-bold">{{ team.name }}<div class="small text-muted fw-normal">{{ team.level_or_class }}</div></td>
+                    <td>{{ team.tournament.title }}</td>
+                    <td class="small">{{ team.captain_name }}<br>{{ team.captain_phone }}</td>
+                    <td class="text-center">
+                        {% if team.is_confirmed %}<span class="badge bg-success">Payé & Confirmé</span>{% else %}<span class="badge bg-warning text-dark">Payer plus tard</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="team_id" value="{{ team.id }}">
+                            {% if not team.is_confirmed %}
+                            <button name="action" value="mark_team_paid" class="btn btn-sm btn-outline-success rounded-pill">Confirmer Paiement</button>
+                            {% endif %}
+                            <button name="action" value="delete_team" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer cette équipe ?');"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">Aucune équipe inscrite pour le moment.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modale Nouveau Tournoi -->
+<div class="modal fade" id="newTournamentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post" class="modal-content rounded-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_tournament">
+            <div class="modal-header"><h5 class="modal-title fw-bold">Nouveau Tournoi Sports / Gaming</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-12"><label class="small fw-bold">Titre *</label><input name="title" required class="form-control"></div>
+                <div class="col-6"><label class="small fw-bold">Catégorie</label><select name="category" class="form-select">{% for val, lbl in category_choices %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}</select></div>
+                <div class="col-6"><label class="small fw-bold">Frais (FCFA)</label><input type="number" name="registration_fee" value="5000" class="form-control"></div>
+                <div class="col-12"><label class="small fw-bold">Lieu</label><input name="location" value="Campus UY1" class="form-control"></div>
+                <div class="col-12"><label class="small fw-bold">Règlement / Description</label><textarea name="rules_summary" rows="2" class="form-control"></textarea></div>
+                <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_open" checked><label class="small fw-bold">Inscriptions ouvertes</label></div></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button><button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Créer</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

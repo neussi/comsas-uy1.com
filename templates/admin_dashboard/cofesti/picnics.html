@@ -1,0 +1,147 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}COFESTI 2026, Gestion Pique-niques & Excursions{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold mb-1"><i class="fas fa-umbrella-beach me-2 text-primary"></i>Pique-niques & Excursions COFESTI</h3>
+        <p class="text-muted mb-0">Créez ou modifiez chaque sortie (thème, lieu, date, tarif, description) et gérez les réservations & billets.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#newPicnicModal">
+            <i class="fas fa-plus me-1"></i>Nouvelle Sortie
+        </button>
+        <a href="{% url 'cofesti_picnics' %}" target="_blank" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="fas fa-external-link-alt me-1"></i>Page publique
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="mb-0 fw-bold">Sorties & Pique-niques ({{ picnics|length }})</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Thème</th>
+                    <th>Lieu</th>
+                    <th>Date</th>
+                    <th class="text-end">Tarif</th>
+                    <th class="text-center">Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in picnics %}
+                <tr>
+                    <td class="fw-bold">{{ p.theme }}</td>
+                    <td>{{ p.location }}</td>
+                    <td class="small">{{ p.picnic_date|date:"d/m/Y" }}</td>
+                    <td class="text-end fw-semibold">{{ p.price|floatformat:0 }} FCFA</td>
+                    <td class="text-center">
+                        {% if p.is_active %}<span class="badge bg-success">Ouvert</span>{% else %}<span class="badge bg-secondary">Fermé</span>{% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="collapse" data-bs-target="#editPic{{ p.id }}">Modifier</button>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="toggle_picnic">
+                            <input type="hidden" name="picnic_id" value="{{ p.id }}">
+                            <button type="submit" class="btn btn-sm {% if p.is_active %}btn-outline-danger{% else %}btn-success{% endif %} rounded-pill">
+                                {% if p.is_active %}Fermer{% else %}Ouvrir{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                <tr class="collapse" id="editPic{{ p.id }}">
+                    <td colspan="6" class="bg-light">
+                        <form method="post" class="row g-2 p-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_picnic">
+                            <input type="hidden" name="picnic_id" value="{{ p.id }}">
+                            <div class="col-md-4"><label class="small fw-bold">Thème</label><input name="theme" value="{{ p.theme }}" class="form-control form-control-sm" required></div>
+                            <div class="col-md-3"><label class="small fw-bold">Lieu</label><input name="location" value="{{ p.location }}" class="form-control form-control-sm"></div>
+                            <div class="col-md-2"><label class="small fw-bold">Date</label><input type="date" name="picnic_date" value="{{ p.picnic_date|date:'Y-m-d' }}" class="form-control form-control-sm"></div>
+                            <div class="col-md-3"><label class="small fw-bold">Tarif (FCFA)</label><input type="number" name="price" value="{{ p.price|floatformat:0 }}" class="form-control form-control-sm"></div>
+                            <div class="col-md-9"><label class="small fw-bold">Description</label><input name="description" value="{{ p.description }}" class="form-control form-control-sm"></div>
+                            <div class="col-md-3 d-flex align-items-end justify-content-between">
+                                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_active" {% if p.is_active %}checked{% endif %}><label class="small fw-bold">Ouvert</label></div>
+                                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold">Enregistrer</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Aucune sortie configurée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="border-radius: 16px;">
+    <div class="card-header bg-white border-bottom py-3">
+        <h5 class="mb-0 fw-bold">Réservations & Billets ({{ bookings|length }})</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Participant</th>
+                    <th>Sortie</th>
+                    <th>Code Billet</th>
+                    <th class="text-center">Paiement</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td class="fw-bold">{{ b.full_name }}<div class="small text-muted fw-normal">{{ b.level }} | {{ b.phone }}</div></td>
+                    <td>{{ b.picnic.theme }}</td>
+                    <td class="small font-monospace">{{ b.ticket_code|default:"-" }}</td>
+                    <td class="text-center">
+                        {% if b.is_paid %}<span class="badge bg-success">Payé</span>{% else %}<span class="badge bg-warning text-dark">Payer plus tard</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="booking_id" value="{{ b.id }}">
+                            {% if not b.is_paid %}
+                            <button name="action" value="mark_booking_paid" class="btn btn-sm btn-outline-success rounded-pill">Confirmer Paiement</button>
+                            {% endif %}
+                            <button name="action" value="delete_booking" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer cette réservation ?');"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">Aucune réservation pour le moment.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modale Nouvelle Sortie -->
+<div class="modal fade" id="newPicnicModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post" class="modal-content rounded-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_picnic">
+            <div class="modal-header"><h5 class="modal-title fw-bold">Nouvelle Sortie / Pique-nique</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-12"><label class="small fw-bold">Thème *</label><input name="theme" required class="form-control"></div>
+                <div class="col-6"><label class="small fw-bold">Lieu *</label><input name="location" required class="form-control"></div>
+                <div class="col-6"><label class="small fw-bold">Date *</label><input type="date" name="picnic_date" required class="form-control"></div>
+                <div class="col-12"><label class="small fw-bold">Tarif (FCFA)</label><input type="number" name="price" value="5000" class="form-control"></div>
+                <div class="col-12"><label class="small fw-bold">Description / Programme</label><textarea name="description" rows="2" class="form-control"></textarea></div>
+                <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_active" checked><label class="small fw-bold">Réservations ouvertes</label></div></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button><button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Créer</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}

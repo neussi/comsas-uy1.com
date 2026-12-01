@@ -1,7 +1,7 @@
 {% extends 'admin_dashboard/base.html' %}
 {% load static %}
 
-{% block page_title %}Codes d'inscription — {{ event.title_fr }}{% endblock %}
+{% block page_title %}Codes d'inscription, {{ event.title_fr }}{% endblock %}
 {% block page_icon %}key{% endblock %}
 
 {% block content %}
@@ -222,7 +222,7 @@
                                         <div class="small text-muted">{{ c.used_by.email }}</div>
                                     </div>
                                     {% else %}
-                                    <span class="text-muted small">— Non attribué —</span>
+                                    <span class="text-muted small">- Non attribué -</span>
                                     {% endif %}
                                 </td>
                                 <td class="text-end pe-4">
