@@ -159,7 +159,7 @@
                                     {{ participant.first_name }} {{ participant.last_name }}
                                 </h4>
                                 <div class="small text-muted mb-1">
-                                    <strong>Rôle :</strong> {% if role == 'mentor' %}Parrain / Co-parrain (Gratuit, 0 FCFA){% else %}Filleul Académique (5 000 FCFA){% endif %}
+                                    <strong>Rôle :</strong> {% if role == 'mentor' %}{% if participant.role == 'co_parrain' %}Co-parrain (Gratuit, 0 FCFA){% else %}Parrain (Gratuit, 0 FCFA){% endif %}{% else %}Filleul Académique (5 000 FCFA){% endif %}
                                 </div>
                                 <div class="small text-muted mb-2">
                                     <strong>Filière / Option :</strong> {{ participant.filiere_option|default:"Informatique UY1" }}

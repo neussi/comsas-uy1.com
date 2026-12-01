@@ -432,9 +432,12 @@
                                             <span class="text-muted fw-semibold"><i class="fas fa-users me-1" style="color: var(--rose);"></i> Format d'équipe :</span>
                                             <span class="fw-bold text-dark">{{ tournament.min_players }} à {{ tournament.max_players }} joueurs</span>
                                         </div>
-                                        <div class="d-flex align-items-center justify-content-between small">
-                                            <span class="text-muted fw-semibold"><i class="fas fa-shield-alt me-1" style="color: var(--rose);"></i> Équipes inscrites :</span>
-                                            <span class="badge rounded-pill" style="background: var(--rose); color: #fff;">{{ tournament.teams.count }} équipe{{ tournament.teams.count|pluralize }}</span>
+                                        <div class="d-flex align-items-center justify-content-between small mb-1">
+                                            <span class="text-muted fw-semibold"><i class="fas fa-shield-alt me-1" style="color: var(--rose);"></i> Places :</span>
+                                            <span class="badge rounded-pill" style="background: var(--rose); color: #fff;">{{ tournament.registered_count }} / {{ tournament.max_teams }} ({{ tournament.remaining_places }} restantes)</span>
+                                        </div>
+                                        <div class="progress rounded-pill mt-1" style="height: 8px; background: #fce4ec;">
+                                            <div class="progress-bar rounded-pill" style="width: {{ tournament.progress_percent }}%; background: var(--gradient);"></div>
                                         </div>
                                     </div>
                                 </div>

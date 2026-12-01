@@ -380,9 +380,16 @@ class MentorRegistrationForm(forms.ModelForm):
     class Meta:
         model = Mentor
         fields = [
-            'first_name', 'last_name', 'phone', 'email', 'cycle', 'level', 'filiere_option',
+            'first_name', 'last_name', 'phone', 'email', 'role', 'cycle', 'level', 'filiere_option',
             'specialty', 'profession', 'company', 'years_of_experience', 'bio', 'photo', 'max_mentees', 'pay_later'
         ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['role'].required = False
+
+    def clean_role(self):
+        return self.cleaned_data.get('role') or 'parrain'
 
     def clean_photo(self):
         photo = self.cleaned_data.get('photo')

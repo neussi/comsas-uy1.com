@@ -459,9 +459,10 @@ def cofesti_sponsorship(request):
                 edition.sponsorship_registrations_open = request.POST.get('sponsorship_registrations_open') == 'on'
                 try:
                     edition.mentee_gala_fee = Decimal(request.POST.get('mentee_gala_fee', edition.mentee_gala_fee))
+                    edition.sponsorship_max_places = max(1, int(request.POST.get('sponsorship_max_places', edition.sponsorship_max_places)))
                 except Exception:
                     pass
-                edition.save(update_fields=['sponsorship_registrations_open', 'mentee_gala_fee'])
+                edition.save(update_fields=['sponsorship_registrations_open', 'mentee_gala_fee', 'sponsorship_max_places'])
             if session:
                 session.name = request.POST.get('session_name', session.name).strip() or session.name
                 session.description = request.POST.get('session_description', session.description).strip()
@@ -533,12 +534,16 @@ def cofesti_sponsorship(request):
             match_obj.delete()
             messages.success(request, "Binôme supprimé.")
         elif action == 'add_mentor' and session:
+            role_val = request.POST.get('role', 'parrain').strip()
+            if role_val not in ('parrain', 'co_parrain'):
+                role_val = 'parrain'
             m = Mentor.objects.create(
                 session=session,
                 first_name=request.POST.get('first_name', '').strip(),
                 last_name=request.POST.get('last_name', '').strip(),
                 email=request.POST.get('email', '').strip(),
                 phone=request.POST.get('phone', '').strip(),
+                role=role_val,
                 level=request.POST.get('level', 'M2').strip(),
                 filiere_option=request.POST.get('filiere_option', 'Informatique UY1').strip(),
                 profession=request.POST.get('profession', 'Étudiant / Professionnel').strip(),

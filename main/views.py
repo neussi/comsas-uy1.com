@@ -873,9 +873,25 @@ from .forms import MentorRegistrationForm, MenteeRegistrationForm
 def sponsorship_home(request):
     """Page d'accueil du parrainage"""
     active_session = SponsorshipSession.objects.filter(is_active=True).first()
-    
+    edition = _get_cofesti_edition()
+    sp_max = edition.sponsorship_max_places if edition else 350
+    sp_mentors = Mentor.objects.filter(role='parrain').count()
+    sp_coparrains = Mentor.objects.filter(role='co_parrain').count()
+    sp_mentees = Mentee.objects.count()
+    sp_total = sp_mentors + sp_coparrains + sp_mentees
+    sp_remaining = max(0, sp_max - sp_total)
+    sp_percent = min(100, int(round((sp_total / sp_max) * 100))) if sp_max else 0
+
     context = {
         'active_session': active_session,
+        'edition': edition,
+        'sp_max': sp_max,
+        'sp_total': sp_total,
+        'sp_mentors': sp_mentors,
+        'sp_coparrains': sp_coparrains,
+        'sp_mentees': sp_mentees,
+        'sp_remaining': sp_remaining,
+        'sp_percent': sp_percent,
     }
     return render(request, 'main/sponsorship/home.html', context)
 
@@ -934,9 +950,12 @@ def register_mentor(request):
         else:
             messages.error(request, _("Veuillez corriger les erreurs indiquées dans le formulaire, notamment la photo portrait obligatoire."))
     else:
-        form = MentorRegistrationForm()
+        initial_role = request.GET.get('role', 'parrain')
+        if initial_role not in ('parrain', 'co_parrain'):
+            initial_role = 'parrain'
+        form = MentorRegistrationForm(initial={'role': initial_role})
 
-    return render(request, 'main/sponsorship/register_mentor.html', {'form': form, 'session': active_session})
+    return render(request, 'main/sponsorship/register_mentor.html', {'form': form, 'session': active_session, 'selected_role': request.POST.get('role') or request.GET.get('role', 'parrain')})
 
 def register_mentee(request):
     """Inscription Filleul (Frais de participation: 5 000 FCFA avec Pass Soirée)"""
@@ -2979,6 +2998,11 @@ def cofesti_miss_master(request, year=None):
     if current_tab not in ['miss', 'master', 'voice', 'stats']:
         current_tab = 'miss'
 
+    mm_registered = edition.candidates.count() if edition else 0
+    mm_max = edition.miss_master_max_places if edition else 30
+    mm_remaining = max(0, mm_max - mm_registered)
+    mm_percent = min(100, int(round((mm_registered / mm_max) * 100))) if mm_max else 0
+
     context = {
         'edition': edition,
         'current_tab': current_tab,
@@ -2988,6 +3012,10 @@ def cofesti_miss_master(request, year=None):
         'miss_count': len(candidates_miss),
         'master_count': len(candidates_master),
         'voice_count': len(candidates_voice),
+        'mm_registered': mm_registered,
+        'mm_max': mm_max,
+        'mm_remaining': mm_remaining,
+        'mm_percent': mm_percent,
         'total_votes_miss': total_votes_miss,
         'total_votes_master': total_votes_master,
         'leader_miss': leader_miss,
@@ -3131,12 +3159,26 @@ def cofesti_sponsorship(request, year=None):
     """Page Soirée de Parrainage & Gala (Restaurant N°2)"""
     from .cofesti_programme_data import COFESTI_ACTIVITIES_BY_SLUG, COFESTI_DOMAINES_RAPPROCHEMENT, COFESTI_PAYMENT_ANTIPHISHING
     edition = _get_cofesti_edition(year)
-    
+    sp_max = edition.sponsorship_max_places if edition else 350
+    sp_mentors = Mentor.objects.filter(role='parrain').count()
+    sp_coparrains = Mentor.objects.filter(role='co_parrain').count()
+    sp_mentees = Mentee.objects.count()
+    sp_total = sp_mentors + sp_coparrains + sp_mentees
+    sp_remaining = max(0, sp_max - sp_total)
+    sp_percent = min(100, int(round((sp_total / sp_max) * 100))) if sp_max else 0
+
     context = {
         'edition': edition,
         'parrainage_data': COFESTI_ACTIVITIES_BY_SLUG.get('parrainage'),
         'domaines_rapprochement': COFESTI_DOMAINES_RAPPROCHEMENT,
         'payment_antiphishing': COFESTI_PAYMENT_ANTIPHISHING,
+        'sp_max': sp_max,
+        'sp_total': sp_total,
+        'sp_mentors': sp_mentors,
+        'sp_coparrains': sp_coparrains,
+        'sp_mentees': sp_mentees,
+        'sp_remaining': sp_remaining,
+        'sp_percent': sp_percent,
     }
     return render(request, 'main/cofesti/sponsorship.html', context)
 

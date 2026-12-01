@@ -288,6 +288,17 @@
                 </button>
             </div>
 
+            <!-- Jauge de places candidatures Miss & Master -->
+            <div class="mx-auto mb-3 p-3 rounded-4 bg-white shadow-sm text-start" style="max-width: 680px; border: 1px solid var(--rose-border);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-1">
+                    <span class="fw-bold text-dark"><i class="fas fa-crown me-1" style="color: var(--rose);"></i>Candidatures enregistrées : <span style="color: var(--rose);">{{ mm_registered }}</span> / {{ mm_max }} places</span>
+                    <span class="badge rounded-pill px-2.5 py-1 fw-bold" style="background: var(--rose-pale); color: var(--rose);">{{ mm_remaining }} places restantes ({{ mm_percent }}%)</span>
+                </div>
+                <div class="progress rounded-pill" style="height: 10px; background: #fce4ec;">
+                    <div class="progress-bar rounded-pill" style="width: {{ mm_percent }}%; background: var(--gradient);"></div>
+                </div>
+            </div>
+
             <!-- Affiche officielle & Barème de notation Miss/Master -->
             <div class="row justify-content-center mt-4 text-start">
                 <div class="col-lg-10">

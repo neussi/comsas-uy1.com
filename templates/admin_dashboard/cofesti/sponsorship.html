@@ -84,13 +84,17 @@
             <form method="post" class="row g-3">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="update_sponsorship_settings">
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <label class="form-label small fw-bold">Nom de la session</label>
                     <input type="text" name="session_name" value="{{ session.name|default:'Session 2025/2026' }}" class="form-control rounded-3">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label small fw-bold">Tarif Filleul (FCFA)</label>
                     <input type="number" name="mentee_gala_fee" value="{{ edition.mentee_gala_fee|default:5000|floatformat:0 }}" class="form-control rounded-3">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Places Max</label>
+                    <input type="number" name="sponsorship_max_places" value="{{ edition.sponsorship_max_places|default:350 }}" min="1" class="form-control rounded-3">
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <div class="form-check form-switch mb-2">
@@ -277,7 +281,10 @@
                     <tbody>
                         {% for m in mentors %}
                         <tr>
-                            <td class="fw-bold">{{ m.first_name }} {{ m.last_name }}</td>
+                            <td class="fw-bold">
+                                {{ m.first_name }} {{ m.last_name }}
+                                {% if m.role == 'co_parrain' %}<span class="badge bg-info-subtle text-dark ms-1">Co-parrain</span>{% else %}<span class="badge bg-primary-subtle text-primary ms-1">Parrain</span>{% endif %}
+                            </td>
                             <td class="small">{{ m.level }}<br>{{ m.profession|truncatechars:50 }}</td>
                             <td class="small">{{ m.phone }}<br>{{ m.email }}</td>
                             <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ m.active_matches }}</span></td>
@@ -309,6 +316,13 @@
             <input type="hidden" name="action" value="add_mentor">
             <div class="modal-header"><h5 class="modal-title fw-bold">Ajouter un Parrain / Co-parrain</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body row g-3">
+                <div class="col-12">
+                    <label class="form-label small fw-bold">Rôle *</label>
+                    <select name="role" class="form-select">
+                        <option value="parrain" selected>Parrain (L3, Master, Pro)</option>
+                        <option value="co_parrain">Co-parrain (Licence 2 / ICT-L2)</option>
+                    </select>
+                </div>
                 <div class="col-6"><label class="form-label small fw-bold">Prénom *</label><input name="first_name" required class="form-control"></div>
                 <div class="col-6"><label class="form-label small fw-bold">Nom *</label><input name="last_name" required class="form-control"></div>
                 <div class="col-6"><label class="form-label small fw-bold">Email *</label><input type="email" name="email" required class="form-control"></div>

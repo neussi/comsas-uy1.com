@@ -778,8 +778,12 @@ class Mentor(models.Model):
         ('PHD', 'Doctorat / PhD'),
         ('ALUMNI', 'Alumni / Professionnel en poste'),
     ]
+    ROLE_CHOICES = [
+        ('parrain', 'Parrain (L3, Master, Doctorat, Professionnel)'),
+        ('co_parrain', 'Co-parrain (Licence 2 / ICT-L2)'),
+    ]
     CYCLE_CHOICES = [
-        ('licence', 'Licence (L3)'),
+        ('licence', 'Licence (L2, L3)'),
         ('mis', 'Master Informatique Spécialisé (MIS)'),
         ('master', 'Master Recherche (M1, M2)'),
         ('doctorat', 'Doctorat (PhD)'),
@@ -806,6 +810,7 @@ class Mentor(models.Model):
     last_name = models.CharField(max_length=100, verbose_name="Nom")
     phone = models.CharField(max_length=30, verbose_name="Téléphone")
     email = models.EmailField(verbose_name="Email")
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='parrain', verbose_name="Rôle (Parrain / Co-parrain)")
     cycle = models.CharField(max_length=50, choices=CYCLE_CHOICES, default='professionnel', verbose_name="Cycle d'études ou statut")
     level = models.CharField(max_length=20, choices=LEVEL_CHOICES, verbose_name="Niveau")
     filiere_option = models.CharField(max_length=500, blank=True, default="", verbose_name="Filière ou Option")
@@ -1959,7 +1964,11 @@ class CofestiEdition(models.Model):
     # Tarification (en FCFA)
     vote_unit_price = models.DecimalField(max_digits=8, decimal_places=2, default=100.00, verbose_name="Tarif unitaire d'un vote (FCFA)")
     mentee_gala_fee = models.DecimalField(max_digits=10, decimal_places=2, default=5000.00, verbose_name="Contribution Filleul (FCFA)")
-    mentor_gala_fee = models.DecimalField(max_digits=10, decimal_places=2, default=5000.00, verbose_name="Contribution Parrain (FCFA)")
+    mentor_gala_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0.00, verbose_name="Contribution Parrain (FCFA)")
+
+    # Capacités & Places disponibles
+    sponsorship_max_places = models.PositiveIntegerField(default=350, verbose_name="Nombre de places Parrainage & Gala")
+    miss_master_max_places = models.PositiveIntegerField(default=30, verbose_name="Places Candidats Miss & Master")
     
     # Supervision & Direction du Comité
     supervisor_name = models.CharField(max_length=200, default="NGUE MBONG André Fitzgerald", verbose_name="Superviseur Général (VP Culture & Sport)")
@@ -2171,7 +2180,22 @@ class CofestiSportTournament(models.Model):
     rules_summary = models.TextField(blank=True, verbose_name="Règles et format de jeu")
     location = models.CharField(max_length=200, default="Stade du campus UY1 / Salle dédiée", verbose_name="Lieu")
     is_open = models.BooleanField(default=True, verbose_name="Inscriptions ouvertes")
+    max_teams = models.PositiveIntegerField(default=16, verbose_name="Nombre max d'équipes / places")
     order = models.PositiveIntegerField(default=0, verbose_name="Ordre d'affichage")
+
+    @property
+    def registered_count(self):
+        return self.teams.count()
+
+    @property
+    def remaining_places(self):
+        return max(0, self.max_teams - self.registered_count)
+
+    @property
+    def progress_percent(self):
+        if not self.max_teams:
+            return 0
+        return min(100, int(round((self.registered_count / self.max_teams) * 100)))
 
     class Meta:
         verbose_name = "Tournoi / Discipline Sportive COFESTI"
@@ -2215,7 +2239,22 @@ class CofestiPicnic(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2, default=5000.00, verbose_name="Frais par personne (FCFA)")
     description = models.TextField(blank=True, verbose_name="Description / Ambiance")
     is_active = models.BooleanField(default=True, verbose_name="Sortie ouverte aux réservations")
+    max_places = models.PositiveIntegerField(default=100, verbose_name="Nombre de places max")
     order = models.PositiveIntegerField(default=1, verbose_name="Ordre chronologique")
+
+    @property
+    def registered_count(self):
+        return self.bookings.count()
+
+    @property
+    def remaining_places(self):
+        return max(0, self.max_places - self.registered_count)
+
+    @property
+    def progress_percent(self):
+        if not self.max_places:
+            return 0
+        return min(100, int(round((self.registered_count / self.max_places) * 100)))
 
     class Meta:
         verbose_name = "Pique-Nique & Cinéma COFESTI"
