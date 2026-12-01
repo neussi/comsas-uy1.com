@@ -198,7 +198,7 @@
             font-weight: 700;
         }
 
-        /* Collapsible Sidebar Groups */
+        /* Collapsible Sidebar Groups - Refined Rose & White UI */
         .menu-group {
             margin-bottom: 0.35rem;
         }
@@ -208,50 +208,84 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0.65rem 0.9rem;
-            border: none;
+            padding: 0.7rem 0.95rem;
+            border: 1px solid transparent;
             background: transparent;
-            color: var(--text-primary);
+            color: #334155;
             font-weight: 700;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
-            border-radius: var(--border-radius);
+            letter-spacing: 0.45px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: var(--transition);
+            transition: all 0.22s ease;
         }
 
-        .menu-group-toggle:hover,
-        .menu-group-toggle[aria-expanded="true"] {
-            background-color: rgba(233, 30, 99, 0.08);
+        .menu-group-toggle:hover {
+            background: #fdf2f6;
             color: var(--primary-color);
+            border-color: rgba(233, 30, 99, 0.14);
+        }
+
+        .menu-group-toggle[aria-expanded="true"] {
+            background: linear-gradient(135deg, rgba(233, 30, 99, 0.1) 0%, rgba(240, 98, 146, 0.06) 100%);
+            color: var(--primary-color);
+            border-color: rgba(233, 30, 99, 0.18);
         }
 
         .menu-group-toggle .group-label {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.7rem;
+        }
+
+        .menu-group-toggle .group-label i {
+            width: 1.2rem;
+            text-align: center;
+            font-size: 0.95rem;
         }
 
         .menu-group-toggle .group-chevron {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
+            opacity: 0.65;
             transition: transform 0.25s ease;
         }
 
         .menu-group-toggle[aria-expanded="true"] .group-chevron {
             transform: rotate(180deg);
+            opacity: 1;
         }
 
         .menu-submenu {
-            padding-left: 0.65rem;
-            margin-top: 0.2rem;
-            border-left: 2px solid rgba(233, 30, 99, 0.16);
-            margin-left: 1rem;
+            padding: 0.25rem 0 0.25rem 0.65rem;
+            margin-top: 0.25rem;
+            border-left: 2px solid rgba(233, 30, 99, 0.2);
+            margin-left: 1.15rem;
         }
 
         .menu-submenu .menu-link {
-            padding: 0.52rem 0.85rem;
-            font-size: 0.88rem;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.86rem;
+            border-radius: 10px;
+            color: #475569;
+            margin-bottom: 0.18rem;
+            transition: all 0.2s ease;
+        }
+
+        .menu-submenu .menu-link:hover {
+            background: #fdf2f6;
+            color: var(--primary-color);
+            transform: translateX(3px);
+        }
+
+        .menu-submenu .menu-link.active {
+            background: linear-gradient(135deg, #E91E63 0%, #f06292 100%);
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(233, 30, 99, 0.25);
+        }
+
+        .menu-submenu .menu-link.active i {
+            color: #ffffff !important;
         }
 
         /* MAIN CONTENT WRAPPER */

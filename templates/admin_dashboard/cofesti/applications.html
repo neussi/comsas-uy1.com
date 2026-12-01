@@ -8,14 +8,19 @@
         <h3 class="fw-bold mb-1"><i class="fas fa-rocket me-2 text-primary"></i>Activités du Programme, Projets & Castings</h3>
         <p class="text-muted mb-0">Modifiez les informations de chaque activité COFESTI (titre, description, lieu, tarif, statut) et gérez les dossiers déposés.</p>
     </div>
-    <form method="get" class="d-flex gap-2">
-        <select name="activity" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
-            <option value="">Toutes les activités COFESTI</option>
-            {% for act in activities %}
-            <option value="{{ act.slug }}" {% if slug_filter == act.slug %}selected{% endif %}>{{ act.title }}</option>
-            {% endfor %}
-        </select>
-    </form>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin_cofesti_export_pdf' 'applications' %}{% if slug_filter %}?activity={{ slug_filter }}{% endif %}" class="btn btn-dark rounded-pill px-3 fw-bold">
+            <i class="fas fa-file-pdf me-1 text-danger"></i>Exporter PDF
+        </a>
+        <form method="get" class="d-flex gap-2">
+            <select name="activity" class="form-select form-select-sm rounded-pill" onchange="this.form.submit()">
+                <option value="">Toutes les activités COFESTI</option>
+                {% for act in activities %}
+                <option value="{{ act.slug }}" {% if slug_filter == act.slug %}selected{% endif %}>{{ act.title }} ({{ act.apps_total }})</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
 </div>
 
 <!-- Gestion des Activités COFESTI -->

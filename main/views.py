@@ -3006,6 +3006,9 @@ def cofesti_candidate_apply(request, year=None):
     if not edition:
         messages.error(request, _("Édition COFESTI introuvable."))
         return redirect('cofesti_home')
+    if not edition.miss_master_active:
+        messages.warning(request, _("Les inscriptions au concours Miss & Master sont actuellement clôturées par le comité."))
+        return redirect('cofesti_miss_master')
 
     from .forms import CofestiCandidateApplicationForm
     from .models import CofestiCandidatePhoto

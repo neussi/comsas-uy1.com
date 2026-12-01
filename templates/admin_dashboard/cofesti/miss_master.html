@@ -5,145 +5,249 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h3 class="fw-bold mb-1"><i class="fas fa-crown me-2 text-primary"></i>Miss & Master COFESTI</h3>
-        <p class="text-muted mb-0">Validez les candidatures, confirmez les paiements (2 000 FCFA) et pilotez les votes en ligne (100 FCFA / voix).</p>
+        <span class="badge rounded-pill px-3 py-1 mb-2 fw-bold" style="background: rgba(233, 30, 99, 0.1); color: #E91E63;">
+            <i class="fas fa-crown me-1"></i>CONCOURS MISS & MASTER
+        </span>
+        <h3 class="fw-bold mb-1">Pilotage Miss & Master COFESTI</h3>
+        <p class="text-muted mb-0">Arrêtez ou ouvrez les inscriptions, lancez ou arrêtez les votes en ligne (100 FCFA/voix) et publiez les résultats.</p>
     </div>
-    {% if edition %}
     <div class="d-flex flex-wrap gap-2">
-        <form method="post" class="d-inline">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="toggle_voting">
-            <button type="submit" class="btn {% if edition.miss_master_voting_open %}btn-danger{% else %}btn-success{% endif %} rounded-pill px-4 fw-bold">
-                <i class="fas {% if edition.miss_master_voting_open %}fa-pause{% else %}fa-play{% endif %} me-1"></i>
-                {% if edition.miss_master_voting_open %}Suspendre les votes{% else %}Lancer les votes en ligne{% endif %}
-            </button>
-        </form>
-        <a href="{% url 'cofesti_miss_master' %}" target="_blank" class="btn btn-outline-primary rounded-pill px-3">
-            <i class="fas fa-external-link-alt me-1"></i>Voir la page publique
+        <a href="{% url 'admin_cofesti_export_pdf' 'miss_master' %}" class="btn btn-dark rounded-pill px-3 fw-bold">
+            <i class="fas fa-file-pdf me-1 text-danger"></i>Exporter Classement PDF
+        </a>
+        <a href="{% url 'cofesti_miss_master' %}" target="_blank" class="btn btn-outline-secondary rounded-pill px-3">
+            <i class="fas fa-external-link-alt me-1"></i>Page publique
         </a>
     </div>
-    {% endif %}
 </div>
 
-<!-- Miss -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
-    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-        <h5 class="mb-0 fw-bold text-primary"><i class="fas fa-venus me-2"></i>Candidates Miss ({{ miss_list|length }})</h5>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Candidate</th>
-                    <th>Niveau / Contact</th>
-                    <th class="text-center">Frais (2 000 F)</th>
-                    <th class="text-center">Statut</th>
-                    <th class="text-center">Voix</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for c in miss_list %}
-                <tr>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            {% if c.photo %}
-                            <img src="{{ c.photo.url }}" alt="{{ c.name }}" class="rounded-circle object-fit-cover" style="width: 44px; height: 44px;">
+<!-- 3 Contrôles de Pilotage Complets -->
+{% if edition %}
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="small text-muted fw-bold text-uppercase">1. Inscriptions / Candidatures</div>
+                        <div class="mt-1">
+                            {% if edition.miss_master_active %}
+                            <span class="badge bg-success-subtle text-success px-3 py-1">Ouvertes</span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger px-3 py-1">Arrêtées</span>
                             {% endif %}
-                            <div>
-                                <div class="fw-bold">{{ c.name }}</div>
-                                <div class="small text-muted">{{ c.photos.count|add:1 }} photo(s)</div>
-                            </div>
                         </div>
-                    </td>
-                    <td class="small">{{ c.level }}<br>{{ c.phone }}</td>
-                    <td class="text-center">
-                        {% if c.is_paid %}<span class="badge bg-success">Payé</span>{% else %}<span class="badge bg-warning text-dark">Non payé</span>{% endif %}
-                    </td>
-                    <td class="text-center">
-                        {% if c.is_approved %}<span class="badge bg-primary">Validée</span>{% else %}<span class="badge bg-secondary">En attente</span>{% endif %}
-                    </td>
-                    <td class="text-center fw-bold fs-6">{{ c.votes_count }}</td>
-                    <td class="text-end">
-                        <form method="post" class="d-inline">
-                            {% csrf_token %}
-                            <input type="hidden" name="candidate_id" value="{{ c.id }}">
-                            <button name="action" value="toggle_approve" class="btn btn-sm {% if c.is_approved %}btn-outline-secondary{% else %}btn-primary{% endif %} rounded-pill">
-                                {% if c.is_approved %}Retirer{% else %}Valider{% endif %}
-                            </button>
-                            {% if not c.is_paid %}
-                            <button name="action" value="mark_paid" class="btn btn-sm btn-outline-success rounded-pill">Payé</button>
+                    </div>
+                    <i class="fas fa-user-edit fa-lg text-primary opacity-75"></i>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_active">
+                    <button type="submit" class="btn w-100 rounded-pill fw-bold {% if edition.miss_master_active %}btn-outline-danger{% else %}btn-success{% endif %}">
+                        {% if edition.miss_master_active %}<i class="fas fa-stop-circle me-1"></i>Arrêter les inscriptions{% else %}<i class="fas fa-play-circle me-1"></i>Ouvrir les inscriptions{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="small text-muted fw-bold text-uppercase">2. Votes en Ligne (100 F/voix)</div>
+                        <div class="mt-1">
+                            {% if edition.miss_master_voting_open %}
+                            <span class="badge bg-success-subtle text-success px-3 py-1">En cours</span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-dark px-3 py-1">Arrêtés</span>
                             {% endif %}
-                            <button name="action" value="delete_candidate" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer {{ c.name }} ?');"><i class="fas fa-trash"></i></button>
-                        </form>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="text-center text-muted py-4">Aucune candidate Miss inscrite pour le moment.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        </div>
+                    </div>
+                    <i class="fas fa-vote-yea fa-lg text-primary opacity-75"></i>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_voting">
+                    <button type="submit" class="btn w-100 rounded-pill fw-bold {% if edition.miss_master_voting_open %}btn-outline-danger{% else %}btn-primary{% endif %}">
+                        {% if edition.miss_master_voting_open %}<i class="fas fa-pause-circle me-1"></i>Arrêter les votes{% else %}<i class="fas fa-play-circle me-1"></i>Lancer les votes{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="small text-muted fw-bold text-uppercase">3. Publication des Résultats</div>
+                        <div class="mt-1">
+                            {% if edition.miss_master_results_published %}
+                            <span class="badge bg-primary-subtle text-primary px-3 py-1">Résultats Publiés</span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-dark px-3 py-1">Masqués</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <i class="fas fa-trophy fa-lg text-primary opacity-75"></i>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="toggle_results">
+                    <button type="submit" class="btn w-100 rounded-pill fw-bold {% if edition.miss_master_results_published %}btn-outline-secondary{% else %}btn-dark{% endif %}">
+                        {% if edition.miss_master_results_published %}<i class="fas fa-eye-slash me-1"></i>Masquer les résultats{% else %}<i class="fas fa-bullhorn me-1"></i>Publier les résultats{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
+{% endif %}
 
-<!-- Master -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
-    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-        <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-mars me-2"></i>Candidats Master ({{ master_list|length }})</h5>
+<!-- Onglets Séparés Miss / Master / Votes -->
+<ul class="nav nav-pills mb-3 gap-2" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active rounded-pill fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tabMiss" type="button">
+            <i class="fas fa-venus me-1"></i>Candidates Miss ({{ miss_list|length }})
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link rounded-pill fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tabMaster" type="button">
+            <i class="fas fa-mars me-1"></i>Candidats Master ({{ master_list|length }})
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link rounded-pill fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tabVotes" type="button">
+            <i class="fas fa-list-ol me-1"></i>Derniers Votes ({{ recent_votes|length }})
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="tabMiss">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Niveau / Contact</th>
+                            <th class="text-center">Frais (2 000 F)</th>
+                            <th class="text-center">Validation</th>
+                            <th class="text-center">Voix</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in miss_list %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if c.photo %}<img src="{{ c.photo.url }}" alt="{{ c.name }}" class="rounded-circle object-fit-cover" style="width: 44px; height: 44px;">{% endif %}
+                                    <div><div class="fw-bold">{{ c.name }}</div><div class="small text-muted">{{ c.photos.count|add:1 }} photo(s)</div></div>
+                                </div>
+                            </td>
+                            <td class="small">{{ c.level }}<br>{{ c.phone }}</td>
+                            <td class="text-center">{% if c.is_paid %}<span class="badge bg-success-subtle text-success">Payé</span>{% else %}<span class="badge bg-secondary-subtle text-dark">Non payé</span>{% endif %}</td>
+                            <td class="text-center">{% if c.is_approved %}<span class="badge bg-primary-subtle text-primary">Validée</span>{% else %}<span class="badge bg-secondary-subtle text-dark">En attente</span>{% endif %}</td>
+                            <td class="text-center fw-bold fs-6">{{ c.votes_count }}</td>
+                            <td class="text-end text-nowrap">
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="candidate_id" value="{{ c.id }}">
+                                    <button name="action" value="toggle_approve" class="btn btn-sm {% if c.is_approved %}btn-outline-secondary{% else %}btn-primary{% endif %} rounded-pill">{% if c.is_approved %}Retirer{% else %}Valider{% endif %}</button>
+                                    {% if not c.is_paid %}<button name="action" value="mark_paid" class="btn btn-sm btn-outline-success rounded-pill">Payé</button>{% endif %}
+                                    <button name="action" value="delete_candidate" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer {{ c.name }} ?');"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">Aucune candidate Miss inscrite.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Candidat</th>
-                    <th>Niveau / Contact</th>
-                    <th class="text-center">Frais (2 000 F)</th>
-                    <th class="text-center">Statut</th>
-                    <th class="text-center">Voix</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for c in master_list %}
-                <tr>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            {% if c.photo %}
-                            <img src="{{ c.photo.url }}" alt="{{ c.name }}" class="rounded-circle object-fit-cover" style="width: 44px; height: 44px;">
-                            {% endif %}
-                            <div>
-                                <div class="fw-bold">{{ c.name }}</div>
-                                <div class="small text-muted">{{ c.photos.count|add:1 }} photo(s)</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="small">{{ c.level }}<br>{{ c.phone }}</td>
-                    <td class="text-center">
-                        {% if c.is_paid %}<span class="badge bg-success">Payé</span>{% else %}<span class="badge bg-warning text-dark">Non payé</span>{% endif %}
-                    </td>
-                    <td class="text-center">
-                        {% if c.is_approved %}<span class="badge bg-primary">Validé</span>{% else %}<span class="badge bg-secondary">En attente</span>{% endif %}
-                    </td>
-                    <td class="text-center fw-bold fs-6">{{ c.votes_count }}</td>
-                    <td class="text-end">
-                        <form method="post" class="d-inline">
-                            {% csrf_token %}
-                            <input type="hidden" name="candidate_id" value="{{ c.id }}">
-                            <button name="action" value="toggle_approve" class="btn btn-sm {% if c.is_approved %}btn-outline-secondary{% else %}btn-primary{% endif %} rounded-pill">
-                                {% if c.is_approved %}Retirer{% else %}Valider{% endif %}
-                            </button>
-                            {% if not c.is_paid %}
-                            <button name="action" value="mark_paid" class="btn btn-sm btn-outline-success rounded-pill">Payé</button>
-                            {% endif %}
-                            <button name="action" value="delete_candidate" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer {{ c.name }} ?');"><i class="fas fa-trash"></i></button>
-                        </form>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="text-center text-muted py-4">Aucun candidat Master inscrit pour le moment.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+
+    <div class="tab-pane fade" id="tabMaster">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Candidat</th>
+                            <th>Niveau / Contact</th>
+                            <th class="text-center">Frais (2 000 F)</th>
+                            <th class="text-center">Validation</th>
+                            <th class="text-center">Voix</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in master_list %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if c.photo %}<img src="{{ c.photo.url }}" alt="{{ c.name }}" class="rounded-circle object-fit-cover" style="width: 44px; height: 44px;">{% endif %}
+                                    <div><div class="fw-bold">{{ c.name }}</div><div class="small text-muted">{{ c.photos.count|add:1 }} photo(s)</div></div>
+                                </div>
+                            </td>
+                            <td class="small">{{ c.level }}<br>{{ c.phone }}</td>
+                            <td class="text-center">{% if c.is_paid %}<span class="badge bg-success-subtle text-success">Payé</span>{% else %}<span class="badge bg-secondary-subtle text-dark">Non payé</span>{% endif %}</td>
+                            <td class="text-center">{% if c.is_approved %}<span class="badge bg-primary-subtle text-primary">Validé</span>{% else %}<span class="badge bg-secondary-subtle text-dark">En attente</span>{% endif %}</td>
+                            <td class="text-center fw-bold fs-6">{{ c.votes_count }}</td>
+                            <td class="text-end text-nowrap">
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="candidate_id" value="{{ c.id }}">
+                                    <button name="action" value="toggle_approve" class="btn btn-sm {% if c.is_approved %}btn-outline-secondary{% else %}btn-primary{% endif %} rounded-pill">{% if c.is_approved %}Retirer{% else %}Valider{% endif %}</button>
+                                    {% if not c.is_paid %}<button name="action" value="mark_paid" class="btn btn-sm btn-outline-success rounded-pill">Payé</button>{% endif %}
+                                    <button name="action" value="delete_candidate" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer {{ c.name }} ?');"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">Aucun candidat Master inscrit.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="tabVotes">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Candidat(e)</th>
+                            <th>Électeur</th>
+                            <th class="text-center">Voix</th>
+                            <th class="text-end">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in recent_votes %}
+                        <tr>
+                            <td class="small">{{ v.created_at|date:"d/m/Y H:i" }}</td>
+                            <td class="fw-bold">{{ v.candidate.name }}</td>
+                            <td class="small">{{ v.voter_name|default:"Anonyme" }} ({{ v.voter_phone|default:"-" }})</td>
+                            <td class="text-center fw-bold text-primary">+{{ v.vote_count }}</td>
+                            <td class="text-end fw-bold text-success">{{ v.amount|floatformat:0 }} FCFA</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">Aucun vote enregistré pour le moment.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

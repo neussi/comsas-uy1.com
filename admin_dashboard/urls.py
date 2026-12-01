@@ -182,6 +182,7 @@ urlpatterns = [
     path('cofesti/picnics/', cofesti_views.cofesti_picnics, name='admin_cofesti_picnics'),
     path('cofesti/parrainage/', cofesti_views.cofesti_sponsorship, name='admin_cofesti_sponsorship'),
     path('cofesti/activites/', cofesti_views.cofesti_applications, name='admin_cofesti_applications'),
+    path('cofesti/export-pdf/<str:module>/', cofesti_views.cofesti_export_pdf, name='admin_cofesti_export_pdf'),
 
     # ============= J.U.IN 2026 =============
     path('juin/', views.juin_dashboard, name='admin_juin_dashboard'),

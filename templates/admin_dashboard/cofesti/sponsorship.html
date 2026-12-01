@@ -5,26 +5,32 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h3 class="fw-bold mb-1"><i class="fas fa-user-friends me-2 text-primary"></i>Parrainage & Soirée de Gala COFESTI</h3>
-        <p class="text-muted mb-0">Gestion complète des Parrains (Gratuit), Filleuls (10 000 FCFA / Payer plus tard), Billets Pass PDF & Binômes.</p>
+        <span class="badge rounded-pill px-3 py-1 mb-2 fw-bold" style="background: rgba(233, 30, 99, 0.1); color: #E91E63;">
+            <i class="fas fa-user-friends me-1"></i>PARRAINAGE & SOIRÉE DE GALA
+        </span>
+        <h3 class="fw-bold mb-1">Gestion Complète du Parrainage</h3>
+        <p class="text-muted mb-0">Attributions manuelle & automatique, Pass PDF avec QR code et téléchargement des listes officielles en PDF.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin_cofesti_export_pdf' 'sponsorship_matches' %}" class="btn btn-dark rounded-pill px-3 fw-bold">
+            <i class="fas fa-file-pdf me-1 text-danger"></i>PDF Binômes
+        </a>
+        <a href="{% url 'admin_cofesti_export_pdf' 'sponsorship_full' %}" class="btn btn-outline-dark rounded-pill px-3 fw-bold">
+            <i class="fas fa-file-download me-1"></i>PDF Dossier Complet
+        </a>
         <button class="btn btn-outline-primary rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#addMentorModal">
             <i class="fas fa-user-plus me-1"></i>+ Parrain
         </button>
         <button class="btn btn-primary rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#addMenteeModal">
             <i class="fas fa-user-graduate me-1"></i>+ Filleul
         </button>
-        <a href="{% url 'admin_sponsorship_matches' %}" class="btn btn-dark rounded-pill px-3 fw-bold">
-            <i class="fas fa-magic me-1"></i>Binômes ({{ matches_count }})
-        </a>
     </div>
 </div>
 
-<!-- KPIs Parrainage -->
+<!-- KPIs -->
 <div class="row g-3 mb-4">
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
             <div class="card-body">
                 <div class="small text-muted fw-bold text-uppercase">Parrains & Co-parrains</div>
                 <div class="fs-3 fw-bold text-dark">{{ mentors|length }}</div>
@@ -33,7 +39,7 @@
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
             <div class="card-body">
                 <div class="small text-muted fw-bold text-uppercase">Filleuls Inscrits</div>
                 <div class="fs-3 fw-bold text-primary">{{ mentees|length }}</div>
@@ -42,37 +48,38 @@
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
             <div class="card-body">
-                <div class="small text-muted fw-bold text-uppercase">Binômes Formés</div>
+                <div class="small text-muted fw-bold text-uppercase">Binômes Attribués</div>
                 <div class="fs-3 fw-bold text-success">{{ matches_count }}</div>
-                <a href="{% url 'admin_sponsorship_auto_match' %}" class="small text-primary text-decoration-none fw-semibold">Lancer l'affectation auto</a>
+                <div class="small text-muted">{{ unmatched_mentees|length }} filleul(s) sans parrain</div>
             </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
-            <div class="card-body">
-                <div class="small text-muted fw-bold text-uppercase">Inscriptions</div>
-                <div class="fs-5 fw-bold mt-1">
-                    {% if edition and edition.sponsorship_registrations_open %}
-                    <span class="badge bg-success">Ouvertes</span>
-                    {% else %}
-                    <span class="badge bg-secondary">Fermées</span>
-                    {% endif %}
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div>
+                    <div class="small text-muted fw-bold text-uppercase">Inscriptions</div>
+                    <div class="mt-1">
+                        {% if edition and edition.sponsorship_registrations_open %}
+                        <span class="badge bg-success-subtle text-success px-3 py-1">Ouvertes</span>
+                        {% else %}
+                        <span class="badge bg-secondary-subtle text-dark px-3 py-1">Fermées</span>
+                        {% endif %}
+                    </div>
                 </div>
-                <button class="btn btn-link btn-sm p-0 mt-1 text-decoration-none" data-bs-toggle="collapse" data-bs-target="#editSponsorSettings">Modifier les paramètres</button>
+                <button class="btn btn-link btn-sm p-0 text-start text-decoration-none fw-semibold" data-bs-toggle="collapse" data-bs-target="#editSponsorSettings">
+                    <i class="fas fa-sliders-h me-1"></i>Modifier paramètres
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Paramètres de l'activité Parrainage -->
+<!-- Paramètres -->
 <div class="collapse mb-4" id="editSponsorSettings">
     <div class="card border-0 shadow-sm" style="border-radius: 16px;">
-        <div class="card-header bg-white border-bottom py-3">
-            <h6 class="mb-0 fw-bold"><i class="fas fa-cog me-2 text-primary"></i>Paramètres de la Session & Soirée de Parrainage</h6>
-        </div>
         <div class="card-body">
             <form method="post" class="row g-3">
                 {% csrf_token %}
@@ -92,7 +99,7 @@
                     </div>
                 </div>
                 <div class="col-12">
-                    <label class="form-label small fw-bold">Description / Programme de la soirée</label>
+                    <label class="form-label small fw-bold">Description / Programme</label>
                     <textarea name="session_description" rows="2" class="form-control rounded-3">{{ session.description|default:'' }}</textarea>
                 </div>
                 <div class="col-12 text-end">
@@ -103,98 +110,194 @@
     </div>
 </div>
 
-<!-- Filleuls & Billets -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
-    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-        <h5 class="mb-0 fw-bold text-primary"><i class="fas fa-user-graduate me-2"></i>Filleuls inscrits & Billets ({{ mentees|length }})</h5>
+<!-- Bloc Attribution Manuelle & Automatique -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; border: 1px solid rgba(233,30,99,0.14) !important;">
+    <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-magic me-2 text-primary"></i>Attribution des Filleuls aux Parrains</h5>
+        <form method="post" class="d-inline" onsubmit="return confirm('Lancer l\'attribution automatique pour tous les filleuls non encore appariés ?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="auto_match">
+            <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">
+                <i class="fas fa-bolt me-1"></i>Attribution Automatique ({{ unmatched_mentees|length }} en attente)
+            </button>
+        </form>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Filleul</th>
-                    <th>Niveau / Filière</th>
-                    <th>Contact</th>
-                    <th class="text-center">Statut Billet (10 000 F)</th>
-                    <th class="text-end">Billet & Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for m in mentees %}
-                <tr>
-                    <td class="fw-bold">{{ m.first_name }} {{ m.last_name }}</td>
-                    <td class="small">{{ m.level }}<br>{{ m.filiere_option|truncatechars:45 }}</td>
-                    <td class="small">{{ m.phone }}<br>{{ m.email }}</td>
-                    <td class="text-center">
-                        {% if m.is_paid %}<span class="badge bg-success">Payé & Validé</span>{% else %}<span class="badge bg-warning text-dark">Non payé (Payer plus tard)</span>{% endif %}
-                    </td>
-                    <td class="text-end text-nowrap">
-                        <a href="{% url 'sponsorship_download_pass' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" title="Télécharger Pass PDF">
-                            <i class="fas fa-ticket-alt"></i> Pass
-                        </a>
-                        <a href="{% url 'verify_ticket' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill" title="Vérifier QR">
-                            <i class="fas fa-qrcode"></i>
-                        </a>
-                        <form method="post" class="d-inline">
-                            {% csrf_token %}
-                            <input type="hidden" name="mentee_id" value="{{ m.id }}">
-                            {% if not m.is_paid %}
-                            <button name="action" value="mark_mentee_paid" class="btn btn-sm btn-success rounded-pill">Marquer Payé</button>
-                            {% endif %}
-                            <button name="action" value="delete_mentee" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer {{ m.first_name }} {{ m.last_name }} ?');"><i class="fas fa-trash"></i></button>
-                        </form>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" class="text-center text-muted py-4">Aucun filleul inscrit.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="card-body">
+        <form method="post" class="row g-3 align-items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="manual_match">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">1. Choisir un Parrain / Co-parrain *</label>
+                <select name="mentor_id" required class="form-select rounded-3">
+                    <option value="">-- Sélectionner un parrain --</option>
+                    {% for m in mentors %}
+                    <option value="{{ m.id }}">{{ m.first_name }} {{ m.last_name }} ({{ m.level }}) [{{ m.active_matches }} filleul(s)]</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold text-muted">2. Choisir un Filleul *</label>
+                <select name="mentee_id" required class="form-select rounded-3">
+                    <option value="">-- Sélectionner un filleul --</option>
+                    {% for f in mentees %}
+                    <option value="{{ f.id }}">{{ f.first_name }} {{ f.last_name }} ({{ f.level }}) {% if f.is_paid %}[Payé]{% else %}[En attente]{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted">Note (optionnel)</label>
+                <input type="text" name="match_notes" class="form-control rounded-3" placeholder="Ex: Même filière">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-dark w-100 rounded-pill fw-bold">
+                    <i class="fas fa-link me-1"></i>Attribuer
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
-<!-- Parrains & Billets -->
-<div class="card border-0 shadow-sm" style="border-radius: 16px;">
-    <div class="card-header bg-white border-bottom py-3">
-        <h5 class="mb-0 fw-bold"><i class="fas fa-user-tie me-2"></i>Parrains & Co-parrains inscrits ({{ mentors|length }})</h5>
+<!-- Onglets Séparés : Binômes / Filleuls / Parrains -->
+<ul class="nav nav-pills mb-3 gap-2" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active rounded-pill fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tabMatches" type="button">
+            <i class="fas fa-link me-1"></i>Binômes ({{ matches|length }})
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link rounded-pill fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tabMentees" type="button">
+            <i class="fas fa-user-graduate me-1"></i>Filleuls ({{ mentees|length }})
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link rounded-pill fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tabMentors" type="button">
+            <i class="fas fa-user-tie me-1"></i>Parrains ({{ mentors|length }})
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- TAB BINÔMES -->
+    <div class="tab-pane fade show active" id="tabMatches">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Parrain / Co-parrain</th>
+                            <th>Filleul</th>
+                            <th>Paiement Filleul</th>
+                            <th>Note</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bm in matches %}
+                        <tr>
+                            <td class="fw-bold">{{ bm.mentor.first_name }} {{ bm.mentor.last_name }}<div class="small text-muted fw-normal">{{ bm.mentor.level }} | {{ bm.mentor.phone }}</div></td>
+                            <td class="fw-bold text-primary">{{ bm.mentee.first_name }} {{ bm.mentee.last_name }}<div class="small text-muted fw-normal">{{ bm.mentee.level }} | {{ bm.mentee.phone }}</div></td>
+                            <td>{% if bm.mentee.is_paid %}<span class="badge bg-success-subtle text-success">Payé</span>{% else %}<span class="badge bg-secondary-subtle text-dark">Payer plus tard</span>{% endif %}</td>
+                            <td class="small text-muted">{{ bm.match_notes|default:"-"|truncatechars:45 }}</td>
+                            <td class="text-end">
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="match_id" value="{{ bm.id }}">
+                                    <button name="action" value="delete_match" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Dissocier ce binôme ?');"><i class="fas fa-unlink"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">Aucun binôme créé pour le moment. Utilisez l'attribution manuelle ou automatique ci-dessus.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Parrain</th>
-                    <th>Niveau / Profession</th>
-                    <th>Contact</th>
-                    <th class="text-center">Tarif</th>
-                    <th class="text-end">Billet & Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for m in mentors %}
-                <tr>
-                    <td class="fw-bold">{{ m.first_name }} {{ m.last_name }}</td>
-                    <td class="small">{{ m.level }}<br>{{ m.profession|truncatechars:50 }}</td>
-                    <td class="small">{{ m.phone }}<br>{{ m.email }}</td>
-                    <td class="text-center"><span class="badge bg-success">Gratuit (0 FCFA)</span></td>
-                    <td class="text-end text-nowrap">
-                        <a href="{% url 'sponsorship_download_pass' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill" title="Télécharger Pass PDF">
-                            <i class="fas fa-ticket-alt"></i> Pass
-                        </a>
-                        <a href="{% url 'verify_ticket' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill" title="Vérifier QR">
-                            <i class="fas fa-qrcode"></i>
-                        </a>
-                        <form method="post" class="d-inline">
-                            {% csrf_token %}
-                            <input type="hidden" name="mentor_id" value="{{ m.id }}">
-                            <button name="action" value="delete_mentor" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer {{ m.first_name }} {{ m.last_name }} ?');"><i class="fas fa-trash"></i></button>
-                        </form>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" class="text-center text-muted py-4">Aucun parrain inscrit.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+
+    <!-- TAB FILLEULS -->
+    <div class="tab-pane fade" id="tabMentees">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Filleul</th>
+                            <th>Niveau / Filière</th>
+                            <th>Contact</th>
+                            <th class="text-center">Statut (10 000 F)</th>
+                            <th class="text-end">Billet & Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in mentees %}
+                        <tr>
+                            <td class="fw-bold">{{ m.first_name }} {{ m.last_name }}</td>
+                            <td class="small">{{ m.level }}<br>{{ m.filiere_option|truncatechars:45 }}</td>
+                            <td class="small">{{ m.phone }}<br>{{ m.email }}</td>
+                            <td class="text-center">
+                                {% if m.is_paid %}<span class="badge bg-success-subtle text-success">Payé</span>{% else %}<span class="badge bg-secondary-subtle text-dark">Payer plus tard</span>{% endif %}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'sponsorship_download_pass' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill"><i class="fas fa-ticket-alt"></i> Pass</a>
+                                <a href="{% url 'verify_ticket' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="fas fa-qrcode"></i></a>
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="mentee_id" value="{{ m.id }}">
+                                    {% if not m.is_paid %}
+                                    <button name="action" value="mark_mentee_paid" class="btn btn-sm btn-success rounded-pill">Marquer Payé</button>
+                                    {% endif %}
+                                    <button name="action" value="delete_mentee" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer ce filleul ?');"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">Aucun filleul inscrit.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB PARRAINS -->
+    <div class="tab-pane fade" id="tabMentors">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Parrain</th>
+                            <th>Niveau / Profession</th>
+                            <th>Contact</th>
+                            <th class="text-center">Filleuls</th>
+                            <th class="text-end">Billet & Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in mentors %}
+                        <tr>
+                            <td class="fw-bold">{{ m.first_name }} {{ m.last_name }}</td>
+                            <td class="small">{{ m.level }}<br>{{ m.profession|truncatechars:50 }}</td>
+                            <td class="small">{{ m.phone }}<br>{{ m.email }}</td>
+                            <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ m.active_matches }}</span></td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'sponsorship_download_pass' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill"><i class="fas fa-ticket-alt"></i> Pass</a>
+                                <a href="{% url 'verify_ticket' m.uuid %}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="fas fa-qrcode"></i></a>
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="mentor_id" value="{{ m.id }}">
+                                    <button name="action" value="delete_mentor" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Supprimer ce parrain ?');"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">Aucun parrain inscrit.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -204,10 +307,7 @@
         <form method="post" class="modal-content rounded-4">
             {% csrf_token %}
             <input type="hidden" name="action" value="add_mentor">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">Ajouter un Parrain / Co-parrain (Gratuit)</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title fw-bold">Ajouter un Parrain / Co-parrain</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body row g-3">
                 <div class="col-6"><label class="form-label small fw-bold">Prénom *</label><input name="first_name" required class="form-control"></div>
                 <div class="col-6"><label class="form-label small fw-bold">Nom *</label><input name="last_name" required class="form-control"></div>
@@ -217,10 +317,7 @@
                 <div class="col-6"><label class="form-label small fw-bold">Filière / Option</label><input name="filiere_option" value="Informatique UY1" class="form-control"></div>
                 <div class="col-12"><label class="form-label small fw-bold">Profession / Profil</label><input name="profession" value="Étudiant / Ingénieur" class="form-control"></div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
-                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Enregistrer & Générer Pass</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button><button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Enregistrer & Générer Pass</button></div>
         </form>
     </div>
 </div>
@@ -231,10 +328,7 @@
         <form method="post" class="modal-content rounded-4">
             {% csrf_token %}
             <input type="hidden" name="action" value="add_mentee">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">Ajouter un Filleul (10 000 FCFA)</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+            <div class="modal-header"><h5 class="modal-title fw-bold">Ajouter un Filleul (10 000 FCFA)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body row g-3">
                 <div class="col-6"><label class="form-label small fw-bold">Prénom *</label><input name="first_name" required class="form-control"></div>
                 <div class="col-6"><label class="form-label small fw-bold">Nom *</label><input name="last_name" required class="form-control"></div>
@@ -243,17 +337,9 @@
                 <div class="col-6"><label class="form-label small fw-bold">Niveau</label><input name="level" value="L1" class="form-control"></div>
                 <div class="col-6"><label class="form-label small fw-bold">Filière / Option</label><input name="filiere_option" value="Informatique UY1" class="form-control"></div>
                 <div class="col-12"><label class="form-label small fw-bold">Spécialité souhaitée</label><input name="desired_specialty" value="Développement / IA" class="form-control"></div>
-                <div class="col-12">
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="is_paid" id="addMenteePaid" checked>
-                        <label class="form-check-label fw-bold small" for="addMenteePaid">Billet déjà payé (10 000 FCFA encaissés)</label>
-                    </div>
-                </div>
+                <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_paid" id="addMenteePaid" checked><label class="form-check-label fw-bold small" for="addMenteePaid">Billet déjà payé (10 000 FCFA)</label></div></div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button>
-                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Enregistrer & Générer Pass</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button><button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Enregistrer & Générer Pass</button></div>
         </form>
     </div>
 </div>

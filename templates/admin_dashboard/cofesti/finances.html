@@ -3,151 +3,245 @@
 {% block title %}COFESTI 2026, Finances & Retraits Trésorerie{% endblock %}
 
 {% block content %}
+<style>
+    .fin-card {
+        background: #ffffff;
+        border: 1px solid rgba(233, 30, 99, 0.12);
+        border-radius: 18px;
+        box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    }
+    .payout-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        transition: all 0.22s ease;
+    }
+    .payout-box:hover {
+        border-color: rgba(233, 30, 99, 0.3);
+        box-shadow: 0 8px 24px rgba(233, 30, 99, 0.08);
+    }
+    .beneficiary-pill {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+    .op-dot-om {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ea580c;
+        display: inline-block;
+    }
+    .op-dot-mtn {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ca8a04;
+        display: inline-block;
+    }
+</style>
+
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h3 class="fw-bold mb-1"><i class="fas fa-wallet me-2 text-primary"></i>Finances & Retraits Trésorerie COFESTI</h3>
-        <p class="text-muted mb-0">Suivi en temps réel des encaissements et virements directs sécurisés vers les comptes de la Trésorerie.</p>
+        <span class="badge rounded-pill px-3 py-1 mb-2 fw-bold" style="background: rgba(233, 30, 99, 0.1); color: #E91E63;">
+            <i class="fas fa-shield-alt me-1"></i>TRÉSORERIE & FINANCES COFESTI
+        </span>
+        <h3 class="fw-bold mb-1">Finances & Retraits Trésorerie</h3>
+        <p class="text-muted mb-0">Suivi des encaissements par activité et virements directs sécurisés vers les comptes officiels.</p>
     </div>
-    <a href="{% url 'admin_cofesti_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-3">
-        <i class="fas fa-arrow-left me-1"></i>Retour Vue d'ensemble
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'admin_cofesti_finances' %}" class="btn btn-outline-primary rounded-pill px-3 fw-semibold">
+            <i class="fas fa-sync-alt me-1"></i>Actualiser les soldes
+        </a>
+        <a href="{% url 'admin_cofesti_dashboard' %}" class="btn btn-light border rounded-pill px-3">
+            <i class="fas fa-arrow-left me-1"></i>Vue d'ensemble
+        </a>
+    </div>
 </div>
 
-<!-- Soldes & Résumé -->
+<!-- KPIs Financiers Épurés -->
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px; border-left: 4px solid #10b981 !important;">
-            <div class="card-body">
-                <div class="small text-muted fw-bold text-uppercase">Encaissé Total COFESTI</div>
-                <div class="fs-2 fw-bold text-success mt-1">{{ total_collected|floatformat:0 }} FCFA</div>
-                <div class="small text-muted">En attente (Payer plus tard) : <strong>{{ total_pending|floatformat:0 }} FCFA</strong></div>
+        <div class="fin-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small text-muted fw-bold text-uppercase">Total Encaissé COFESTI</span>
+                <span class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;background:rgba(16,185,129,0.1);color:#059669;">
+                    <i class="fas fa-arrow-down"></i>
+                </span>
             </div>
+            <div class="fs-2 fw-bold text-dark">{{ total_collected|floatformat:0 }} <span class="fs-6 text-muted fw-semibold">FCFA</span></div>
+            <div class="small text-muted mt-1">En attente (Payer plus tard) : <strong class="text-dark">{{ total_pending|floatformat:0 }} FCFA</strong></div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px; border-left: 4px solid #E91E63 !important;">
-            <div class="card-body">
-                <div class="small text-muted fw-bold text-uppercase">Solde Propenta Pay (Temps Réel)</div>
-                {% if balance_info and balance_info.success %}
-                <div class="fs-2 fw-bold text-primary mt-1">{{ balance_info.balance|default:"0" }} {{ balance_info.currency|default:"XAF" }}</div>
-                <div class="small text-success"><i class="fas fa-check-circle me-1"></i>Connecté à l'API Propenta Pay V2</div>
-                {% else %}
-                <div class="fs-4 fw-bold text-muted mt-1">Indisponible</div>
-                <div class="small text-muted">Vérifiez les clés API Propenta Pay</div>
-                {% endif %}
+        <div class="fin-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small text-muted fw-bold text-uppercase">Solde Propenta Pay (Live)</span>
+                <span class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;background:rgba(233,30,99,0.1);color:#E91E63;">
+                    <i class="fas fa-wallet"></i>
+                </span>
             </div>
+            {% if balance_info and balance_info.success %}
+            <div class="fs-2 fw-bold text-primary">{{ balance_info.balance|default:"0" }} <span class="fs-6 text-muted fw-semibold">{{ balance_info.currency|default:"XAF" }}</span></div>
+            <div class="small text-success mt-1"><i class="fas fa-check-circle me-1"></i>Connecté à Propenta Pay V2</div>
+            {% else %}
+            <div class="fs-4 fw-bold text-muted mt-1">Indisponible</div>
+            <div class="small text-muted mt-1">Vérifiez les clés API Propenta Pay</div>
+            {% endif %}
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100" style="border-radius: 16px; border-left: 4px solid #3b82f6 !important;">
-            <div class="card-body">
-                <div class="small text-muted fw-bold text-uppercase">Déjà Transféré à la Trésorerie</div>
-                <div class="fs-2 fw-bold text-dark mt-1">{{ total_withdrawn|floatformat:0 }} FCFA</div>
-                <div class="small text-muted">{{ payouts|length }} retrait(s) enregistré(s)</div>
+        <div class="fin-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small text-muted fw-bold text-uppercase">Transféré à la Trésorerie</span>
+                <span class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;background:rgba(59,130,246,0.1);color:#2563eb;">
+                    <i class="fas fa-paper-plane"></i>
+                </span>
             </div>
+            <div class="fs-2 fw-bold text-dark">{{ total_withdrawn|floatformat:0 }} <span class="fs-6 text-muted fw-semibold">FCFA</span></div>
+            <div class="small text-muted mt-1">{{ payouts|length }} opération(s) enregistrée(s)</div>
         </div>
     </div>
 </div>
 
-<!-- Retraits Verrouillés Trésorerie -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
-    <div class="card-header bg-white border-bottom py-3">
-        <h5 class="mb-0 fw-bold"><i class="fas fa-shield-alt me-2 text-primary"></i>Retrait Direct vers la Trésorerie (Numéros Verrouillés)</h5>
+<!-- Retraits Sécurisés Trésorerie (Design Sobre Rose & Blanc) -->
+<div class="fin-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h5 class="fw-bold mb-1"><i class="fas fa-lock me-2 text-primary"></i>Retrait Direct vers la Trésorerie</h5>
+            <p class="text-muted small mb-0">Les numéros officiels de la Trésorerie sont verrouillés côté serveur et non modifiables.</p>
+        </div>
+        <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+            <i class="fas fa-shield-alt text-primary me-1"></i>Propenta Pay V2
+        </span>
     </div>
-    <div class="card-body">
-        <div class="alert alert-info border-0 rounded-3 small mb-4">
-            <i class="fas fa-lock me-2"></i>
-            <strong>Sécurité maximale :</strong> les numéros bénéficiaires sont configurés et verrouillés de façon immuable côté serveur. Aucune modification manuelle du numéro n'est possible.
-        </div>
-        <div class="row g-4">
-            <!-- Orange Money -->
-            <div class="col-lg-6">
-                <form method="post" class="p-4 rounded-4 border h-100" style="background: #fff8f3; border-color: #fdba74 !important;" onsubmit="return confirm('Confirmer le retrait Orange Money vers {{ treasury_accounts.ORANGE_MONEY.name }} ({{ treasury_accounts.ORANGE_MONEY.display_phone }}) ?');">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="treasury_payout">
-                    <input type="hidden" name="method" value="ORANGE_MONEY">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #f97316; color: #fff;">
-                            <i class="fas fa-mobile-alt me-1"></i>ORANGE MONEY
-                        </span>
-                        <span class="badge bg-light text-dark border"><i class="fas fa-lock me-1 text-warning"></i>Verrouillé</span>
-                    </div>
-                    <div class="mb-3 p-3 bg-white rounded-3 border">
-                        <div class="small text-muted">Bénéficiaire Trésorerie</div>
-                        <div class="fw-bold fs-6">{{ treasury_accounts.ORANGE_MONEY.name }}</div>
-                        <div class="fw-bold text-dark fs-5">{{ treasury_accounts.ORANGE_MONEY.display_phone }}</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Montant à retirer (FCFA) *</label>
-                        <input type="number" name="amount" min="100" step="100" required class="form-control rounded-3" placeholder="Ex: 50000">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Motif / Note (optionnel)</label>
-                        <input type="text" name="note" class="form-control rounded-3" placeholder="Ex: Recettes Parrainage & Miss Master">
-                    </div>
-                    <button type="submit" class="btn w-100 fw-bold text-white rounded-pill py-2" style="background: #ea580c;">
-                        <i class="fas fa-paper-plane me-2"></i>Transférer sur Orange Money
-                    </button>
-                </form>
-            </div>
 
-            <!-- MTN Mobile Money -->
-            <div class="col-lg-6">
-                <form method="post" class="p-4 rounded-4 border h-100" style="background: #fefce8; border-color: #fde047 !important;" onsubmit="return confirm('Confirmer le retrait MTN Mobile Money vers {{ treasury_accounts.MTN_MOMO.name }} ({{ treasury_accounts.MTN_MOMO.display_phone }}) ?');">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="treasury_payout">
-                    <input type="hidden" name="method" value="MTN_MOMO">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="badge rounded-pill px-3 py-2 fw-bold text-dark" style="background: #facc15;">
-                            <i class="fas fa-mobile-alt me-1"></i>MTN MOBILE MONEY
-                        </span>
-                        <span class="badge bg-light text-dark border"><i class="fas fa-lock me-1 text-warning"></i>Verrouillé</span>
-                    </div>
-                    <div class="mb-3 p-3 bg-white rounded-3 border">
-                        <div class="small text-muted">Bénéficiaire Trésorerie</div>
-                        <div class="fw-bold fs-6">{{ treasury_accounts.MTN_MOMO.name }}</div>
-                        <div class="fw-bold text-dark fs-5">{{ treasury_accounts.MTN_MOMO.display_phone }}</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Montant à retirer (FCFA) *</label>
+    <div class="row g-4">
+        <!-- Orange Money -->
+        <div class="col-lg-6">
+            <form method="post" class="payout-box p-4 h-100" onsubmit="return confirm('Confirmer le retrait Orange Money vers {{ treasury_accounts.ORANGE_MONEY.name }} ({{ treasury_accounts.ORANGE_MONEY.display_phone }}) ?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="treasury_payout">
+                <input type="hidden" name="method" value="ORANGE_MONEY">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-bold text-dark d-inline-flex align-items-center gap-2">
+                        <span class="op-dot-om"></span> Orange Money
+                    </span>
+                    <span class="badge bg-light text-muted border rounded-pill"><i class="fas fa-lock me-1"></i>Verrouillé</span>
+                </div>
+                <div class="beneficiary-pill mb-3">
+                    <div class="small text-muted">Bénéficiaire officiel</div>
+                    <div class="fw-bold text-dark">{{ treasury_accounts.ORANGE_MONEY.name }}</div>
+                    <div class="fw-bold fs-5 text-primary">{{ treasury_accounts.ORANGE_MONEY.display_phone }}</div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Montant (FCFA) *</label>
                         <input type="number" name="amount" min="100" step="100" required class="form-control rounded-3" placeholder="Ex: 50000">
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold small">Motif / Note (optionnel)</label>
-                        <input type="text" name="note" class="form-control rounded-3" placeholder="Ex: Recettes Tournois & Pique-niques">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Motif (optionnel)</label>
+                        <input type="text" name="note" class="form-control rounded-3" placeholder="Recettes COFESTI">
                     </div>
-                    <button type="submit" class="btn w-100 fw-bold text-dark rounded-pill py-2" style="background: #eab308;">
-                        <i class="fas fa-paper-plane me-2"></i>Transférer sur MTN MoMo
-                    </button>
-                </form>
-            </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold">
+                    <i class="fas fa-paper-plane me-2"></i>Retirer vers Orange Money
+                </button>
+            </form>
         </div>
+
+        <!-- MTN Mobile Money -->
+        <div class="col-lg-6">
+            <form method="post" class="payout-box p-4 h-100" onsubmit="return confirm('Confirmer le retrait MTN Mobile Money vers {{ treasury_accounts.MTN_MOMO.name }} ({{ treasury_accounts.MTN_MOMO.display_phone }}) ?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="treasury_payout">
+                <input type="hidden" name="method" value="MTN_MOMO">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-bold text-dark d-inline-flex align-items-center gap-2">
+                        <span class="op-dot-mtn"></span> MTN Mobile Money
+                    </span>
+                    <span class="badge bg-light text-muted border rounded-pill"><i class="fas fa-lock me-1"></i>Verrouillé</span>
+                </div>
+                <div class="beneficiary-pill mb-3">
+                    <div class="small text-muted">Bénéficiaire officiel</div>
+                    <div class="fw-bold text-dark">{{ treasury_accounts.MTN_MOMO.name }}</div>
+                    <div class="fw-bold fs-5 text-dark">{{ treasury_accounts.MTN_MOMO.display_phone }}</div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Montant (FCFA) *</label>
+                        <input type="number" name="amount" min="100" step="100" required class="form-control rounded-3" placeholder="Ex: 50000">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Motif (optionnel)</label>
+                        <input type="text" name="note" class="form-control rounded-3" placeholder="Recettes COFESTI">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-dark w-100 rounded-pill py-2 fw-bold">
+                    <i class="fas fa-paper-plane me-2"></i>Retirer vers MTN Mobile Money
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Ventilation Financière par Activité -->
+<div class="fin-card mb-4 overflow-hidden">
+    <div class="px-4 py-3 border-bottom bg-white">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-chart-pie me-2 text-primary"></i>Recettes par Activité COFESTI</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Activité</th>
+                    <th class="text-center">Inscrits / Voix</th>
+                    <th class="text-end">Encaissé</th>
+                    <th class="text-end">En attente</th>
+                    <th class="text-end pe-4">Gestion</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in activities_stats %}
+                <tr>
+                    <td class="ps-4 fw-semibold"><i class="fas {{ row.icon }} me-2 text-primary"></i>{{ row.name }}</td>
+                    <td class="text-center fw-bold">{{ row.registered }}</td>
+                    <td class="text-end fw-bold text-success">{{ row.collected|floatformat:0 }} FCFA</td>
+                    <td class="text-end text-muted">{{ row.pending|floatformat:0 }} FCFA</td>
+                    <td class="text-end pe-4">
+                        <a href="{% url row.manage_url_name %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Ouvrir</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 
 <!-- Historique des retraits -->
-<div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
-    <div class="card-header bg-white border-bottom py-3">
+<div class="fin-card overflow-hidden">
+    <div class="px-4 py-3 border-bottom bg-white">
         <h5 class="mb-0 fw-bold"><i class="fas fa-history me-2 text-primary"></i>Historique des Retraits Trésorerie</h5>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Date</th>
+                    <th class="ps-4">Date</th>
                     <th>Opérateur</th>
                     <th>Bénéficiaire</th>
                     <th class="text-end">Montant</th>
                     <th>Référence</th>
                     <th>Statut</th>
-                    <th>Initié par</th>
+                    <th class="pe-4">Initié par</th>
                 </tr>
             </thead>
             <tbody>
                 {% for p in payouts %}
                 <tr>
-                    <td class="small">{{ p.created_at|date:"d/m/Y H:i" }}</td>
-                    <td><span class="badge {% if p.method == 'ORANGE_MONEY' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">{{ p.method }}</span></td>
+                    <td class="ps-4 small">{{ p.created_at|date:"d/m/Y H:i" }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ p.method }}</span></td>
                     <td>
                         <div class="fw-semibold">{{ p.recipient_name }}</div>
                         <div class="small text-muted">{{ p.recipient_phone }}</div>
@@ -156,14 +250,14 @@
                     <td class="small font-monospace">{{ p.transaction_ref }}</td>
                     <td>
                         {% if p.status == 'SUCCESS' %}
-                        <span class="badge bg-success">Succès</span>
+                        <span class="badge bg-success-subtle text-success">Succès</span>
                         {% elif p.status == 'PENDING' %}
-                        <span class="badge bg-warning text-dark">En cours</span>
+                        <span class="badge bg-secondary-subtle text-dark">En cours</span>
                         {% else %}
-                        <span class="badge bg-danger" title="{{ p.error_reason }}">Échec</span>
+                        <span class="badge bg-danger-subtle text-danger" title="{{ p.error_reason }}">Échec</span>
                         {% endif %}
                     </td>
-                    <td class="small">{{ p.initiated_by.username|default:"-" }}</td>
+                    <td class="small pe-4">{{ p.initiated_by.username|default:"-" }}</td>
                 </tr>
                 {% empty %}
                 <tr><td colspan="7" class="text-center text-muted py-4">Aucun retrait effectué pour le moment.</td></tr>

@@ -8,7 +8,10 @@
         <h3 class="fw-bold mb-1"><i class="fas fa-umbrella-beach me-2 text-primary"></i>Pique-niques & Excursions COFESTI</h3>
         <p class="text-muted mb-0">Créez ou modifiez chaque sortie (thème, lieu, date, tarif, description) et gérez les réservations & billets.</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin_cofesti_export_pdf' 'picnics' %}{% if selected_picnic %}?picnic={{ selected_picnic }}{% endif %}" class="btn btn-dark rounded-pill px-3 fw-bold">
+            <i class="fas fa-file-pdf me-1 text-danger"></i>Exporter PDF
+        </a>
         <button class="btn btn-primary rounded-pill px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#newPicnicModal">
             <i class="fas fa-plus me-1"></i>Nouvelle Sortie
         </button>
@@ -83,8 +86,14 @@
 </div>
 
 <div class="card border-0 shadow-sm" style="border-radius: 16px;">
-    <div class="card-header bg-white border-bottom py-3">
+    <div class="card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h5 class="mb-0 fw-bold">Réservations & Billets ({{ bookings|length }})</h5>
+        <div class="d-flex flex-wrap gap-1">
+            <a href="{% url 'admin_cofesti_picnics' %}" class="btn btn-sm rounded-pill {% if not selected_picnic %}btn-primary{% else %}btn-light border{% endif %}">Toutes les sorties</a>
+            {% for p in picnics %}
+            <a href="?picnic={{ p.id }}" class="btn btn-sm rounded-pill {% if selected_picnic == p.id|stringformat:'s' %}btn-primary{% else %}btn-light border{% endif %}">{{ p.theme }} ({{ p.bookings_total }})</a>
+            {% endfor %}
+        </div>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
