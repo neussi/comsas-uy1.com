@@ -407,7 +407,7 @@ class MentorRegistrationForm(forms.ModelForm):
 
 
 class MenteeRegistrationForm(forms.ModelForm):
-    """Formulaire d'inscription des filleuls (Tarif: 10 000 FCFA)"""
+    """Formulaire d'inscription des filleuls (Tarif: 5 000 FCFA)"""
     photo = forms.ImageField(
         required=True,
         label=_("Photo Portrait Officielle * (Obligatoire)"),

@@ -934,7 +934,7 @@ class Mentee(models.Model):
     status = models.CharField(max_length=20, default='pending', choices=STATUS_CHOICES, verbose_name="Statut")
     
     # Paiement & Pass Soirée
-    amount = models.DecimalField(max_digits=10, decimal_places=2, default=10000, verbose_name="Tarif d'inscription (FCFA)")
+    amount = models.DecimalField(max_digits=10, decimal_places=2, default=5000, verbose_name="Tarif d'inscription (FCFA)")
     is_paid = models.BooleanField(default=False, verbose_name="Paiement validé")
     pay_later = models.BooleanField(default=False, verbose_name="Payer plus tard (Règlement auprès du comité)")
     payment_status = models.CharField(max_length=20, default='pending', choices=PAYMENT_STATUS_CHOICES, verbose_name="Statut du paiement")
@@ -1958,7 +1958,7 @@ class CofestiEdition(models.Model):
     
     # Tarification (en FCFA)
     vote_unit_price = models.DecimalField(max_digits=8, decimal_places=2, default=100.00, verbose_name="Tarif unitaire d'un vote (FCFA)")
-    mentee_gala_fee = models.DecimalField(max_digits=10, decimal_places=2, default=10000.00, verbose_name="Contribution Filleul (FCFA)")
+    mentee_gala_fee = models.DecimalField(max_digits=10, decimal_places=2, default=5000.00, verbose_name="Contribution Filleul (FCFA)")
     mentor_gala_fee = models.DecimalField(max_digits=10, decimal_places=2, default=5000.00, verbose_name="Contribution Parrain (FCFA)")
     
     # Supervision & Direction du Comité
@@ -2251,7 +2251,7 @@ class CofestiPicnicBooking(models.Model):
 class CofestiSponsorshipRegistration(models.Model):
     """Inscription à la Soirée de Parrainage & Gala Festi-Noël (Restaurant N°2)."""
     ROLE_CHOICES = [
-        ('mentee', 'Filleul (Nouveau étudiant L1/ICT-L1, 10 000 FCFA)'),
+        ('mentee', 'Filleul (Nouveau étudiant L1/ICT-L1, 5 000 FCFA)'),
         ('mentor', 'Parrain / Co-parrain (L2, L3, Master, Doctorat, Gratuit)'),
     ]
 

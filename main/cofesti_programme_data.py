@@ -110,7 +110,7 @@ COFESTI_PROGRAMME_ACTIVITIES = [{'id': 'jeux',
   'endDateIso': '2026-12-19T22:00:00+01:00',
   'time': '18 h 00, 22 h 00',
   'place': 'Restaurant universitaire n° 2',
-  'priceLabel': 'Filleul L1 : 10 000 FCFA · Parrain & Co-parrain : Gratuit',
+  'priceLabel': 'Filleul L1 : 5 000 FCFA · Parrain & Co-parrain : Gratuit',
   'offerMinPriceFcfa': 0,
   'capacityLabel': '',
   'capacityMax': None,
@@ -121,7 +121,7 @@ COFESTI_PROGRAMME_ACTIVITIES = [{'id': 'jeux',
                  'conducteur officiel minuté de 18h00 à 22h00, appel solennel en 3 vagues de '
                  'parrainage, couronnement Miss & Master et remise des trophées.',
   'highlights': ['Quatuor de parrainage : 1 Parrain (L3/M1/M2), 1 Co-parrain (L2), 2 Filleuls (L1)',
-                 'Filleuls L1 : 10 000 FCFA chacun (seule contribution financière du groupe de 4)',
+                 'Filleuls L1 : 5 000 FCFA chacun (seule contribution financière du groupe de 4)',
                  'Parrains (L3-M2) et Co-parrains (L2) : participation gratuite sans frais '
                  'd’inscription',
                  'Conducteur officiel minuté (18h00–22h00) : 3 vagues, défilés, concours et '
@@ -129,7 +129,7 @@ COFESTI_PROGRAMME_ACTIVITIES = [{'id': 'jeux',
   'reglesParticipation': ['Unité de parrainage de 4 étudiants : 1 Parrain (L3, M1 ou M2), 1 '
                           'Co-parrain (L2) et 2 Filleuls (L1).',
                           'Le parrain et le co-parrain ne versent aucune somme (0 FCFA). Chaque '
-                          'filleul acquitte 10 000 FCFA.',
+                          'filleul acquitte 5 000 FCFA.',
                           'Castings artistiques du 30 nov. au 17 déc. (16h–18h) : chant, danse, '
                           'ballet, freestyle, humour.',
                           'Notation Miss/Master : 45% vote en ligne COMSAS (100 FCFA/vote), 45% '
@@ -705,7 +705,7 @@ COFESTI_TARIFS_GRID = [
     {'activite': 'Jeux de Stratégie (Ludo, Échecs, Dames, Monopoly)', 'montant': '2 000 FCFA', 'public': '5 plateaux de Ludo, 5 damiers, 5 échiquiers & Monopoly'},
     {'activite': 'Pique-nique Cité U / Campus UY1', 'montant': '3 500 FCFA / personne', 'public': '14h00–19h00 · Cinéma plein air facultatif dès 19h00'},
     {'activite': 'Pique-niques Hors Campus (Musée national & Monument)', 'montant': '5 000 FCFA / personne', 'public': '14h00–19h00 · Cinéma plein air facultatif dès 19h00'},
-    {'activite': 'Soirée de Parrainage & Gala (Filleuls / Parrains)', 'montant': 'Filleul L1 : 10 000 FCFA (Option Payer plus tard) · Parrain & Co-parrain : Gratuit (0 FCFA)', 'public': 'Pass Soirée officiel avec QR code & affectation'},
+    {'activite': 'Soirée de Parrainage & Gala (Filleuls / Parrains)', 'montant': 'Filleul L1 : 5 000 FCFA (Option Payer plus tard) · Parrain & Co-parrain : Gratuit (0 FCFA)', 'public': 'Pass Soirée officiel avec QR code & affectation'},
     {'activite': 'Vote en ligne Miss & Master', 'montant': '100 FCFA / vote', 'public': 'Compte pour 45% de la note finale (Jury 45%, WhatsApp 5%, Discipline 5%)'},
     {'activite': 'Vote en ligne Meilleur Délégué', 'montant': '50 FCFA / vote', 'public': '1 lauréat par niveau (L1 à M2) puis titre général'},
     {'activite': 'Appel à Projets Technologiques', 'montant': 'Gratuit', 'public': 'Dépôt en ligne du 30 nov. au 19 déc. (9 domaines)'},

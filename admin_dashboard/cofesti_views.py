@@ -71,7 +71,7 @@ def _compute_finance_breakdown(edition):
 
     activities_stats = [
         {
-            'name': 'Parrainage (Filleuls 10 000 F, Parrains Gratuits)',
+            'name': 'Parrainage (Filleuls 5 000 F, Parrains Gratuits)',
             'icon': 'fa-user-friends',
             'registered': mentors_qs.count() + mentees_qs.count(),
             'paid_count': mentees_qs.filter(is_paid=True).count(),
@@ -556,7 +556,7 @@ def cofesti_sponsorship(request):
             messages.success(request, f"Parrain {m.first_name} {m.last_name} ajouté avec Pass généré.")
         elif action == 'add_mentee' and session:
             is_paid = request.POST.get('is_paid') == 'on'
-            fee = edition.mentee_gala_fee if edition else Decimal('10000.00')
+            fee = edition.mentee_gala_fee if edition else Decimal('5000.00')
             m = Mentee.objects.create(
                 session=session,
                 first_name=request.POST.get('first_name', '').strip(),
@@ -586,7 +586,7 @@ def cofesti_sponsorship(request):
             m.payment_status = 'confirmed'
             m.paid_at = timezone.now()
             m.save(update_fields=['is_paid', 'pay_later', 'payment_status', 'paid_at'])
-            messages.success(request, f"Paiement (10 000 FCFA) confirmé pour le filleul {m.first_name} {m.last_name}.")
+            messages.success(request, f"Paiement (5 000 FCFA) confirmé pour le filleul {m.first_name} {m.last_name}.")
         elif action == 'delete_mentee':
             m = get_object_or_404(Mentee, pk=request.POST.get('mentee_id'))
             name = f"{m.first_name} {m.last_name}"
@@ -735,7 +735,7 @@ def cofesti_export_pdf(request, module):
 
         mentees = Mentee.objects.order_by('last_name')
         story.append(Paragraph(f"3. Liste des Filleuls ({mentees.count()})", h2_style))
-        f_rows = [[i, f"{f.first_name} {f.last_name}", f.level, f.phone, f.email, "Payé (10 000 F)" if f.is_paid else "Non payé"] for i, f in enumerate(mentees, 1)] or [['-', 'Aucun filleul', '-', '-', '-', '-']]
+        f_rows = [[i, f"{f.first_name} {f.last_name}", f.level, f.phone, f.email, "Payé (5 000 F)" if f.is_paid else "Non payé"] for i, f in enumerate(mentees, 1)] or [['-', 'Aucun filleul', '-', '-', '-', '-']]
         story.append(_pdf_table(['#', 'Nom Complet', 'Niveau', 'Téléphone', 'Email', 'Paiement'], f_rows))
 
     elif module == 'miss_master':

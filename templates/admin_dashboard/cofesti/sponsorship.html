@@ -90,7 +90,7 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-bold">Tarif Filleul (FCFA)</label>
-                    <input type="number" name="mentee_gala_fee" value="{{ edition.mentee_gala_fee|default:10000|floatformat:0 }}" class="form-control rounded-3">
+                    <input type="number" name="mentee_gala_fee" value="{{ edition.mentee_gala_fee|default:5000|floatformat:0 }}" class="form-control rounded-3">
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <div class="form-check form-switch mb-2">
@@ -225,7 +225,7 @@
                             <th>Filleul</th>
                             <th>Niveau / Filière</th>
                             <th>Contact</th>
-                            <th class="text-center">Statut (10 000 F)</th>
+                            <th class="text-center">Statut (5 000 F)</th>
                             <th class="text-end">Billet & Actions</th>
                         </tr>
                     </thead>
@@ -328,7 +328,7 @@
         <form method="post" class="modal-content rounded-4">
             {% csrf_token %}
             <input type="hidden" name="action" value="add_mentee">
-            <div class="modal-header"><h5 class="modal-title fw-bold">Ajouter un Filleul (10 000 FCFA)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header"><h5 class="modal-title fw-bold">Ajouter un Filleul (5 000 FCFA)</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <div class="modal-body row g-3">
                 <div class="col-6"><label class="form-label small fw-bold">Prénom *</label><input name="first_name" required class="form-control"></div>
                 <div class="col-6"><label class="form-label small fw-bold">Nom *</label><input name="last_name" required class="form-control"></div>
@@ -337,7 +337,7 @@
                 <div class="col-6"><label class="form-label small fw-bold">Niveau</label><input name="level" value="L1" class="form-control"></div>
                 <div class="col-6"><label class="form-label small fw-bold">Filière / Option</label><input name="filiere_option" value="Informatique UY1" class="form-control"></div>
                 <div class="col-12"><label class="form-label small fw-bold">Spécialité souhaitée</label><input name="desired_specialty" value="Développement / IA" class="form-control"></div>
-                <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_paid" id="addMenteePaid" checked><label class="form-check-label fw-bold small" for="addMenteePaid">Billet déjà payé (10 000 FCFA)</label></div></div>
+                <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_paid" id="addMenteePaid" checked><label class="form-check-label fw-bold small" for="addMenteePaid">Billet déjà payé (5 000 FCFA)</label></div></div>
             </div>
             <div class="modal-footer"><button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Annuler</button><button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Enregistrer & Générer Pass</button></div>
         </form>

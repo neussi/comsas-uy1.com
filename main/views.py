@@ -939,7 +939,7 @@ def register_mentor(request):
     return render(request, 'main/sponsorship/register_mentor.html', {'form': form, 'session': active_session})
 
 def register_mentee(request):
-    """Inscription Filleul (Frais de participation: 10 000 FCFA avec Pass Soirée)"""
+    """Inscription Filleul (Frais de participation: 5 000 FCFA avec Pass Soirée)"""
     active_session = SponsorshipSession.objects.filter(is_active=True).first()
     if not active_session:
         active_session = SponsorshipSession.objects.order_by('-start_date').first()
@@ -963,7 +963,7 @@ def register_mentee(request):
             pay_later = form.cleaned_data.get('pay_later', False)
             mentee = form.save(commit=False)
             mentee.session = active_session
-            mentee.amount = Decimal('10000.00')
+            mentee.amount = Decimal('5000.00')
             mentee.pay_later = pay_later
             mentee.transaction_id = f"SPONSORPAY-FILLEUL-{uuid.uuid4().hex[:10].upper()}"
 
@@ -982,7 +982,7 @@ def register_mentee(request):
                 mentee.payment_status = 'pending'
                 mentee.is_paid = False
                 mentee.save()
-                messages.success(request, _("Félicitations %(name)s ! Votre candidature de Filleul a été enregistrée. Finalisez votre paiement de 10 000 FCFA pour activer votre Pass Soirée et être intégré à l'algorithme d'affectation.") % {'name': mentee.first_name})
+                messages.success(request, _("Félicitations %(name)s ! Votre candidature de Filleul a été enregistrée. Finalisez votre paiement de 5 000 FCFA pour activer votre Pass Soirée et être intégré à l'algorithme d'affectation.") % {'name': mentee.first_name})
                 return redirect('sponsorship_payment', uuid=mentee.uuid)
         else:
             messages.error(request, _("Veuillez corriger les erreurs indiquées dans le formulaire, notamment la photo portrait obligatoire."))
@@ -1002,7 +1002,7 @@ def sponsorship_payment(request, uuid):
         messages.info(request, _("Votre paiement est déjà validé et votre Pass Soirée est disponible."))
         return redirect('sponsorship_success', uuid=participant.uuid)
 
-    amount = int(participant.amount) if participant.amount else (0 if role == 'mentor' else 10000)
+    amount = int(participant.amount) if participant.amount else (0 if role == 'mentor' else 5000)
 
     if request.method == 'POST':
         phone = request.POST.get('phone', '').strip()
@@ -1162,7 +1162,7 @@ def sponsorship_download_pass(request, uuid):
         messages.info(request, _("Votre paiement est déjà validé et votre Pass Soirée est disponible."))
         return redirect('sponsorship_success', uuid=participant.uuid)
 
-    amount = int(participant.amount) if participant.amount else (0 if role == 'mentor' else 10000)
+    amount = int(participant.amount) if participant.amount else (0 if role == 'mentor' else 5000)
 
     if request.method == 'POST':
         phone = request.POST.get('phone', '').strip()
