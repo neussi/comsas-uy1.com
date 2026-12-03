@@ -159,12 +159,13 @@
                             </div>
                             {% endif %}
                             <div class="info-item">
-                                <div class="info-label">Événement & Lieu</div>
-                                <div class="info-value event-title" style="color: #E91E63;">Soirée de Parrainage & Grand Gala COFESTI</div>
+                                <div class="info-label">Événement, Date & Lieu</div>
+                                <div class="info-value event-title" style="color: #E91E63;">Soirée de Parrainage & Grand Gala COFESTI 2026</div>
+                                <small class="d-block fw-bold text-dark"><i class="fas fa-calendar-alt me-1" style="color: #E91E63;"></i>Samedi 19 décembre 2026 • 18h00 - 22h00</small>
                                 <small class="text-muted"><i class="fas fa-map-marker-alt me-1 text-danger"></i>Restaurant Universitaire N° 2 • Campus UY1</small>
                             </div>
                             <div class="info-item">
-                                <div class="info-label">Parrain Officiel</div>
+                                <div class="info-label">{% if mentor_pass.role == 'co_parrain' %}Co-parrain Officiel{% else %}Parrain Officiel{% endif %}</div>
                                 <div class="info-value">{{ mentor_pass.first_name }} {{ mentor_pass.last_name }}</div>
                             </div>
                             <div class="info-item">
@@ -172,8 +173,8 @@
                                 <div class="info-value">{{ mentor_pass.profession|default:mentor_pass.get_level_display }}{% if mentor_pass.company %} chez {{ mentor_pass.company }}{% endif %}</div>
                             </div>
                             <div class="info-item">
-                                <div class="info-label">Frais Réglés</div>
-                                <div class="info-value"><span class="badge rounded-pill fw-bold" style="background: linear-gradient(135deg, #E91E63, #f06292); color: #fff;">{{ mentor_pass.amount|floatformat:0 }} FCFA (Parrain)</span></div>
+                                <div class="info-label">Tarif</div>
+                                <div class="info-value"><span class="badge rounded-pill fw-bold bg-success text-white">Gratuit (0 FCFA) • {% if mentor_pass.role == 'co_parrain' %}Co-parrain{% else %}Parrain{% endif %}</span></div>
                             </div>
                             <div class="info-item">
                                 <div class="info-label">Statut du Paiement & Accès</div>
@@ -196,8 +197,9 @@
                             </div>
                             {% endif %}
                             <div class="info-item">
-                                <div class="info-label">Événement & Lieu</div>
-                                <div class="info-value event-title" style="color: #E91E63;">Soirée de Parrainage & Grand Gala COFESTI</div>
+                                <div class="info-label">Événement, Date & Lieu</div>
+                                <div class="info-value event-title" style="color: #E91E63;">Soirée de Parrainage & Grand Gala COFESTI 2026</div>
+                                <small class="d-block fw-bold text-dark"><i class="fas fa-calendar-alt me-1" style="color: #E91E63;"></i>Samedi 19 décembre 2026 • 18h00 - 22h00</small>
                                 <small class="text-muted"><i class="fas fa-map-marker-alt me-1 text-danger"></i>Restaurant Universitaire N° 2 • Campus UY1</small>
                             </div>
                             <div class="info-item">

@@ -142,30 +142,38 @@
                     {% endif %}
 
                     {% if participant %}
-                    <!-- Aperçu du Pass & QR Code -->
-                    <div class="ticket-badge mb-4 text-start">
+                    <!-- Aperçu du Pass Gala Prestige & QR Code -->
+                    <div class="ticket-badge mb-4 text-start position-relative overflow-hidden" style="background: linear-gradient(135deg, #1d0712 0%, #350b20 55%, #1d0712 100%); border: 2px solid #c9a227; color: #ffffff; box-shadow: 0 14px 34px rgba(29, 7, 18, 0.25);">
                         <div class="d-flex flex-column flex-sm-row align-items-center gap-4">
                             {% if participant.qr_code %}
-                            <div class="p-2 bg-white rounded-3 shadow-sm border border-rose-subtle">
+                            <div class="p-2 bg-white rounded-3 shadow" style="border: 2px solid #c9a227;">
                                 <img src="{{ participant.qr_code.url }}" alt="QR Code Pass" style="width: 120px; height: 120px; object-fit: contain;">
                             </div>
                             {% endif %}
 
                             <div class="flex-grow-1 text-center text-sm-start">
-                                <div class="badge rounded-pill mb-1" style="background: var(--rose); color: #fff; font-size: 0.72rem;">
-                                    PASS SOIRÉE OFFICIEL COMSAS
+                                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start gap-2 mb-2">
+                                    <span class="badge rounded-pill px-3 py-1" style="background: linear-gradient(135deg, #E91E63, #f06292); color: #fff; font-size: 0.72rem; letter-spacing: .5px;">
+                                        PASS VIP • GRAND GALA COFESTI 2026
+                                    </span>
+                                    {% if not participant.is_paid %}
+                                    <span class="badge rounded-pill bg-danger px-2.5 py-1" style="font-size: 0.7rem;">NON PAYÉ</span>
+                                    {% endif %}
                                 </div>
-                                <h4 class="fw-extrabold mb-1" style="color: var(--text-dark);">
+                                <h4 class="fw-extrabold mb-1 text-white">
                                     {{ participant.first_name }} {{ participant.last_name }}
                                 </h4>
-                                <div class="small text-muted mb-1">
+                                <div class="small mb-1" style="color: #f3d27a;">
                                     <strong>Rôle :</strong> {% if role == 'mentor' %}{% if participant.role == 'co_parrain' %}Co-parrain (Gratuit, 0 FCFA){% else %}Parrain (Gratuit, 0 FCFA){% endif %}{% else %}Filleul Académique (5 000 FCFA){% endif %}
                                 </div>
-                                <div class="small text-muted mb-2">
-                                    <strong>Filière / Option :</strong> {{ participant.filiere_option|default:"Informatique UY1" }}
+                                <div class="small mb-1" style="color: rgba(255,255,255,0.85);">
+                                    <i class="fas fa-calendar-alt me-1" style="color: #f3d27a;"></i> <strong>Date & Heure :</strong> Samedi 19 décembre 2026 • 18h00 - 22h00
                                 </div>
-                                <div class="small text-muted">
-                                    <i class="fas fa-map-marker-alt" style="color: var(--rose);"></i> Restaurant Universitaire N° 2, Université de Yaoundé 1
+                                <div class="small mb-1" style="color: rgba(255,255,255,0.85);">
+                                    <i class="fas fa-map-marker-alt me-1" style="color: #f06292;"></i> <strong>Lieu :</strong> Restaurant Universitaire N° 2, Campus UY1
+                                </div>
+                                <div class="small" style="color: rgba(255,255,255,0.72);">
+                                    <strong>Filière / Option :</strong> {{ participant.filiere_option|default:"Informatique UY1" }}
                                 </div>
                             </div>
                         </div>

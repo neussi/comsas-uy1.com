@@ -1165,16 +1165,21 @@ def sponsorship_my_match(request, uuid):
     return render(request, 'main/sponsorship/my_match.html', context)
 
 def sponsorship_download_pass(request, uuid):
-    """Téléchargement direct du PDF du Pass Soirée de Gala avec QR code"""
+    """Téléchargement direct du PDF du Pass Soirée de Gala avec QR code (régénéré à jour)."""
     participant, role = _get_sponsorship_participant(uuid)
-    if not participant or not participant.is_paid:
-        raise Http404(_("Pass non disponible ou impayé."))
-    if not participant.ticket_pdf:
-        from .utils import generate_sponsorship_pass
-        generate_sponsorship_pass(participant)
-        participant.refresh_from_db()
+    if not participant:
+        raise Http404(_("Pass introuvable."))
+    from .utils import generate_sponsorship_pass
+    generate_sponsorship_pass(participant)
+    participant.refresh_from_db()
     if participant.ticket_pdf:
-        return FileResponse(participant.ticket_pdf.open('rb'), content_type='application/pdf', filename=f"Pass_Soiree_{participant.first_name}_{participant.last_name}.pdf")
+        safe_first = (participant.first_name or "Invite").replace(" ", "_")
+        safe_last = (participant.last_name or "COMSAS").replace(" ", "_")
+        return FileResponse(
+            participant.ticket_pdf.open('rb'),
+            content_type='application/pdf',
+            filename=f"Pass_Gala_COFESTI_2026_{safe_first}_{safe_last}.pdf",
+        )
     raise Http404(_("Fichier de pass introuvable."))
 
     if participant.is_paid:
@@ -1325,16 +1330,21 @@ def sponsorship_my_match(request, uuid):
     return render(request, 'main/sponsorship/my_match.html', context)
 
 def sponsorship_download_pass(request, uuid):
-    """Téléchargement direct du PDF du Pass Soirée de Gala avec QR code"""
+    """Téléchargement direct du PDF du Pass Soirée de Gala avec QR code (régénéré à jour)."""
     participant, role = _get_sponsorship_participant(uuid)
-    if not participant or not participant.is_paid:
-        raise Http404(_("Pass non disponible ou impayé."))
-    if not participant.ticket_pdf:
-        from .utils import generate_sponsorship_pass
-        generate_sponsorship_pass(participant)
-        participant.refresh_from_db()
+    if not participant:
+        raise Http404(_("Pass introuvable."))
+    from .utils import generate_sponsorship_pass
+    generate_sponsorship_pass(participant)
+    participant.refresh_from_db()
     if participant.ticket_pdf:
-        return FileResponse(participant.ticket_pdf.open('rb'), content_type='application/pdf', filename=f"Pass_Soiree_{participant.first_name}_{participant.last_name}.pdf")
+        safe_first = (participant.first_name or "Invite").replace(" ", "_")
+        safe_last = (participant.last_name or "COMSAS").replace(" ", "_")
+        return FileResponse(
+            participant.ticket_pdf.open('rb'),
+            content_type='application/pdf',
+            filename=f"Pass_Gala_COFESTI_2026_{safe_first}_{safe_last}.pdf",
+        )
     raise Http404(_("Fichier de pass introuvable."))
 
 def list_mentors(request):
