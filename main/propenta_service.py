@@ -479,11 +479,13 @@ class PropentaPaymentProcessor:
                 participant.status = 'approved' if isinstance(participant, Mentor) else 'paid'
             participant.save()
 
-            # Génération du Pass Soirée Resto N°2 avec QR Code officiel
+            # Génération du Pass Soirée Resto N°2 avec QR Code officiel + Envoi par e-mail
             try:
+                from .utils import send_sponsorship_pass_email
                 generate_sponsorship_pass(participant)
+                send_sponsorship_pass_email(participant)
             except Exception as e:
-                logger.error(f"[SPONSORSHIP PASS ERROR] Erreur génération pass: {e}")
+                logger.error(f"[SPONSORSHIP PASS ERROR] Erreur génération/envoi pass: {e}")
 
             logger.info(f"[PROPENTA_PAY] Parrainage validé et Pass généré pour {participant.transaction_id}")
             return {'success': True, 'message': 'Paiement validé avec succès et Pass officiel généré.'}

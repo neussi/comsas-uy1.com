@@ -221,9 +221,14 @@
                             <span class="font-monospace small fw-bold text-dark">Code : {{ pb.ticket_code }}</span>
                         </div>
                         <h5 class="fw-bold mb-1">{{ pb.picnic.theme }}</h5>
-                        <p class="small text-muted mb-0">
-                            {{ pb.picnic.picnic_date|date:"d F Y" }} · {{ pb.picnic.location }} · {{ pb.tickets_count }} place(s) · {{ pb.total_amount|floatformat:0 }} FCFA
+                        <p class="small text-muted mb-3">
+                            {{ pb.picnic.picnic_date|date:"d F Y" }} · {{ pb.picnic.location }} · {{ pb.picnic.price|floatformat:0 }} FCFA
+                            {% if pb.is_paid %}<span class="badge bg-success ms-1">Payé</span>{% else %}<span class="badge bg-danger ms-1">Non payé</span>{% endif %}
                         </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'cofesti_picnic_pass' pb.ticket_code %}" class="btn-rose btn-sm"><i class="fas fa-ticket-alt"></i> Voir mon Billet</a>
+                            <a href="{% url 'cofesti_picnic_pass_pdf' pb.ticket_code %}" class="btn-outline-rose btn-sm"><i class="fas fa-file-pdf"></i> Télécharger PDF</a>
+                        </div>
                     </div>
                     {% endfor %}
 

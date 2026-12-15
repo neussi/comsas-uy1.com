@@ -635,6 +635,12 @@
 
         const statusBox = document.getElementById('teamStatusBox');
         if (statusBox) statusBox.className = 'd-none';
+        const submitBtn = document.getElementById('teamSubmitBtn');
+        if (submitBtn) {
+            submitBtn.classList.remove('d-none');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i> Valider l\'inscription';
+        }
 
         const modal = getTeamModal();
         if (modal) modal.show();
@@ -662,11 +668,27 @@
             const data = await resp.json();
 
             if (data.success) {
-                statusBox.className = 'alert alert-success d-block small';
-                statusBox.innerHTML = `<strong>Félicitations !</strong> ${data.message}`;
-                setTimeout(() => {
-                    window.location.reload();
-                }, 2000);
+                const emailNote = data.email
+                    ? `<div class="small text-muted mt-2"><i class="fas fa-envelope-open-text me-1" style="color:#E91E63;"></i>Une copie PDF a été envoyée à <strong>${data.email}</strong>.</div>`
+                    : '';
+                statusBox.className = 'd-block p-0 border-0 bg-transparent mb-3';
+                statusBox.innerHTML = `
+                    <div class="rounded-4 p-3 text-white mb-2" style="background: linear-gradient(135deg, #1d0712 0%, #350b20 100%); border: 2px solid #c9a227;">
+                        <div class="d-flex align-items-center gap-3">
+                            ${data.qr_data_uri ? `<div class="p-1 bg-white rounded-3 flex-shrink-0"><img src="${data.qr_data_uri}" alt="QR" style="width:82px;height:82px;"></div>` : ''}
+                            <div>
+                                <div class="badge rounded-pill mb-1" style="background:#E91E63;">${data.transaction_id}</div>
+                                <div class="fw-bold text-white">${data.team_name}</div>
+                                <div class="small" style="color:#f3d27a;">${data.tournament_title}</div>
+                                <div class="small text-white-50">Capitaine : ${data.captain_name}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-success small mb-2 py-2">${data.message}</div>
+                    ${data.pdf_url ? `<a href="${data.pdf_url}" class="btn btn-sm rounded-pill fw-bold text-white w-100 py-2" style="background: linear-gradient(135deg, #E91E63, #f06292); border: none;"><i class="fas fa-file-pdf me-1"></i> Télécharger le Pass Équipe PDF</a>` : ''}
+                    ${emailNote}
+                `;
+                submitBtn.classList.add('d-none');
             } else {
                 statusBox.className = 'alert alert-danger d-block small';
                 statusBox.textContent = data.error || "Une erreur est survenue lors de l'inscription.";

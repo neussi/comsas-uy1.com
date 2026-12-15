@@ -108,6 +108,61 @@
             </p>
         </div>
 
+        <!-- ÉVÉNEMENT PHARE MIS EN AVANT : 17 DÉCEMBRE OTAKU EXPÉRIENCE AU MUSÉE NATIONAL -->
+        {% if otaku_picnic %}
+        <div class="rounded-4 overflow-hidden mb-5 shadow-lg" style="background: linear-gradient(135deg, #1d0712 0%, #3a0c23 55%, #880e4f 100%); border: 2px solid #c9a227; color: #ffffff;">
+            <div class="row g-0 align-items-center">
+                <div class="col-lg-5 position-relative">
+                    <picture>
+                        <source srcset="{% static 'images/cofesti/cofesti_img_03.webp' %}" type="image/webp">
+                        <img src="{% static 'images/cofesti/cofesti_img_03.jpg' %}"
+                             onerror="this.onerror=null; this.src='{% static 'images/cofesti/cofesti_sorties.jpg' %}';"
+                             alt="Otaku Expérience au Musée National le 17 décembre"
+                             class="w-100 h-100"
+                             style="min-height: 290px; max-height: 390px; object-fit: cover;">
+                    </picture>
+                    <span class="position-absolute top-0 start-0 m-3 badge rounded-pill px-3 py-2 fw-bold shadow" style="background: #E91E63; color: #fff; font-size: 0.78rem; letter-spacing: .5px;">
+                        <i class="fas fa-fire me-1"></i> À LA UNE • JEUDI 17 DÉCEMBRE
+                    </span>
+                </div>
+                <div class="col-lg-7 p-4 p-md-5">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: rgba(243,210,122,0.18); color: #f3d27a; border: 1px solid rgba(243,210,122,0.4);">
+                            <i class="fas fa-star me-1"></i> PIQUE-NIQUE PHARE COFESTI 2026
+                        </span>
+                        <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: #E91E63; color: #fff;">
+                            {{ otaku_picnic.price|floatformat:0 }} FCFA
+                        </span>
+                    </div>
+                    <h2 class="display-6 fw-extrabold text-white mb-2">
+                        Otaku <span style="color: #f3d27a;">Expérience</span>
+                    </h2>
+                    <div class="d-flex flex-wrap gap-3 mb-3 small fw-semibold" style="color: #f9d7e4;">
+                        <span><i class="fas fa-calendar-alt me-1" style="color: #f3d27a;"></i> Jeudi 17 décembre 2026 • 14h00 - 22h00</span>
+                        <span><i class="fas fa-map-marker-alt me-1" style="color: #f06292;"></i> {{ otaku_picnic.location }}</span>
+                    </div>
+                    <p class="mb-4" style="color: rgba(255,255,255,0.88); line-height: 1.65;">
+                        {{ otaku_picnic.description }}
+                    </p>
+                    <div class="p-3 rounded-3 mb-4" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(243,210,122,0.3);">
+                        <div class="d-flex justify-content-between align-items-center small mb-1">
+                            <span class="fw-bold text-white"><i class="fas fa-users me-1" style="color: #f3d27a;"></i> {{ otaku_picnic.registered_count }} / {{ otaku_picnic.max_places }} places</span>
+                            <span class="fw-bold" style="color: #f3d27a;">{{ otaku_picnic.remaining_places }} places restantes ({{ otaku_picnic.progress_percent }}%)</span>
+                        </div>
+                        <div class="progress rounded-pill" style="height: 9px; background: rgba(255,255,255,0.18);">
+                            <div class="progress-bar rounded-pill" style="width: {{ otaku_picnic.progress_percent }}%; background: linear-gradient(90deg, #E91E63, #f3d27a);"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3">
+                        <button type="button" onclick="openPicnicModal('{{ otaku_picnic.id }}', '{{ otaku_picnic.theme|escapejs }}', '{{ otaku_picnic.price|floatformat:0 }}', '{{ otaku_picnic.location|escapejs }}')" class="btn-rose px-4 py-3 shadow">
+                            <i class="fas fa-ticket-alt"></i> Réserver ma place, Otaku Expérience (17 déc.)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Affiche Officielle Plein Air & Cinéma -->
         <div class="row justify-content-center mb-5">
             <div class="col-lg-8 text-center">
@@ -295,6 +350,12 @@
 
         const statusBox = document.getElementById('picnicStatusBox');
         if (statusBox) statusBox.className = 'd-none';
+        const submitBtn = document.getElementById('picnicSubmitBtn');
+        if (submitBtn) {
+            submitBtn.classList.remove('d-none');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-lock me-2"></i> Valider ma réservation';
+        }
 
         const modal = getPicnicModal();
         if (modal) modal.show();
@@ -328,11 +389,42 @@
             const data = await resp.json();
 
             if (data.success) {
-                statusBox.className = 'alert alert-success d-block small';
-                statusBox.innerHTML = `<strong>Réservation confirmée !</strong> ${data.message}`;
-                setTimeout(() => {
-                    window.location.reload();
-                }, 2000);
+                const badgeHtml = data.is_paid
+                    ? '<span class="badge rounded-pill bg-success px-3 py-1">PASS CONFIRMÉ</span>'
+                    : '<span class="badge rounded-pill bg-danger px-3 py-1">NON PAYÉ • PAYER PLUS TARD</span>';
+                const emailNote = data.email
+                    ? `<div class="small text-muted mt-2"><i class="fas fa-envelope-open-text me-1" style="color:#E91E63;"></i>Une copie PDF a été envoyée à <strong>${data.email}</strong>.</div>`
+                    : '';
+
+                statusBox.className = 'd-block p-0 border-0 bg-transparent mb-3';
+                statusBox.innerHTML = `
+                    <div class="rounded-4 p-3 text-white mb-3" style="background: linear-gradient(135deg, #1d0712 0%, #350b20 60%, #1d0712 100%); border: 2px solid #c9a227;">
+                        <div class="d-flex align-items-center gap-3">
+                            ${data.qr_data_uri ? `<div class="p-1 bg-white rounded-3 flex-shrink-0" style="border:2px solid #c9a227;"><img src="${data.qr_data_uri}" alt="QR" style="width:92px;height:92px;"></div>` : ''}
+                            <div class="flex-grow-1">
+                                <div class="d-flex flex-wrap gap-1 mb-1">
+                                    ${badgeHtml}
+                                    <span class="badge bg-dark border border-warning text-warning font-monospace">${data.ticket_code}</span>
+                                </div>
+                                <div class="fw-bold fs-6 text-white">${data.full_name}</div>
+                                <div class="small" style="color:#f3d27a;"><strong>${data.theme}</strong> (${Number(data.price || 0).toLocaleString()} FCFA)</div>
+                                <div class="small" style="color:rgba(255,255,255,0.88);"><i class="fas fa-calendar-alt me-1"></i>${data.date_label}</div>
+                                <div class="small" style="color:rgba(255,255,255,0.8);"><i class="fas fa-map-marker-alt me-1"></i>${data.location}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-success small mb-2 py-2">${data.message}</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="${data.pdf_url}" class="btn btn-sm rounded-pill fw-bold text-white flex-grow-1 py-2" style="background: linear-gradient(135deg, #E91E63, #f06292); border: none;">
+                            <i class="fas fa-file-pdf me-1"></i> Télécharger mon Billet PDF
+                        </a>
+                        <a href="${data.pass_url}" class="btn btn-sm btn-outline-dark rounded-pill fw-bold py-2 px-3">
+                            <i class="fas fa-expand me-1"></i> Voir le Billet
+                        </a>
+                    </div>
+                    ${emailNote}
+                `;
+                submitBtn.classList.add('d-none');
             } else {
                 statusBox.className = 'alert alert-danger d-block small';
                 statusBox.textContent = data.error || "Une erreur est survenue lors de la réservation.";

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon Billet Pique-nique : {{ picnic.theme }} | COFESTI 2026{% endblock %}
+
+{% block content %}
+{% include 'main/cofesti/_cofesti_subnav.html' %}
+<section class="py-5" style="background: #fdf5f8; min-height: 75vh;">
+    <div class="container py-2">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="bg-white rounded-4 shadow-sm p-4 p-md-5 text-center" style="border: 1px solid rgba(233,30,99,0.2);">
+                    {% if not booking.is_paid %}
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 78px; height: 78px; background: rgba(220,38,38,0.1); color: #dc2626; font-size: 2.1rem; border: 2px solid #dc2626;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge rounded-pill bg-danger px-3 py-2 fw-bold">BILLET NON PAYÉ • OPTION PAYER PLUS TARD</span>
+                    </div>
+                    {% else %}
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 78px; height: 78px; background: rgba(16,185,129,0.12); color: #059669; font-size: 2.1rem;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="mb-2">
+                        <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: rgba(233,30,99,0.1); color: #E91E63;">PASS OFFICIEL CONFIRMÉ</span>
+                    </div>
+                    {% endif %}
+
+                    <h1 class="h3 fw-extrabold mb-2" style="color: #1a0a10;">Billet Pique-nique : {{ picnic.theme }}</h1>
+                    {% if booking.email %}
+                    <p class="small text-muted mb-4">
+                        <i class="fas fa-envelope-open-text me-1" style="color: #E91E63;"></i>
+                        Une copie PDF de ce billet a été envoyée à <strong>{{ booking.email }}</strong>.
+                    </p>
+                    {% endif %}
+
+                    <!-- Carte Billet Visuelle -->
+                    <div class="rounded-4 p-4 mb-4 text-start" style="background: linear-gradient(135deg, #1d0712 0%, #350b20 55%, #1d0712 100%); border: 2px solid #c9a227; color: #ffffff; box-shadow: 0 14px 32px rgba(29,7,18,0.25);">
+                        <div class="d-flex flex-column flex-sm-row align-items-center gap-4">
+                            <div class="p-2 bg-white rounded-3 shadow" style="border: 2px solid #c9a227; flex-shrink: 0;">
+                                <img src="{{ qr_data_uri }}" alt="QR Code {{ booking.ticket_code }}" style="width: 130px; height: 130px; object-fit: contain;">
+                            </div>
+                            <div class="flex-grow-1 text-center text-sm-start">
+                                <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-sm-start mb-2">
+                                    <span class="badge rounded-pill px-3 py-1" style="background: linear-gradient(135deg, #E91E63, #f06292); font-size: 0.72rem;">COFESTI 2026 • PIQUE-NIQUE & CINÉMA</span>
+                                    <span class="badge rounded-pill bg-dark border border-warning text-warning font-monospace">{{ booking.ticket_code }}</span>
+                                </div>
+                                <h3 class="fw-extrabold text-white mb-1">{{ booking.full_name }}</h3>
+                                <div class="small mb-1" style="color: #f3d27a;">
+                                    <strong>Thème :</strong> {{ picnic.theme }} ({{ picnic.price|floatformat:0 }} FCFA)
+                                </div>
+                                <div class="small mb-1" style="color: rgba(255,255,255,0.9);">
+                                    <i class="fas fa-calendar-alt me-1" style="color: #f3d27a;"></i> <strong>Date :</strong> {{ date_label }}
+                                </div>
+                                <div class="small mb-1" style="color: rgba(255,255,255,0.9);">
+                                    <i class="fas fa-map-marker-alt me-1" style="color: #f06292;"></i> <strong>Lieu :</strong> {{ picnic.location }}
+                                </div>
+                                <div class="small" style="color: rgba(255,255,255,0.75);">
+                                    <strong>Niveau :</strong> {{ booking.level|default:"Étudiant UY1" }} · <strong>Tél :</strong> {{ booking.phone }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if not booking.is_paid %}
+                    <div class="alert alert-danger border-0 rounded-4 text-start small mb-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Non payé :</strong> veuillez contacter le comité d'organisation COM.S.AS afin de régler votre billet ({{ picnic.price|floatformat:0 }} FCFA) avant la date de l'événement.
+                    </div>
+                    {% endif %}
+
+                    <!-- Boutons Télécharger PDF & Renvoyer par E-mail -->
+                    <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+                        <a href="{{ pdf_url }}" class="btn rounded-pill px-4 py-2.5 fw-bold text-white shadow-sm" style="background: linear-gradient(135deg, #E91E63, #f06292); border: none;">
+                            <i class="fas fa-file-pdf me-2"></i>Télécharger mon Billet PDF
+                        </a>
+                        {% if booking.email %}
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="resend_email">
+                            <button type="submit" class="btn btn-outline-danger rounded-pill px-4 py-2.5 fw-bold" style="border-color: #E91E63; color: #E91E63;">
+                                <i class="fas fa-envelope me-2"></i>Renvoyer par e-mail
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'cofesti_picnics' %}" class="btn btn-light border rounded-pill px-4 py-2.5 fw-semibold">
+                            <i class="fas fa-arrow-left me-1"></i>Retour aux Pique-niques
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

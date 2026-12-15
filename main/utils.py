@@ -980,3 +980,667 @@ def generate_preview_ticket(event):
         'verify_url': f"{getattr(settings, 'SITE_URL', 'https://comsas-uy1.com')}/verify/preview",
     }
     return render_ticket_pdf(event, participant_data)
+
+
+def make_qr_data_uri(data_text, fill_color="#1D0712"):
+    """Génère un QR code PNG encodé en data URI base64 pour affichage instantané à l'écran."""
+    import base64
+    qr = qrcode.QRCode(version=1, box_size=6, border=2)
+    qr.add_data(data_text)
+    qr.make(fit=True)
+    buf = BytesIO()
+    qr.make_image(fill_color=fill_color, back_color="white").save(buf, 'PNG')
+    b64 = base64.b64encode(buf.getvalue()).decode('ascii')
+    return f"data:image/png;base64,{b64}"
+
+
+def send_cofesti_ticket_email(
+    to_email,
+    subject,
+    participant_name,
+    event_title,
+    date_str,
+    location_str,
+    ticket_code,
+    is_paid,
+    amount_str,
+    pdf_bytes,
+    pdf_filename,
+    pass_url="",
+    async_send=True,
+):
+    """
+    Envoie directement une copie du billet COFESTI en PDF par e-mail (HTML + texte + pièce jointe PDF).
+    Exécuté en arrière-plan par défaut pour ne jamais ralentir la réponse utilisateur.
+    """
+    if not to_email or '@' not in str(to_email):
+        return False
+
+    from django.core.mail import EmailMultiAlternatives
+    import threading
+    import logging
+
+    logger = logging.getLogger(__name__)
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'COMS.A.S <comsas@univ-yaounde1.cm>')
+
+    if is_paid:
+        status_badge_html = '<span style="display:inline-block;background:#10b981;color:#fff;padding:6px 14px;border-radius:50px;font-weight:700;font-size:12px;">PASS VALIDÉ</span>'
+        status_note_html = "Votre billet officiel est joint à cet e-mail au format PDF. Présentez-le (sur téléphone ou imprimé) au contrôle d'accès."
+        status_note_txt = "Votre billet officiel est joint à cet e-mail au format PDF. Présentez-le au contrôle d'accès."
+    else:
+        status_badge_html = '<span style="display:inline-block;background:#dc2626;color:#fff;padding:6px 14px;border-radius:50px;font-weight:700;font-size:12px;">NON PAYÉ • PAYER PLUS TARD</span>'
+        status_note_html = (
+            f"<strong style='color:#b91c1c;'>Rappel important :</strong> Billet non payé ({amount_str}). "
+            "Veuillez contacter le comité d'organisation COM.S.AS afin de régler votre billet avant la date de l'événement."
+        )
+        status_note_txt = (
+            f"Rappel important : Billet non payé ({amount_str}). "
+            "Veuillez contacter le comité d'organisation COM.S.AS afin de régler votre billet avant la date de l'événement."
+        )
+
+    btn_html = ""
+    if pass_url:
+        btn_html = f"""
+        <div style="text-align:center;margin:24px 0 12px;">
+            <a href="{pass_url}" style="display:inline-block;background:linear-gradient(135deg,#E91E63,#f06292);color:#ffffff;text-decoration:none;font-weight:700;padding:12px 28px;border-radius:50px;font-size:14px;">
+                Ouvrir &amp; Télécharger mon Billet
+            </a>
+        </div>
+        """
+
+    html_body = f"""<!DOCTYPE html>
+<html lang="fr">
+<body style="margin:0;padding:24px;background:#fdf5f8;font-family:Arial,Helvetica,sans-serif;color:#1a0a10;">
+    <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid rgba(233,30,99,0.2);box-shadow:0 10px 30px rgba(233,30,99,0.1);">
+        <div style="background:linear-gradient(135deg,#1d0712 0%,#350b20 60%,#E91E63 100%);padding:28px 24px;text-align:center;color:#ffffff;">
+            <div style="font-size:11px;letter-spacing:2px;color:#f3d27a;font-weight:700;text-transform:uppercase;">COM.S.AS • UNIVERSITÉ DE YAOUNDÉ I</div>
+            <h1 style="margin:8px 0 6px;font-size:22px;color:#ffffff;">{event_title}</h1>
+            <div style="margin-top:10px;">{status_badge_html}</div>
+        </div>
+        <div style="padding:28px 24px;">
+            <p style="margin-top:0;font-size:15px;">Bonjour <strong>{participant_name}</strong>,</p>
+            <p style="font-size:14px;line-height:1.6;color:#4a303b;">Votre inscription est bien enregistrée ! Vous trouverez votre <strong>billet officiel en pièce jointe (PDF)</strong>.</p>
+            <div style="background:#fdf5f8;border:1px solid rgba(233,30,99,0.2);border-radius:14px;padding:16px 18px;margin:18px 0;">
+                <div style="font-size:13px;margin-bottom:6px;"><strong>Code Billet :</strong> <span style="color:#E91E63;font-family:monospace;">{ticket_code}</span></div>
+                <div style="font-size:13px;margin-bottom:6px;"><strong>Date &amp; Horaire :</strong> {date_str}</div>
+                <div style="font-size:13px;margin-bottom:6px;"><strong>Lieu :</strong> {location_str}</div>
+                <div style="font-size:13px;"><strong>Tarif :</strong> {amount_str}</div>
+            </div>
+            <p style="font-size:13.5px;line-height:1.6;color:#4a303b;">{status_note_html}</p>
+            {btn_html}
+        </div>
+        <div style="background:#1d0712;color:#e5cad5;text-align:center;padding:14px 20px;font-size:12px;">
+            COM.S.AS • Département d'Informatique, Université de Yaoundé I • COFESTI 2026
+        </div>
+    </div>
+</body>
+</html>"""
+
+    text_body = (
+        f"Bonjour {participant_name},\n\n"
+        f"Votre inscription à {event_title} est enregistrée.\n"
+        f"Code Billet : {ticket_code}\n"
+        f"Date & Horaire : {date_str}\n"
+        f"Lieu : {location_str}\n"
+        f"Tarif : {amount_str}\n\n"
+        f"{status_note_txt}\n"
+        + (f"\nLien vers votre billet : {pass_url}\n" if pass_url else "")
+        + "\nCOM.S.AS - Université de Yaoundé I"
+    )
+
+    def _dispatch():
+        try:
+            msg = EmailMultiAlternatives(
+                subject=subject,
+                body=text_body,
+                from_email=from_email,
+                to=[to_email],
+            )
+            msg.attach_alternative(html_body, "text/html")
+            if pdf_bytes:
+                msg.attach(pdf_filename, pdf_bytes, "application/pdf")
+            msg.send(fail_silently=False)
+            logger.info("[COFESTI EMAIL] Billet envoyé à %s (%s)", to_email, pdf_filename)
+        except Exception as exc:
+            logger.warning("[COFESTI EMAIL] Échec envoi à %s: %s", to_email, exc)
+
+    if async_send and not getattr(settings, 'TESTING', False):
+        t = threading.Thread(target=_dispatch, daemon=True)
+        t.start()
+        return True
+    _dispatch()
+    return True
+
+
+def send_sponsorship_pass_email(participant, async_send=True):
+    """Envoie le Pass Gala VIP COFESTI 2026 en PDF par e-mail au Parrain, Co-parrain ou Filleul."""
+    email = getattr(participant, 'email', '')
+    if not email:
+        return False
+
+    site_url = getattr(settings, 'SITE_URL', 'https://www.comsas-uy1.com').rstrip('/')
+    verify_url = f"{site_url}{reverse('ticket_verify', kwargs={'uuid': participant.uuid})}"
+    pass_url = f"{site_url}{reverse('sponsorship_success', kwargs={'uuid': participant.uuid})}"
+
+    pdf_buf = render_gala_pass_pdf(participant, verify_url)
+    pdf_bytes = pdf_buf.getvalue()
+
+    is_mentor = hasattr(participant, 'profession')
+    mentor_role = getattr(participant, 'role', 'parrain') if is_mentor else 'filleul'
+    if is_mentor:
+        role_label = "Co-parrain" if mentor_role == 'co_parrain' else "Parrain"
+        amount_str = "Gratuit (0 FCFA)"
+    else:
+        role_label = "Filleul"
+        amt = int(getattr(participant, 'amount', 5000) or 5000)
+        amount_str = f"{amt:,} FCFA".replace(',', ' ')
+
+    gala_date = _get_gala_event_date()
+    date_str = f"{_format_french_date(gala_date, include_weekday=True)} • 18h00 - 22h00"
+    full_name = f"{participant.first_name} {participant.last_name}".strip()
+    safe_name = full_name.replace(' ', '_') or 'Invite'
+    short_code = str(participant.uuid).upper().replace('-', '')[:10]
+
+    return send_cofesti_ticket_email(
+        to_email=email,
+        subject=f"Votre Pass VIP Soirée de Parrainage & Grand Gala COFESTI 2026 ({role_label})",
+        participant_name=full_name,
+        event_title=f"Soirée de Parrainage & Grand Gala COFESTI 2026 ({role_label})",
+        date_str=date_str,
+        location_str="Restaurant Universitaire N° 2, Campus UY1",
+        ticket_code=short_code,
+        is_paid=bool(getattr(participant, 'is_paid', False)),
+        amount_str=amount_str,
+        pdf_bytes=pdf_bytes,
+        pdf_filename=f"Pass_Gala_COFESTI_2026_{safe_name}.pdf",
+        pass_url=pass_url,
+        async_send=async_send,
+    )
+
+
+def render_picnic_pass_pdf(booking, verify_url):
+    """
+    Génère un Billet VIP officiel pour les Pique-niques & Cinéma COFESTI 2026
+    (ex: Jeudi 17 décembre 2026 • Otaku Expérience au Musée National).
+    Format : 210mm x 92mm.
+    """
+    from reportlab.lib.units import mm
+
+    buffer = BytesIO()
+    ticket_width = 210 * mm
+    ticket_height = 92 * mm
+    p = canvas.Canvas(buffer, pagesize=(ticket_width, ticket_height))
+
+    C_VELVET_DARK = colors.HexColor('#1D0712')
+    C_VELVET_MID = colors.HexColor('#350B20')
+    C_ROSE = colors.HexColor('#E91E63')
+    C_ROSE_DARK = colors.HexColor('#AD1457')
+    C_ROSE_BG = colors.HexColor('#FDF4F7')
+    C_ROSE_WM = colors.HexColor('#FCF2F6')
+    C_GOLD = colors.HexColor('#C9A227')
+    C_GOLD_LIGHT = colors.HexColor('#F3D27A')
+    C_GOLD_DARK = colors.HexColor('#9C7612')
+    C_TEXT_DARK = colors.HexColor('#1A0A10')
+    C_TEXT_MUTED = colors.HexColor('#6B4C59')
+    C_IVORY = colors.HexColor('#FFFDFD')
+    C_RED = colors.HexColor('#C62828')
+    C_RED_BG = colors.HexColor('#FEF2F2')
+
+    picnic = booking.picnic
+    is_paid = bool(getattr(booking, 'is_paid', False))
+    theme_title = (picnic.theme or "Pique-nique COFESTI").upper()
+    date_long = _format_french_date(picnic.picnic_date, include_weekday=True)
+    date_short = picnic.picnic_date.strftime('%d.%m.%Y') if picnic.picnic_date else "17.12.2026"
+    location = (picnic.location or "Musée National, Yaoundé").strip()
+    amt = int(picnic.price or 0)
+    amount_str = "GRATUIT (0 FCFA)" if amt <= 0 else f"{amt:,} FCFA".replace(',', ' ')
+    full_name = (booking.full_name or "PARTICIPANT").strip().upper()
+    code = (booking.ticket_code or f"PIQ-{booking.id}").upper()
+    level_str = (booking.level or "Étudiant UY1").strip()
+
+    stub_width = 45 * mm
+
+    # 1. Fond ivoire + filigrane
+    p.setFillColor(C_IVORY)
+    p.rect(0, 0, ticket_width, ticket_height, fill=1, stroke=0)
+
+    p.saveState()
+    p.translate(stub_width + (ticket_width - stub_width) / 2, ticket_height / 2)
+    p.rotate(12)
+    p.setFont("Helvetica-Bold", 32)
+    p.setFillColor(C_ROSE_WM)
+    p.drawCentredString(0, -4 * mm, "COFESTI 2026")
+    p.restoreState()
+
+    # 2. Souche gauche Velours Bordeaux + bande Rose
+    p.setFillColor(C_VELVET_DARK)
+    p.rect(0, 0, stub_width, ticket_height, fill=1, stroke=0)
+    p.setFillColor(C_VELVET_MID)
+    p.rect(3.5 * mm, ticket_height - 34 * mm, stub_width - 4.5 * mm, 34 * mm, fill=1, stroke=0)
+    p.setFillColor(C_ROSE)
+    p.rect(0, 0, 3.5 * mm, ticket_height, fill=1, stroke=0)
+    p.setStrokeColor(C_GOLD)
+    p.setLineWidth(0.9)
+    p.line(stub_width - 1.2 * mm, 3 * mm, stub_width - 1.2 * mm, ticket_height - 3 * mm)
+
+    stub_cx = (stub_width + 3.5 * mm) / 2 - 0.5 * mm
+
+    p.setFont("Helvetica-Bold", 8.5)
+    p.setFillColor(C_GOLD_LIGHT)
+    p.drawCentredString(stub_cx, ticket_height - 13 * mm, "COFESTI 2026")
+    p.setFont("Helvetica-Bold", 10)
+    p.setFillColor(colors.white)
+    p.drawCentredString(stub_cx, ticket_height - 19 * mm, "PIQUE-NIQUE")
+
+    p.setStrokeColor(C_GOLD)
+    p.setLineWidth(0.6)
+    p.line(stub_cx - 12 * mm, ticket_height - 23 * mm, stub_cx + 12 * mm, ticket_height - 23 * mm)
+
+    rp_w = 32 * mm
+    p.setFillColor(C_ROSE)
+    p.roundRect(stub_cx - rp_w / 2, ticket_height - 32 * mm, rp_w, 6 * mm, 2.5 * mm, fill=1, stroke=0)
+    p.setFont("Helvetica-Bold", 7.4)
+    p.setFillColor(colors.white)
+    p.drawCentredString(stub_cx, ticket_height - 30 * mm, "PASS SORTIE")
+
+    p.setFont("Helvetica-Bold", 7)
+    p.setFillColor(C_GOLD_LIGHT)
+    p.drawCentredString(stub_cx, 49 * mm, "DATE & HEURE")
+    p.setFont("Helvetica-Bold", 9.2)
+    p.setFillColor(colors.white)
+    p.drawCentredString(stub_cx, 44 * mm, date_short)
+    p.setFont("Helvetica-Bold", 9)
+    p.setFillColor(C_GOLD_LIGHT)
+    p.drawCentredString(stub_cx, 38.5 * mm, "14H00 - 22H00")
+    p.setFont("Helvetica", 6.2)
+    p.setFillColor(colors.HexColor('#E5CAD5'))
+    if 'musée national' in location.lower() or 'musee national' in location.lower():
+        p.drawCentredString(stub_cx, 33.5 * mm, "MUSÉE NATIONAL")
+        p.drawCentredString(stub_cx, 30 * mm, "YAOUNDÉ, CAMEROUN")
+    else:
+        p.drawCentredString(stub_cx, 33.5 * mm, location[:20].upper())
+        p.drawCentredString(stub_cx, 30 * mm, "YAOUNDÉ, CAMEROUN")
+
+    # Code-barres décoratif
+    bar_widths = [1.0, 0.5, 1.7, 0.7, 1.2, 0.5, 1.6, 0.6, 1.9, 0.5, 0.9, 1.4, 0.5, 1.2, 0.8, 1.6]
+    total_bw = sum(bar_widths) + (len(bar_widths) - 1) * 0.9 * mm
+    cur_bx = stub_cx - total_bw / 2
+    for idx, bw in enumerate(bar_widths):
+        p.setFillColor(C_GOLD_LIGHT if idx % 5 == 0 else colors.white)
+        p.rect(cur_bx, 12 * mm, bw, 11 * mm, fill=1, stroke=0)
+        cur_bx += bw + 0.9 * mm
+
+    p.setFont("Helvetica-Bold", 6.5)
+    p.setFillColor(C_GOLD_LIGHT)
+    p.drawCentredString(stub_cx, 7 * mm, f"CODE : {code}")
+
+    # Perforation + encoches
+    p.setStrokeColor(C_GOLD)
+    p.setLineWidth(0.8)
+    p.setDash(2.5, 2.5)
+    p.line(stub_width, 4 * mm, stub_width, ticket_height - 4 * mm)
+    p.setDash()
+    p.setFillColor(colors.white)
+    p.circle(stub_width, ticket_height, 2.5 * mm, fill=1, stroke=0)
+    p.circle(stub_width, 0, 2.5 * mm, fill=1, stroke=0)
+    p.setStrokeColor(C_GOLD)
+    p.setLineWidth(0.7)
+    p.circle(stub_width, ticket_height, 2.5 * mm, fill=0, stroke=1)
+    p.circle(stub_width, 0, 2.5 * mm, fill=0, stroke=1)
+
+    # Double cadre partie principale
+    p.setStrokeColor(C_ROSE)
+    p.setLineWidth(1.1)
+    p.rect(stub_width + 3 * mm, 2 * mm, ticket_width - stub_width - 5 * mm, ticket_height - 4 * mm, fill=0, stroke=1)
+    p.setStrokeColor(C_GOLD)
+    p.setLineWidth(0.6)
+    p.rect(stub_width + 4.3 * mm, 3.3 * mm, ticket_width - stub_width - 7.6 * mm, ticket_height - 6.6 * mm, fill=0, stroke=1)
+
+    # 3. En-tête
+    main_x = stub_width + 7.5 * mm
+    right_edge = ticket_width - 7 * mm
+    header_top = ticket_height - 6.5 * mm
+
+    uy1_path = os.path.join(settings.BASE_DIR, 'static', 'images', 'uy1.png')
+    comsas_path = os.path.join(settings.BASE_DIR, 'static', 'images', 'comsas.png')
+    logo_s = 11.5 * mm
+    if os.path.exists(uy1_path):
+        try:
+            p.drawImage(ImageReader(uy1_path), main_x, header_top - logo_s, width=logo_s, height=logo_s, mask='auto', preserveAspectRatio=True)
+        except Exception:
+            pass
+    if os.path.exists(comsas_path):
+        try:
+            p.drawImage(ImageReader(comsas_path), main_x + logo_s + 2.5 * mm, header_top - logo_s, width=logo_s, height=logo_s, mask='auto', preserveAspectRatio=True)
+        except Exception:
+            pass
+
+    inst_x = main_x + logo_s * 2 + 5.5 * mm
+    p.setFont("Helvetica-Bold", 7.6)
+    p.setFillColor(C_TEXT_DARK)
+    p.drawString(inst_x, header_top - 4 * mm, "UNIVERSITÉ DE YAOUNDÉ I • FACULTÉ DES SCIENCES")
+    p.setFont("Helvetica", 6.8)
+    p.setFillColor(C_TEXT_MUTED)
+    p.drawString(inst_x, header_top - 8.2 * mm, "Département d'Informatique • Computer Science Association (COM.S.AS)")
+
+    pill_w = 39 * mm
+    pill_h = 6 * mm
+    pill_x = right_edge - pill_w
+    pill_y = header_top - 8.2 * mm
+    if not is_paid:
+        p.setFillColor(C_RED)
+        p.roundRect(pill_x, pill_y, pill_w, pill_h, 2.5 * mm, fill=1, stroke=0)
+        p.setFont("Helvetica-Bold", 6.8)
+        p.setFillColor(colors.white)
+        p.drawCentredString(pill_x + pill_w / 2, pill_y + 1.9 * mm, "BILLET NON PAYÉ")
+    else:
+        p.setFillColor(C_ROSE)
+        p.setStrokeColor(C_GOLD_LIGHT)
+        p.setLineWidth(0.7)
+        p.roundRect(pill_x, pill_y, pill_w, pill_h, 2.5 * mm, fill=1, stroke=1)
+        p.setFont("Helvetica-Bold", 6.8)
+        p.setFillColor(colors.white)
+        p.drawCentredString(pill_x + pill_w / 2, pill_y + 1.9 * mm, "PASS CONFIRMÉ")
+
+    sep_y = header_top - logo_s - 2 * mm
+    p.setStrokeColor(C_GOLD)
+    p.setLineWidth(0.7)
+    p.line(main_x, sep_y, right_edge, sep_y)
+
+    # 4. Titre sortie
+    p.setFont("Helvetica-Bold", 6.8)
+    p.setFillColor(C_GOLD_DARK)
+    p.drawString(main_x, sep_y - 4.2 * mm, "BILLET OFFICIEL • PIQUE-NIQUE & CINÉMA PLEIN AIR COFESTI 2026")
+
+    title_str = f"PIQUE-NIQUE : {theme_title}"
+    t_fs = 13.0
+    max_tw = right_edge - main_x - 36 * mm
+    while stringWidth(title_str, "Helvetica-Bold", t_fs) > max_tw and t_fs > 9.0:
+        t_fs -= 0.5
+    p.setFont("Helvetica-Bold", t_fs)
+    p.setFillColor(C_ROSE_DARK)
+    p.drawString(main_x, sep_y - 10 * mm, title_str)
+
+    # 5. Infos participant & sortie + QR code
+    body_top = sep_y - 14.5 * mm
+    val_x = main_x + 22 * mm
+
+    p.setFont("Helvetica-Bold", 6.5)
+    p.setFillColor(C_GOLD_DARK)
+    p.drawString(main_x, body_top - 2 * mm, f"PARTICIPANT • PASS {code} ({amount_str})")
+
+    n_fs = 11.5
+    while stringWidth(full_name, "Helvetica-Bold", n_fs) > (right_edge - main_x - 38 * mm) and n_fs > 8.5:
+        n_fs -= 0.5
+    p.setFont("Helvetica-Bold", n_fs)
+    p.setFillColor(C_TEXT_DARK)
+    p.drawString(main_x, body_top - 7.5 * mm, full_name)
+
+    p.setFont("Helvetica", 7.4)
+    p.setFillColor(C_TEXT_MUTED)
+    p.drawString(main_x, body_top - 11.5 * mm, f"Niveau : {level_str} • Tél : {booking.phone or '-'}")
+
+    p.setStrokeColor(colors.HexColor('#F1DCE4'))
+    p.setLineWidth(0.5)
+    p.line(main_x, body_top - 14 * mm, right_edge - 36 * mm, body_top - 14 * mm)
+
+    row_y = body_top - 18.8 * mm
+    row_step = 5.2 * mm
+
+    p.setFont("Helvetica-Bold", 7)
+    p.setFillColor(C_TEXT_MUTED)
+    p.drawString(main_x, row_y, "DATE :")
+    p.setFont("Helvetica-Bold", 8.6)
+    p.setFillColor(C_ROSE_DARK)
+    p.drawString(val_x, row_y, date_long)
+
+    p.setFont("Helvetica-Bold", 7)
+    p.setFillColor(C_TEXT_MUTED)
+    p.drawString(main_x, row_y - row_step, "HORAIRE :")
+    p.setFont("Helvetica-Bold", 8.4)
+    p.setFillColor(C_TEXT_DARK)
+    p.drawString(val_x, row_y - row_step, "14h00 - 19h00 (Pique-nique) • 19h00 (Cinéma plein air)")
+
+    p.setFont("Helvetica-Bold", 7)
+    p.setFillColor(C_TEXT_MUTED)
+    p.drawString(main_x, row_y - row_step * 2, "LIEU :")
+    p.setFont("Helvetica-Bold", 8.2)
+    p.setFillColor(C_TEXT_DARK)
+    p.drawString(val_x, row_y - row_step * 2, location[:52])
+
+    p.setFont("Helvetica-Bold", 7)
+    p.setFillColor(C_TEXT_MUTED)
+    p.drawString(main_x, row_y - row_step * 3, "INCLUS :")
+    p.setFont("Helvetica", 7.3)
+    p.setFillColor(C_TEXT_MUTED)
+    p.drawString(val_x, row_y - row_step * 3, "Accès site, animations thématiques, collation & projection")
+
+    # QR Code à droite
+    qr_s = 27 * mm
+    qx = right_edge - qr_s - 1.5 * mm
+    qy = body_top - qr_s - 1 * mm
+    qr = qrcode.QRCode(box_size=6, border=0)
+    qr.add_data(verify_url)
+    qr.make(fit=True)
+    qr_buf = BytesIO()
+    qr.make_image(fill_color="#1D0712", back_color="white").save(qr_buf, 'PNG')
+    qr_buf.seek(0)
+
+    p.setFillColor(colors.white)
+    p.setStrokeColor(C_GOLD)
+    p.setLineWidth(0.9)
+    p.roundRect(qx - 1.8 * mm, qy - 1.8 * mm, qr_s + 3.6 * mm, qr_s + 3.6 * mm, 2 * mm, fill=1, stroke=1)
+    p.drawImage(ImageReader(qr_buf), qx, qy, width=qr_s, height=qr_s)
+    p.setFont("Helvetica-Bold", 5.8)
+    p.setFillColor(C_ROSE_DARK)
+    p.drawCentredString(qx + qr_s / 2, qy - 5 * mm, "SCANNER À L'ENTRÉE")
+
+    # 6. Pied de billet
+    footer_h = 7.2 * mm
+    footer_y = 5.5 * mm
+    footer_w = right_edge - main_x
+    if not is_paid:
+        p.setFillColor(C_RED_BG)
+        p.setStrokeColor(C_RED)
+        p.setLineWidth(0.7)
+        p.roundRect(main_x, footer_y, footer_w, footer_h, 2 * mm, fill=1, stroke=1)
+        msg = f"NON PAYÉ : Veuillez contacter le comité d'organisation pour régler votre billet ({amount_str}) avant le {date_long}."
+        fs = 6.6
+        while stringWidth(msg, "Helvetica-Bold", fs) > (footer_w - 8 * mm) and fs > 5.0:
+            fs -= 0.2
+        p.setFont("Helvetica-Bold", fs)
+        p.setFillColor(C_RED)
+        p.drawCentredString(main_x + footer_w / 2, footer_y + 2.4 * mm, msg)
+    else:
+        p.setFillColor(C_ROSE_BG)
+        p.setStrokeColor(C_GOLD)
+        p.setLineWidth(0.6)
+        p.roundRect(main_x, footer_y, footer_w, footer_h, 2 * mm, fill=1, stroke=1)
+        msg = "Pass nominatif officiel COM.S.AS • Présentez ce billet (PDF ou imprimé) au point d'accueil du pique-nique."
+        fs = 6.8
+        while stringWidth(msg, "Helvetica-Bold", fs) > (footer_w - 8 * mm) and fs > 5.0:
+            fs -= 0.2
+        p.setFont("Helvetica-Bold", fs)
+        p.setFillColor(C_TEXT_MUTED)
+        p.drawCentredString(main_x + footer_w / 2, footer_y + 2.4 * mm, msg)
+
+    p.showPage()
+    p.save()
+    buffer.seek(0)
+    return buffer
+
+
+def send_picnic_pass_email(booking, async_send=True):
+    """Envoie le billet PDF Pique-nique COFESTI 2026 par e-mail au participant."""
+    email = getattr(booking, 'email', '')
+    if not email:
+        return False
+
+    site_url = getattr(settings, 'SITE_URL', 'https://www.comsas-uy1.com').rstrip('/')
+    pass_url = f"{site_url}{reverse('cofesti_picnic_pass', kwargs={'ticket_code': booking.ticket_code})}"
+    verify_url = f"{site_url}{reverse('cofesti_picnic_pass', kwargs={'ticket_code': booking.ticket_code})}"
+
+    pdf_buf = render_picnic_pass_pdf(booking, verify_url)
+    pdf_bytes = pdf_buf.getvalue()
+
+    picnic = booking.picnic
+    date_str = f"{_format_french_date(picnic.picnic_date, include_weekday=True)} • 14h00 - 22h00"
+    amt = int(picnic.price or 0)
+    amount_str = "Gratuit (0 FCFA)" if amt <= 0 else f"{amt:,} FCFA".replace(',', ' ')
+
+    return send_cofesti_ticket_email(
+        to_email=email,
+        subject=f"Votre Billet Pique-nique COFESTI 2026 : {picnic.theme} ({booking.ticket_code})",
+        participant_name=booking.full_name,
+        event_title=f"Pique-nique COFESTI 2026 : {picnic.theme}",
+        date_str=date_str,
+        location_str=picnic.location,
+        ticket_code=booking.ticket_code,
+        is_paid=bool(booking.is_paid),
+        amount_str=amount_str,
+        pdf_bytes=pdf_bytes,
+        pdf_filename=f"Billet_PiqueNique_{booking.ticket_code}.pdf",
+        pass_url=pass_url,
+        async_send=async_send,
+    )
+
+
+def render_team_pass_pdf(team, verify_url):
+    """Génère le Pass officiel Équipe Sports & Gaming COFESTI 2026 au format PDF (210mm x 92mm)."""
+    from reportlab.lib.units import mm
+
+    buffer = BytesIO()
+    ticket_width = 210 * mm
+    ticket_height = 92 * mm
+    p = canvas.Canvas(buffer, pagesize=(ticket_width, ticket_height))
+
+    C_VELVET_DARK = colors.HexColor('#1D0712')
+    C_ROSE = colors.HexColor('#E91E63')
+    C_ROSE_DARK = colors.HexColor('#AD1457')
+    C_ROSE_BG = colors.HexColor('#FDF4F7')
+    C_GOLD = colors.HexColor('#C9A227')
+    C_GOLD_LIGHT = colors.HexColor('#F3D27A')
+    C_TEXT_DARK = colors.HexColor('#1A0A10')
+    C_TEXT_MUTED = colors.HexColor('#6B4C59')
+    C_RED = colors.HexColor('#C62828')
+    C_RED_BG = colors.HexColor('#FEF2F2')
+
+    tournament = team.tournament
+    is_paid = bool(team.is_confirmed)
+    amt = int(tournament.registration_fee or 0)
+    amount_str = "GRATUIT (0 FCFA)" if amt <= 0 else f"{amt:,} FCFA".replace(',', ' ')
+    code = (team.transaction_id or f"SPORT-{team.id}").upper()
+    stub_width = 45 * mm
+
+    p.setFillColor(colors.HexColor('#FFFDFD'))
+    p.rect(0, 0, ticket_width, ticket_height, fill=1, stroke=0)
+
+    p.setFillColor(C_VELVET_DARK)
+    p.rect(0, 0, stub_width, ticket_height, fill=1, stroke=0)
+    p.setFillColor(C_ROSE)
+    p.rect(0, 0, 3.5 * mm, ticket_height, fill=1, stroke=0)
+
+    stub_cx = (stub_width + 3.5 * mm) / 2
+    p.setFont("Helvetica-Bold", 8.5)
+    p.setFillColor(C_GOLD_LIGHT)
+    p.drawCentredString(stub_cx, ticket_height - 15 * mm, "COFESTI 2026")
+    p.setFont("Helvetica-Bold", 10)
+    p.setFillColor(colors.white)
+    p.drawCentredString(stub_cx, ticket_height - 21 * mm, "SPORTS & GAMING")
+    p.setFont("Helvetica-Bold", 7.2)
+    p.setFillColor(C_GOLD_LIGHT)
+    p.drawCentredString(stub_cx, 40 * mm, f"RÉF : {code[:14]}")
+
+    p.setStrokeColor(C_ROSE)
+    p.setLineWidth(1.1)
+    p.rect(stub_width + 3 * mm, 2 * mm, ticket_width - stub_width - 5 * mm, ticket_height - 4 * mm, fill=0, stroke=1)
+    p.setStrokeColor(C_GOLD)
+    p.setLineWidth(0.6)
+    p.rect(stub_width + 4.3 * mm, 3.3 * mm, ticket_width - stub_width - 7.6 * mm, ticket_height - 6.6 * mm, fill=0, stroke=1)
+
+    main_x = stub_width + 7.5 * mm
+    right_edge = ticket_width - 7 * mm
+
+    p.setFont("Helvetica-Bold", 8)
+    p.setFillColor(C_TEXT_DARK)
+    p.drawString(main_x, ticket_height - 11 * mm, "UNIVERSITÉ DE YAOUNDÉ I • COM.S.AS • COFESTI 2026")
+
+    pill_w = 39 * mm
+    pill_x = right_edge - pill_w
+    pill_y = ticket_height - 14.5 * mm
+    p.setFillColor(C_ROSE if is_paid else C_RED)
+    p.roundRect(pill_x, pill_y, pill_w, 6 * mm, 2.5 * mm, fill=1, stroke=0)
+    p.setFont("Helvetica-Bold", 6.8)
+    p.setFillColor(colors.white)
+    p.drawCentredString(pill_x + pill_w / 2, pill_y + 1.9 * mm, "INSCRIPTION VALIDÉE" if is_paid else "BILLET NON PAYÉ")
+
+    p.setFont("Helvetica-Bold", 13)
+    p.setFillColor(C_ROSE_DARK)
+    p.drawString(main_x, ticket_height - 24 * mm, f"PASS ÉQUIPE : {team.name.upper()[:36]}")
+
+    p.setFont("Helvetica-Bold", 8.5)
+    p.setFillColor(C_TEXT_DARK)
+    p.drawString(main_x, ticket_height - 34 * mm, f"Tournoi : {tournament.title[:50]}")
+    p.setFont("Helvetica", 8)
+    p.setFillColor(C_TEXT_MUTED)
+    p.drawString(main_x, ticket_height - 41 * mm, f"Capitaine : {team.captain_name} • Tél : {team.captain_phone}")
+    p.drawString(main_x, ticket_height - 47 * mm, f"Niveau / Classe : {team.level_or_class} • Frais : {amount_str}")
+    p.drawString(main_x, ticket_height - 53 * mm, f"Lieu : {tournament.location[:52]}")
+
+    qr_s = 26 * mm
+    qx = right_edge - qr_s - 1.5 * mm
+    qy = 22 * mm
+    qr = qrcode.QRCode(box_size=6, border=0)
+    qr.add_data(verify_url)
+    qr.make(fit=True)
+    qr_buf = BytesIO()
+    qr.make_image(fill_color="#1D0712", back_color="white").save(qr_buf, 'PNG')
+    qr_buf.seek(0)
+    p.setStrokeColor(C_GOLD)
+    p.roundRect(qx - 1.5 * mm, qy - 1.5 * mm, qr_s + 3 * mm, qr_s + 3 * mm, 2 * mm, fill=0, stroke=1)
+    p.drawImage(ImageReader(qr_buf), qx, qy, width=qr_s, height=qr_s)
+
+    footer_w = right_edge - main_x
+    p.setFillColor(C_ROSE_BG if is_paid else C_RED_BG)
+    p.setStrokeColor(C_GOLD if is_paid else C_RED)
+    p.roundRect(main_x, 5.5 * mm, footer_w, 7.2 * mm, 2 * mm, fill=1, stroke=1)
+    msg = (
+        "Pass officiel équipe COFESTI 2026 • Présentez ce document avant le début de la rencontre."
+        if is_paid else
+        f"NON PAYÉ : Veuillez contacter le comité d'organisation pour régler vos frais ({amount_str}) avant la compétition."
+    )
+    p.setFont("Helvetica-Bold", 6.5)
+    p.setFillColor(C_TEXT_MUTED if is_paid else C_RED)
+    p.drawCentredString(main_x + footer_w / 2, 7.9 * mm, msg)
+
+    p.showPage()
+    p.save()
+    buffer.seek(0)
+    return buffer
+
+
+def send_team_pass_email(team, async_send=True):
+    """Envoie le Pass Équipe PDF par e-mail au capitaine."""
+    email = getattr(team, 'captain_email', '')
+    if not email:
+        return False
+    site_url = getattr(settings, 'SITE_URL', 'https://www.comsas-uy1.com').rstrip('/')
+    pdf_url = f"{site_url}{reverse('cofesti_team_pass_pdf', kwargs={'team_id': team.id})}"
+    pdf_bytes = render_team_pass_pdf(team, pdf_url).getvalue()
+    amt = int(team.tournament.registration_fee or 0)
+    amount_str = "Gratuit (0 FCFA)" if amt <= 0 else f"{amt:,} FCFA".replace(',', ' ')
+    return send_cofesti_ticket_email(
+        to_email=email,
+        subject=f"Votre Pass Équipe COFESTI 2026 : {team.name} ({team.tournament.title})",
+        participant_name=team.captain_name,
+        event_title=f"COFESTI Sports & Gaming : {team.tournament.title}",
+        date_str="COFESTI 2026 (Voir calendrier officiel)",
+        location_str=team.tournament.location,
+        ticket_code=team.transaction_id or f"SPORT-{team.id}",
+        is_paid=bool(team.is_confirmed),
+        amount_str=amount_str,
+        pdf_bytes=pdf_bytes,
+        pdf_filename=f"Pass_Equipe_{team.id}_{team.name.replace(' ', '_')}.pdf",
+        pass_url=pdf_url,
+        async_send=async_send,
+    )

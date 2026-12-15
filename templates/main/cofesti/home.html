@@ -486,6 +486,62 @@
 </section>
 
 <!-- ═══════════════════════════════════════════
+     À LA UNE : PIQUE-NIQUE OTAKU EXPÉRIENCE (17 DÉC. MUSÉE NATIONAL)
+═══════════════════════════════════════════ -->
+<section class="py-4">
+    <div class="container">
+        <div class="rounded-4 overflow-hidden shadow-lg" style="background: linear-gradient(135deg, #1d0712 0%, #3a0c23 55%, #880e4f 100%); border: 2px solid #c9a227; color: #ffffff;">
+            <div class="row g-0 align-items-center">
+                <div class="col-lg-4 position-relative">
+                    <picture>
+                        <source srcset="{% static 'images/cofesti/cofesti_img_03.webp' %}" type="image/webp">
+                        <img src="{% static 'images/cofesti/cofesti_img_03.jpg' %}"
+                             onerror="this.onerror=null; this.src='{% static 'images/cofesti/cofesti_sorties.jpg' %}';"
+                             alt="Otaku Expérience 17 décembre Musée National"
+                             class="w-100 h-100"
+                             style="min-height: 240px; max-height: 310px; object-fit: cover;">
+                    </picture>
+                    <span class="position-absolute top-0 start-0 m-3 badge rounded-pill px-3 py-2 fw-bold shadow" style="background: #E91E63; color: #fff;">
+                        <i class="fas fa-fire me-1"></i> À LA UNE • 17 DÉCEMBRE
+                    </span>
+                </div>
+                <div class="col-lg-8 p-4 p-md-5">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: rgba(243,210,122,0.18); color: #f3d27a; border: 1px solid rgba(243,210,122,0.4);">
+                            <i class="fas fa-star me-1"></i> PIQUE-NIQUE PHARE & CINÉMA PLEIN AIR
+                        </span>
+                        <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: #E91E63; color: #fff;">
+                            5 000 FCFA
+                        </span>
+                    </div>
+                    <h2 class="h2 fw-extrabold text-white mb-2">
+                        Otaku <span style="color: #f3d27a;">Expérience</span> au Musée National
+                    </h2>
+                    <div class="d-flex flex-wrap gap-3 mb-3 small fw-semibold" style="color: #f9d7e4;">
+                        <span><i class="fas fa-calendar-alt me-1" style="color: #f3d27a;"></i> Jeudi 17 décembre 2026 • 14h00 - 22h00</span>
+                        <span><i class="fas fa-map-marker-alt me-1" style="color: #f06292;"></i> Musée National du Cameroun, Yaoundé</span>
+                    </div>
+                    <p class="small mb-3" style="color: rgba(255,255,255,0.88); line-height: 1.65;">
+                        Blind-tests OST, quiz manga par équipes, mini-cosplay, jeux & projection anime en plein air dès 19h00 ! Réservez dès maintenant (option « Payer plus tard » disponible) et recevez votre billet PDF immédiatement à l'écran et par e-mail.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        <a href="{% url 'cofesti_picnics' %}" class="btn-rose px-4 py-2.5 shadow">
+                            <i class="fas fa-ticket-alt"></i>
+                            <span>Réserver ma place (Otaku Expérience)</span>
+                        </a>
+                        {% if otaku_picnic %}
+                        <span class="small fw-bold" style="color: #f3d27a;">
+                            <i class="fas fa-users me-1"></i> {{ otaku_picnic.registered_count }} / {{ otaku_picnic.max_places }} inscrits ({{ otaku_picnic.remaining_places }} places restantes)
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
      HYMNE OFFICIEL DU FOOTBALL (AUDIO PLAYER)
 ═══════════════════════════════════════════ -->
 <section class="py-5 section-alt">

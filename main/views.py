@@ -10,7 +10,7 @@ from django.contrib import messages
 
 logger = logging.getLogger(__name__)
 from django.core.paginator import Paginator
-from django.http import JsonResponse, FileResponse, Http404
+from django.http import HttpResponse, JsonResponse, FileResponse, Http404
 from django.views.decorators.csrf import csrf_exempt
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -940,12 +940,13 @@ def register_mentor(request):
             mentor.paid_at = timezone.now()
             mentor.transaction_id = f"SPONSOR-PARRAIN-GRATUIT-{uuid.uuid4().hex[:10].upper()}"
             mentor.save()
-            from .utils import generate_sponsorship_pass
+            from .utils import generate_sponsorship_pass, send_sponsorship_pass_email
             try:
                 generate_sponsorship_pass(mentor)
+                send_sponsorship_pass_email(mentor)
             except Exception:
                 pass
-            messages.success(request, _("Félicitations %(name)s ! Votre inscription de Parrain / Co-parrain est GRATUITE (0 FCFA) et immédiatement validée. Voici votre Pass Soirée officiel !") % {'name': mentor.first_name})
+            messages.success(request, _("Félicitations %(name)s ! Votre inscription est GRATUITE (0 FCFA) et immédiatement validée. Votre Pass VIP s'affiche ci-dessous et une copie PDF a été envoyée à %(email)s.") % {'name': mentor.first_name, 'email': mentor.email})
             return redirect('sponsorship_success', uuid=mentor.uuid)
         else:
             messages.error(request, _("Veuillez corriger les erreurs indiquées dans le formulaire, notamment la photo portrait obligatoire."))
@@ -972,8 +973,8 @@ def register_mentee(request):
             email = form.cleaned_data.get('email')
             existing = Mentee.objects.filter(email=email, session=active_session).first()
             if existing:
-                if existing.is_paid:
-                    messages.info(request, _("Vous êtes déjà inscrit en tant que Filleul et votre Pass Soirée est validé."))
+                if existing.is_paid or existing.pay_later:
+                    messages.info(request, _("Vous êtes déjà inscrit en tant que Filleul. Voici votre Pass Soirée officiel."))
                     return redirect('sponsorship_success', uuid=existing.uuid)
                 else:
                     messages.info(request, _("Votre inscription est en attente de paiement."))
@@ -990,12 +991,13 @@ def register_mentee(request):
                 mentee.is_paid = False
                 mentee.payment_status = 'pay_later'
                 mentee.save()
-                from .utils import generate_sponsorship_pass
+                from .utils import generate_sponsorship_pass, send_sponsorship_pass_email
                 try:
                     generate_sponsorship_pass(mentee)
-                except Exception as e:
+                    send_sponsorship_pass_email(mentee)
+                except Exception:
                     pass
-                messages.success(request, _("Félicitations %(name)s ! Votre candidature de Filleul a été enregistrée avec l'option « Payer plus tard ». Veuillez contacter le comité d'organisation afin de régler votre billet avant la date.") % {'name': mentee.first_name})
+                messages.success(request, _("Félicitations %(name)s ! Votre Pass Filleul (« Payer plus tard ») s'affiche ci-dessous et une copie PDF a été envoyée à %(email)s.") % {'name': mentee.first_name, 'email': mentee.email})
                 return redirect('sponsorship_success', uuid=mentee.uuid)
             else:
                 mentee.payment_status = 'pending'
@@ -1106,7 +1108,7 @@ def sponsorship_success(request, uuid=None):
         messages.warning(request, _("Veuillez d'abord finaliser votre paiement pour obtenir votre Pass officiel."))
         return redirect('sponsorship_payment', uuid=participant.uuid)
 
-    if not participant.ticket_pdf:
+    if not participant.ticket_pdf or not participant.qr_code:
         from .utils import generate_sponsorship_pass
         try:
             generate_sponsorship_pass(participant)
@@ -1271,7 +1273,7 @@ def sponsorship_success(request, uuid=None):
         messages.warning(request, _("Veuillez d'abord finaliser votre paiement pour obtenir votre Pass officiel."))
         return redirect('sponsorship_payment', uuid=participant.uuid)
 
-    if not participant.ticket_pdf:
+    if not participant.ticket_pdf or not participant.qr_code:
         from .utils import generate_sponsorship_pass
         try:
             generate_sponsorship_pass(participant)
@@ -1346,6 +1348,17 @@ def sponsorship_download_pass(request, uuid):
             filename=f"Pass_Gala_COFESTI_2026_{safe_first}_{safe_last}.pdf",
         )
     raise Http404(_("Fichier de pass introuvable."))
+
+def sponsorship_resend_pass_email(request, uuid):
+    """Renvoie une copie PDF du Pass Soirée de Gala par e-mail au participant."""
+    participant, role = _get_sponsorship_participant(uuid)
+    if not participant:
+        messages.error(request, _("Participant introuvable."))
+        return redirect('sponsorship_home')
+    from .utils import send_sponsorship_pass_email
+    send_sponsorship_pass_email(participant)
+    messages.success(request, _("Une copie PDF de votre Pass VIP Gala vient d'être renvoyée à %(email)s !") % {'email': participant.email})
+    return redirect('sponsorship_success', uuid=participant.uuid)
 
 def list_mentors(request):
     """Liste publique des parrains"""
@@ -2952,6 +2965,8 @@ def cofesti_home(request, year=None):
         'cofesti_dates_label': COFESTI_DATES_LABEL,
         'cofesti_hero_kicker': COFESTI_HERO_KICKER,
     }
+    otaku_picnic = edition.picnics.filter(theme__icontains='otaku').first() if edition else None
+    context['otaku_picnic'] = otaku_picnic
     return render(request, 'main/cofesti/home.html', context)
 
 def cofesti_miss_master(request, year=None):
@@ -3155,12 +3170,14 @@ def cofesti_picnics(request, year=None):
     """Page Pique-Niques & Séances Cinéma de Décembre"""
     from .cofesti_programme_data import COFESTI_PROGRAMME_ACTIVITIES
     edition = _get_cofesti_edition(year)
-    picnics = edition.picnics.filter(is_active=True).order_by('order')
+    picnics = edition.picnics.filter(is_active=True).order_by('order', 'picnic_date')
+    otaku_picnic = edition.picnics.filter(theme__icontains='otaku').first() if edition else None
     sorties_programme = [a for a in COFESTI_PROGRAMME_ACTIVITIES if a.get('famille') == 'SORTIES']
     
     context = {
         'edition': edition,
         'picnics': picnics,
+        'otaku_picnic': otaku_picnic,
         'sorties_programme': sorties_programme,
     }
     return render(request, 'main/cofesti/picnics.html', context)
@@ -3819,7 +3836,7 @@ def cofesti_team_register(request):
 
         is_free = (tournament.registration_fee or 0) <= 0
         tx_id = f"SPORT-{uuid.uuid4().hex[:8].upper()}"
-        CofestiTeam.objects.create(
+        team = CofestiTeam.objects.create(
             tournament=tournament,
             name=name,
             level_or_class=level_or_class,
@@ -3849,15 +3866,48 @@ def cofesti_team_register(request):
             else:
                 msg = f"Inscription '{name}' enregistrée (Réf : {tx_id}), mais le paiement automatique n'a pas abouti ({res.get('error', '')}). Vous pourrez régler auprès du comité d'organisation."
 
+        from .utils import make_qr_data_uri, send_team_pass_email
+        pdf_url = reverse('cofesti_team_pass_pdf', kwargs={'team_id': team.id})
+        abs_pdf_url = request.build_absolute_uri(pdf_url)
+        qr_data_uri = make_qr_data_uri(abs_pdf_url)
+        email_sent = False
+        try:
+            email_sent = send_team_pass_email(team)
+        except Exception:
+            pass
+
         if is_ajax:
-            return JsonResponse({'success': True, 'transaction_id': tx_id, 'message': msg})
+            return JsonResponse({
+                'success': True,
+                'transaction_id': tx_id,
+                'message': msg,
+                'pdf_url': pdf_url,
+                'qr_data_uri': qr_data_uri,
+                'team_name': team.name,
+                'tournament_title': tournament.title,
+                'captain_name': team.captain_name,
+                'is_paid': team.is_confirmed,
+                'email': captain_email,
+                'email_sent': email_sent,
+            })
         messages.success(request, msg)
         return redirect('cofesti_sports')
         
     return redirect('cofesti_sports')
 
+def cofesti_team_pass_pdf(request, team_id):
+    """Téléchargement direct du Pass Équipe Sports & Gaming COFESTI au format PDF."""
+    team = get_object_or_404(CofestiTeam.objects.select_related('tournament'), pk=team_id)
+    from .utils import render_team_pass_pdf
+    verify_url = request.build_absolute_uri(reverse('cofesti_team_pass_pdf', kwargs={'team_id': team.id}))
+    pdf_buf = render_team_pass_pdf(team, verify_url)
+    safe_name = (team.name or f"Equipe_{team.id}").replace(' ', '_')
+    resp = HttpResponse(pdf_buf.getvalue(), content_type='application/pdf')
+    resp['Content-Disposition'] = f'attachment; filename="Pass_Equipe_COFESTI_{safe_name}.pdf"'
+    return resp
+
 def cofesti_picnic_book(request):
-    """Réservation d'un pass pour un pique-nique & cinéma (avec option Payer plus tard ou Propenta Pay)"""
+    """Réservation d'un pass pour un pique-nique & cinéma (avec génération billet PDF, affichage direct & envoi e-mail)"""
     if request.method == 'POST':
         picnic_id = request.POST.get('picnic_id')
         full_name = (request.POST.get('full_name') or request.POST.get('name') or '').strip()
@@ -3876,7 +3926,7 @@ def cofesti_picnic_book(request):
         code = f"PIQ-{uuid.uuid4().hex[:6].upper()}"
         tx_id = f"PICNIC-{uuid.uuid4().hex[:8].upper()}"
         
-        CofestiPicnicBooking.objects.create(
+        booking = CofestiPicnicBooking.objects.create(
             picnic=picnic,
             full_name=full_name,
             phone=phone,
@@ -3903,12 +3953,74 @@ def cofesti_picnic_book(request):
             else:
                 msg = f"Pass {code} réservé. Le paiement en ligne n'a pas pu être déclenché ({res.get('error', '')}). Vous pouvez régler auprès du comité d'organisation avant la date."
 
+        from .utils import _format_french_date, make_qr_data_uri, send_picnic_pass_email
+        pass_url = reverse('cofesti_picnic_pass', kwargs={'ticket_code': code})
+        pdf_url = reverse('cofesti_picnic_pass_pdf', kwargs={'ticket_code': code})
+        abs_pass_url = request.build_absolute_uri(pass_url)
+        qr_data_uri = make_qr_data_uri(abs_pass_url)
+        date_label = f"{_format_french_date(picnic.picnic_date, include_weekday=True)} • 14h00 - 22h00"
+
+        email_sent = False
+        try:
+            email_sent = send_picnic_pass_email(booking)
+        except Exception:
+            pass
+
         if request.headers.get('x-requested-with') == 'XMLHttpRequest' or 'application/json' in request.headers.get('Accept', ''):
-            return JsonResponse({'success': True, 'ticket_code': code, 'message': msg, 'pay_later': pay_later})
+            return JsonResponse({
+                'success': True,
+                'ticket_code': code,
+                'message': msg,
+                'pay_later': pay_later,
+                'is_paid': booking.is_paid,
+                'pass_url': pass_url,
+                'pdf_url': pdf_url,
+                'qr_data_uri': qr_data_uri,
+                'full_name': booking.full_name,
+                'theme': picnic.theme,
+                'date_label': date_label,
+                'location': picnic.location,
+                'price': int(picnic.price or 0),
+                'email': email,
+                'email_sent': email_sent,
+            })
         messages.success(request, msg)
-        return redirect('cofesti_picnics')
+        return redirect('cofesti_picnic_pass', ticket_code=code)
         
     return redirect('cofesti_picnics')
+
+def cofesti_picnic_pass(request, ticket_code):
+    """Page dédiée affichant le billet officiel Pique-nique à l'écran avec QR code, PDF et renvoi e-mail."""
+    booking = get_object_or_404(CofestiPicnicBooking.objects.select_related('picnic'), ticket_code=ticket_code)
+    from .utils import _format_french_date, make_qr_data_uri, send_picnic_pass_email
+    if request.method == 'POST' and request.POST.get('action') == 'resend_email':
+        if booking.email:
+            send_picnic_pass_email(booking)
+            messages.success(request, f"Une copie PDF de votre billet {booking.ticket_code} a été renvoyée à {booking.email}.")
+        else:
+            messages.warning(request, "Aucune adresse e-mail associée à ce billet.")
+        return redirect('cofesti_picnic_pass', ticket_code=booking.ticket_code)
+
+    abs_pass_url = request.build_absolute_uri(reverse('cofesti_picnic_pass', kwargs={'ticket_code': booking.ticket_code}))
+    qr_data_uri = make_qr_data_uri(abs_pass_url)
+    date_label = f"{_format_french_date(booking.picnic.picnic_date, include_weekday=True)} • 14h00 - 22h00"
+    return render(request, 'main/cofesti/picnic_pass.html', {
+        'booking': booking,
+        'picnic': booking.picnic,
+        'qr_data_uri': qr_data_uri,
+        'date_label': date_label,
+        'pdf_url': reverse('cofesti_picnic_pass_pdf', kwargs={'ticket_code': booking.ticket_code}),
+    })
+
+def cofesti_picnic_pass_pdf(request, ticket_code):
+    """Téléchargement direct du Billet PDF Pique-nique COFESTI 2026."""
+    booking = get_object_or_404(CofestiPicnicBooking.objects.select_related('picnic'), ticket_code=ticket_code)
+    from .utils import render_picnic_pass_pdf
+    abs_pass_url = request.build_absolute_uri(reverse('cofesti_picnic_pass', kwargs={'ticket_code': booking.ticket_code}))
+    pdf_buf = render_picnic_pass_pdf(booking, abs_pass_url)
+    resp = HttpResponse(pdf_buf.getvalue(), content_type='application/pdf')
+    resp['Content-Disposition'] = f'attachment; filename="Billet_PiqueNique_{booking.ticket_code}.pdf"'
+    return resp
 
 def cofesti_sponsorship_register(request):
     """Inscription pour la Soirée de Parrainage & Gala (Parrain & Co-parrain GRATUITS)"""

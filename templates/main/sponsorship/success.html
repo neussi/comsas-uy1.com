@@ -180,9 +180,12 @@
                     </div>
 
                     <!-- Actions Principales -->
-                    <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mb-4">
+                    <div class="d-flex flex-wrap justify-content-center gap-3 mb-3">
                         <a href="{% url 'sponsorship_download_pass' participant.uuid %}" class="btn-rose">
-                            <i class="fas fa-file-pdf"></i> Télécharger mon Pass PDF
+                            <i class="fas fa-file-pdf"></i> Télécharger mon Billet PDF
+                        </a>
+                        <a href="{% url 'sponsorship_resend_pass_email' participant.uuid %}" class="btn-outline-rose">
+                            <i class="fas fa-envelope"></i> Renvoyer par e-mail
                         </a>
                         <a href="{% url 'sponsorship_my_match' participant.uuid %}" class="btn-outline-rose">
                             <i class="fas fa-user-friends"></i> Voir mon Binôme
@@ -191,6 +194,12 @@
                             <i class="fas fa-qrcode"></i> Vérifier le Pass
                         </a>
                     </div>
+                    {% if participant.email %}
+                    <div class="small text-muted mb-4">
+                        <i class="fas fa-paper-plane me-1" style="color: var(--rose);"></i>
+                        Une copie de votre billet PDF est envoyée directement à <strong>{{ participant.email }}</strong> (pensez à vérifier vos spams si besoin).
+                    </div>
+                    {% endif %}
                     {% else %}
                     <div class="d-flex justify-content-center gap-3 mb-4">
                         <a href="{% url 'sponsorship_home' %}" class="btn-rose">
